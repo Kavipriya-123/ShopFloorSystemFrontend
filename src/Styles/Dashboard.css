@@ -1,0 +1,104 @@
+/* Dashboard Styles */
+.card {
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid #dee2e6;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #495057;
+}
+
+.card-body {
+  padding: 1.25rem;
+}
+
+/* Small Boxes */
+.small-box {
+  border-radius: 0.5rem;
+  position: relative;
+  display: block;
+  margin-bottom: 20px;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  transition: all 0.3s ease;
+}
+
+.small-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.small-box > .inner {
+  padding: 20px;
+}
+
+.small-box .icon {
+  position: absolute;
+  top: auto;
+  bottom: 10px;
+  right: 10px;
+  z-index: 0;
+  font-size: 70px;
+  color: rgba(0, 0, 0, 0.15);
+}
+
+.small-box h3 {
+  font-size: 2.2rem;
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  white-space: nowrap;
+  padding: 0;
+}
+
+.small-box p {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.small-box .inner h3,
+.small-box .inner p {
+  color: #fff;
+}
+
+/* Background Colors */
+.bg-info {
+  background-color: #17a2b8 !important;
+  background-image: linear-gradient(45deg, #17a2b8, #20c997);
+}
+
+.bg-success {
+  background-color: #28a745 !important;
+  background-image: linear-gradient(45deg, #28a745, #20c997);
+}
+
+.bg-warning {
+  background-color: #ffc107 !important;
+  background-image: linear-gradient(45deg, #ffc107, #fd7e14);
+}
+
+.bg-danger {
+  background-color: #dc3545 !important;
+  background-image: linear-gradient(45deg, #dc3545, #e83e8c);
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+  .small-box h3 {
+    font-size: 1.8rem;
+  }
+  
+  .small-box .icon {
+    font-size: 50px;
+  }
+}
