@@ -5,18 +5,18 @@ import { useAuth } from "../../Auth/AuthforJWT";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [greeting, setGreeting] = useState("");
   const [currentDate, setCurrentDate] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [currentTimeWithSeconds, setCurrentTimeWithSeconds] = useState("");
 
-  // Mock user data - replace with your actual user data source
-  const [userDetails, setUserDetails] = useState({
-    fullname: "John Doe",
-    role_name: "Admin",
-    profile: null, // or URL to profile image
-  });
+  // Use actual user data from auth context
+  const userDetails = {
+    fullname: user?.name || "User",
+    role_name: user?.role?.Name || "Employee",
+    profile: null, // or URL to profile image when available
+  };
 
   useEffect(() => {
     const updateDateTime = () => {
