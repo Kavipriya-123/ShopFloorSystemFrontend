@@ -145,14 +145,14 @@ const Navbar = () => {
         {/* Left navbar links */}
         <ul className="navbar-nav">
           <li className="nav-item">
-            <a
-              className="nav-link text-secondary"
+            <button
+              className="nav-link text-secondary btn btn-link p-0 border-0"
               data-widget="pushmenu"
-              href="#"
               role="button"
+              style={{ backgroundColor: "transparent", boxShadow: "none" }}
             >
               <i className="fas fa-bars"></i>
-            </a>
+            </button>
           </li>
           <li className="nav-item d-none d-sm-inline-block">
             <Link to="/dashboard" className="nav-link text-secondary">
@@ -222,13 +222,13 @@ const Navbar = () => {
               isDropdownOpen ? "show" : ""
             }`}
           >
-            <a
-              href="#"
-              className="nav-link d-flex align-items-center px-2"
+            <button
+              className="nav-link d-flex align-items-center px-2 btn btn-link border-0"
               onClick={(e) => {
                 e.preventDefault();
                 setIsDropdownOpen(!isDropdownOpen);
               }}
+              style={{ backgroundColor: "transparent", boxShadow: "none" }}
             >
               <div className="d-flex align-items-center">
                 <div className="position-relative">
@@ -271,7 +271,7 @@ const Navbar = () => {
                   style={{ opacity: 0.8 }}
                 ></i>
               </div>
-            </a>
+            </button>
             <div
               className={`dropdown-menu dropdown-menu-right shadow-sm ${
                 isDropdownOpen ? "show" : ""

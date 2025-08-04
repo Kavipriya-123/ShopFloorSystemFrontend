@@ -8,9 +8,7 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <BrowserRouter>
     <AuthProvider>
-      <Layout>
-        <TestApp></TestApp>
-      </Layout>
+      <App></App>
     </AuthProvider>
   </BrowserRouter>
 );

@@ -5,7 +5,6 @@ import Grid from "./Components/ExampleComponents/Grid";
 // Import Layout CSS
 import "./Styles/Layout.css";
 import DepartmentPage from "./Pages/Department/Department";
-import RegisterEnquiry from "./Pages/RegisterEnquiry/RegisterEnquiry";
 function TestApp() {
   const { isAuthenticated } = useAuth();
 

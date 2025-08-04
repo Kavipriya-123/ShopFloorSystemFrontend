@@ -11,6 +11,7 @@ import CustomerManagement from "./Components/Customer";
 
 // Import Layout CSS
 import "./Styles/Layout.css";
+import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -52,28 +53,8 @@ function App() {
       />
 
       {/* Protected production routes with Layout */}
-      <Route
-        path="/production"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <Production />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
 
       {/* Nested production routes */}
-      <Route
-        path="/production/work-orders"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <WorkOrders />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
 
       <Route
         path="/customer"
@@ -87,51 +68,19 @@ function App() {
       />
 
       <Route
-        path="/production/quality"
+        path="/enquiryOverview"
         element={
           <ProtectedRoute>
             <Layout>
-              <QualityControl />
+              <RegisterOverview></RegisterOverview>
             </Layout>
           </ProtectedRoute>
         }
       />
 
       {/* Protected inventory routes with Layout */}
-      <Route
-        path="/inventory"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <Inventory />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
 
       {/* Protected reports routes with Layout */}
-      <Route
-        path="/reports"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <Reports />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Protected settings routes with Layout */}
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <Settings />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
 
       {/* Fallback route → redirect based on authentication */}
       <Route
