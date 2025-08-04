@@ -14,6 +14,7 @@ import Settings from "./Pages/Settings/Settings";
 import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
+import DepartmentManagement from "./Components/Department";
 
 // Import Layout CSS
 import "./Styles/Layout.css";
@@ -87,6 +88,17 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <CustomerManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/department"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <DepartmentManagement />
             </Layout>
           </ProtectedRoute>
         }
