@@ -7,6 +7,7 @@ import Login from "./Pages/Login/Login";
 import Dashboard from "./Pages/Dashboard/Dashboard";
 import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
+import CustomerManagement from "./Components/Customer";
 
 // Import Layout CSS
 import "./Styles/Layout.css";
@@ -45,6 +46,88 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Protected production routes with Layout */}
+      <Route
+        path="/production"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Production />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Nested production routes */}
+      <Route
+        path="/production/work-orders"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <WorkOrders />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/customer"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <CustomerManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/production/quality"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <QualityControl />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Protected inventory routes with Layout */}
+      <Route
+        path="/inventory"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Inventory />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Protected reports routes with Layout */}
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Reports />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Protected settings routes with Layout */}
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Settings />
             </Layout>
           </ProtectedRoute>
         }

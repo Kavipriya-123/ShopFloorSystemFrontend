@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@ag-grid-community/client-side-row-model": "^32.3.5",
+    "@ant-design/icons": "^6.0.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fortawesome/fontawesome-free": "^7.0.0",
@@ -19,7 +20,12 @@
     "@testing-library/user-event": "^13.5.0",
     "ag-grid-community": "^34.0.2",
     "ag-grid-enterprise": "^34.0.2",
+<<<<<<< HEAD
     "ag-grid-react": "^34.1.0",
+=======
+    "ag-grid-react": "^34.0.2",
+    "antd": "^5.26.7",
+>>>>>>> origin/new_main
     "axios": "^1.11.0",
     "bootstrap": "^5.3.0",
     "date-fns": "^4.1.0",
