@@ -12,6 +12,7 @@ import CustomerManagement from "./Components/Customer";
 // Import Layout CSS
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
+import DepartmentPage from "./Pages/Department/Department";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -73,6 +74,17 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <RegisterOverview></RegisterOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/department"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <DepartmentPage></DepartmentPage>
             </Layout>
           </ProtectedRoute>
         }

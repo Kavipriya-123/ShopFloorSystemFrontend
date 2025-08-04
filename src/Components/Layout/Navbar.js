@@ -141,9 +141,19 @@ const Navbar = () => {
         `}
       </style>
 
-      <nav className="main-header navbar navbar-expand navbar-white navbar-light shadow-sm">
+      <nav
+        className="main-header navbar navbar-expand navbar-white navbar-light shadow-sm"
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1030,
+          height: "60px",
+        }}
+      >
         {/* Left navbar links */}
-        <ul className="navbar-nav">
+        {/* <ul className="navbar-nav">
           <li className="nav-item">
             <button
               className="nav-link text-secondary btn btn-link p-0 border-0"
@@ -159,7 +169,7 @@ const Navbar = () => {
               <i className="fas fa-home"></i>
             </Link>
           </li>
-        </ul>
+        </ul> */}
 
         {/* Center content - hide on small screens */}
         <div className="flex-grow-1 d-none d-md-flex justify-content-center align-items-center">

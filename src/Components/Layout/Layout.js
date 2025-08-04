@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import Navbar from "./Navbar";
-import Sidebar from "../../Pages/Sidebar/Sidebar";
+import Sidebar from "./Sidebar";
 import { Toaster } from "react-hot-toast";
 
 const Layout = ({ children }) => {
@@ -69,10 +69,28 @@ const Layout = ({ children }) => {
       <Navbar />
 
       {/* Main Sidebar Container */}
-      <Sidebar />
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          top: "60px", // Position below navbar
+          bottom: 0,
+          width: "250px",
+          zIndex: 1000,
+          background: "#343a40",
+        }}
+      >
+        <Sidebar />
+      </div>
 
       {/* Content Wrapper */}
-      <div className="content-wrapper">
+      <div
+        className="content-wrapper"
+        style={{
+          marginLeft: "250px", // Make space for sidebar
+          marginTop: "60px", // Account for navbar height
+        }}
+      >
         {/* Content Header (Page header) */}
         <div className="content-header">
           <div className="container-fluid">
@@ -90,10 +108,7 @@ const Layout = ({ children }) => {
       <footer className="main-footer">
         <strong>
           Copyright &copy; {new Date().getFullYear()}{" "}
-          <span style={{ color: "#007bff", fontWeight: "bold" }}>
-            Your Company
-          </span>
-          .
+          <a href="#">Your Company</a>.
         </strong>
         All rights reserved.
         <div className="float-right d-none d-sm-inline-block">
