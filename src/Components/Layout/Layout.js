@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import Navbar from "./Navbar";
-import Sidebar from "./Sidebar";
+import Sidebar from "../../Pages/Sidebar/Sidebar";
 import { Toaster } from "react-hot-toast";
 
 const Layout = ({ children }) => {
