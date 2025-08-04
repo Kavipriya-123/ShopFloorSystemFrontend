@@ -90,7 +90,10 @@ const Layout = ({ children }) => {
       <footer className="main-footer">
         <strong>
           Copyright &copy; {new Date().getFullYear()}{" "}
-          <a href="#">Your Company</a>.
+          <span style={{ color: "#007bff", fontWeight: "bold" }}>
+            Your Company
+          </span>
+          .
         </strong>
         All rights reserved.
         <div className="float-right d-none d-sm-inline-block">
