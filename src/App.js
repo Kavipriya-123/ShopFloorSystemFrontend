@@ -22,6 +22,7 @@ import "./Styles/Layout.css";
 function App() {
   const { isAuthenticated } = useAuth();
 
+
   return (
     <Routes>
       {/* Default route → redirect based on authentication */}
