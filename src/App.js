@@ -13,6 +13,7 @@ import CustomerManagement from "./Components/Customer";
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 import DepartmentPage from "./Pages/Department/Department";
+import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -85,6 +86,17 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <DepartmentPage></DepartmentPage>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/BOM/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <BOMOverView></BOMOverView>
             </Layout>
           </ProtectedRoute>
         }
