@@ -53,9 +53,6 @@ const Sidebar = () => {
             icon: FileText,
             label: "Enquiry Overview",
             starred: true,
-            onclick: () => {
-              navigate("/enquiryOverview");
-            },
           },
           { icon: FileText, label: "BOM overview", starred: true },
           { icon: BarChart3, label: "Quotation overview", starred: true },
@@ -263,6 +260,9 @@ const Sidebar = () => {
         setActiveSubmenu(item.id);
       }
     } else {
+      if (item.id === "home") {
+        navigate("/dashboard");
+      }
       if (!isExpanded) {
         setIsExpanded(true);
       }
@@ -410,14 +410,24 @@ const Sidebar = () => {
   const createSubmenuPage = (page, index) => {
     const PageIcon = page.icon;
     return (
-      <a
+      <div
         key={index}
-        href="/enquiryOverview"
         className="d-flex align-items-center p-3 rounded-lg text-decoration-none position-relative overflow-hidden animate-fade-in-up"
         style={{
           animationDelay: `${index * 50}ms`,
           transition: "all 0.3s ease",
           color: "var(--gray-200)",
+          cursor: "pointer",
+        }}
+        onClick={() => {
+          if (page.label === "Enquiry Overview") {
+            navigate("/enquiryOverview");
+            // handleToggle();
+          } else if (page.label === "home") {
+            navigate("/dashboard");
+          } else if (page.onClick) {
+            page.onClick();
+          }
         }}
         onMouseEnter={(e) => {
           e.target.style.backgroundColor = "var(--gray-800)";
@@ -471,7 +481,7 @@ const Sidebar = () => {
             transition: "all 0.3s ease",
           }}
         />
-      </a>
+      </div>
     );
   };
 
@@ -480,7 +490,6 @@ const Sidebar = () => {
     return (
       <a
         key={index}
-        href="#"
         className="d-flex align-items-center p-3 rounded-lg text-decoration-none position-relative overflow-hidden animate-fade-in-up"
         style={{
           animationDelay: `${(index + 5) * 50}ms`,
@@ -545,12 +554,23 @@ const Sidebar = () => {
       className="d-flex min-vh-100 bg-gradient-primary"
       style={sidebarStyles}
     >
-      {/* Mobile Overlay */}
+      {/* Mobile Overlay - Now works for both mobile and desktop */}
       {isExpanded && (
         <div
-          className="mobile-overlay d-lg-none"
-          onClick={() => setIsExpanded(false)}
-          onTouchEnd={() => setIsExpanded(false)}
+          className="position-fixed top-0 start-0 w-100 h-100"
+          onClick={() => {
+            setIsExpanded(false);
+            setActiveSubmenu(null);
+          }}
+          onTouchEnd={() => {
+            setIsExpanded(false);
+            setActiveSubmenu(null);
+          }}
+          style={{
+            backgroundColor: "rgba(0, 0, 0, 0.3)",
+            zIndex: 999,
+            backdropFilter: "blur(2px)",
+          }}
           role="button"
           tabIndex={0}
           aria-label="Close sidebar"
@@ -569,32 +589,43 @@ const Sidebar = () => {
           zIndex: 1001,
         }}
       >
-        <div className="d-flex align-items-center justify-content-between p-4 border-bottom border-gray-700">
-          {isExpanded && (
-            <div className="d-flex align-items-center animate-fade-in">
-              <div className="w-8 h-8 bg-gradient-teal rounded-lg d-flex align-items-center justify-content-center shadow-lg me-2 overflow-hidden bg-white">
-                {/* Replace this with your logo image */}
-                <img
-                  src={logo}
-                  alt="SFCS Logo"
-                  className="w-full h-full object-contain p-1"
-                />
-              </div>
-              <span className="fw-semibold text-sm">SFCS</span>
-            </div>
-          )}
-          <button
-            onClick={handleToggle}
-            className="btn p-2 rounded-lg text-white hover-lift"
-            style={{
-              backgroundColor: "transparent",
-              border: "none",
-              transition: "all 0.2s ease",
-            }}
-            aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
-          >
-            {isExpanded ? <X size={20} /> : <Menu size={20} />}
-          </button>
+        <div
+          className={`d-flex align-items-center p-4 border-bottom border-gray-700 ${
+            !isExpanded ? "justify-content-center" : "justify-content-between"
+          }`}
+        >
+          <div className="d-flex align-items-center">
+            {/* <button
+              onClick={handleToggle}
+              className="btn p-2 rounded-lg text-white hover-lift d-flex align-items-center justify-content-center"
+              style={{
+                backgroundColor: "transparent",
+                border: "none",
+                transition: "all 0.2s ease",
+                width: "40px",
+                height: "40px",
+              }}
+              aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            > */}
+
+            <img
+              src={logo}
+              alt="SFCS Logo"
+              className="w-full h-full object-contain p-1"
+              onClick={handleToggle}
+              style={{ height: 50, width: 50 }}
+            />
+
+            {/* </button> */}
+            {isExpanded && (
+              <span
+                className="fw-bold text-lg text-white ms-3 animate-fade-in"
+                style={{ fontSize: "25px" }}
+              >
+                SFCS
+              </span>
+            )}
+          </div>
         </div>
 
         <nav className="mt-4 px-2">{menuItems.map(createMenuItem)}</nav>
@@ -646,7 +677,6 @@ const Sidebar = () => {
 
             <div className="mb-4">
               <a
-                href="#"
                 className="text-teal-400 text-sm text-decoration-none d-flex align-items-center"
                 style={{ transition: "all 0.2s ease" }}
                 onMouseEnter={(e) => {
