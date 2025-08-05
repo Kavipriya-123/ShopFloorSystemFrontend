@@ -17,6 +17,7 @@ import {
   X,
   Star,
   Plus,
+  Building2,
 } from "lucide-react";
 import logo from "../../Assets/logo.png";
 
@@ -40,6 +41,23 @@ const Sidebar = () => {
       hasSubmenu: false,
     },
     {
+      id: "System Users",
+      icon: Users,
+      label: "System Users",
+      hasSubmenu: true,
+      submenu: {
+        pages: [
+          { icon: Users, label: "Employees Overview", starred: true },
+          { icon: Building2, label: "Departments Overview", starred: true },
+        ],
+        actions: [
+          { icon: Users, label: "Create new Employee", starred: true },
+          { icon: Building2, label: "Create new Department", starred: true },
+        ],
+      },
+    },
+
+    {
       id: "sales-purchase",
       icon: ShoppingCart,
       label: "Sales & Marketing",
@@ -54,10 +72,8 @@ const Sidebar = () => {
             label: "Enquiry Overview",
             starred: true,
           },
-          { icon: FileText, label: "BOM overview", starred: true },
+          { icon: FileText, label: "Assembly BOM Overview", starred: true },
           { icon: BarChart3, label: "Quotation overview", starred: true },
-          { icon: FileText, label: "All Documents", starred: true },
-          { icon: FileText, label: "All Reminders", starred: true },
         ],
         actions: [
           {
@@ -66,185 +82,23 @@ const Sidebar = () => {
             starred: true,
           },
           { icon: FileText, label: "Review enquiry request", starred: true },
-          { icon: FileText, label: "Create Invoice", starred: true },
           { icon: FileText, label: "Create  Quotation", starred: true },
         ],
       },
     },
     {
-      id: "inventory",
-      icon: Package,
-      label: "Inventory",
-      hasSubmenu: true,
-      submenu: {
-        title: "Inventory",
-        description: "Manage your inventory and stock levels.",
-        exploreLink: "Explore Inventory",
-        pages: [
-          { icon: Package, label: "Stock Overview", starred: true },
-          { icon: Package, label: "Product Catalog", starred: true },
-          { icon: BarChart3, label: "Stock Reports", starred: true },
-        ],
-        actions: [
-          { icon: Package, label: "Add New Product", starred: true },
-          { icon: Package, label: "Stock Adjustment", starred: true },
-        ],
-      },
-    },
-    {
-      id: "production",
-      icon: Factory,
-      label: "Production",
-      hasSubmenu: true,
-      submenu: {
-        title: "Production",
-        description: "Production planning and management.",
-        exploreLink: "Explore Production",
-        pages: [
-          { icon: Factory, label: "Production Orders", starred: true },
-          { icon: Calendar, label: "Production Schedule", starred: true },
-        ],
-        actions: [
-          { icon: Factory, label: "Create Production Order", starred: true },
-        ],
-      },
-    },
-    {
-      id: "payments",
-      icon: CreditCard,
-      label: "Payments",
-      hasSubmenu: true,
-      submenu: {
-        title: "Payments",
-        description: "Payment tracking and management.",
-        exploreLink: "Explore Payments",
-        pages: [
-          { icon: CreditCard, label: "Payment History", starred: true },
-          { icon: CreditCard, label: "Pending Payments", starred: true },
-        ],
-        actions: [{ icon: CreditCard, label: "Record Payment", starred: true }],
-      },
-    },
-    {
-      id: "reports",
-      icon: BarChart3,
-      label: "Reports & Intelligence",
-      hasSubmenu: true,
-      submenu: {
-        title: "Reports & Intelligence",
-        description: "Business analytics and reporting.",
-        exploreLink: "Explore Reports",
-        pages: [
-          { icon: BarChart3, label: "Sales Reports", starred: true },
-          { icon: BarChart3, label: "Financial Reports", starred: true },
-        ],
-        actions: [{ icon: BarChart3, label: "Generate Report", starred: true }],
-      },
-    },
-    {
-      id: "resource-planning",
-      icon: Calendar,
-      label: "Resource planning",
-      hasSubmenu: true,
-      submenu: {
-        title: "Resource Planning",
-        description: "Resource allocation and planning.",
-        exploreLink: "Explore Resource Planning",
-        pages: [
-          { icon: Calendar, label: "Resource Calendar", starred: true },
-          { icon: Users, label: "Team Management", starred: true },
-        ],
-        actions: [
-          { icon: Calendar, label: "Schedule Resource", starred: true },
-        ],
-      },
-    },
-    {
-      id: "approvals",
-      icon: CheckSquare,
-      label: "Approvals",
-      hasSubmenu: true,
-      submenu: {
-        title: "Approvals",
-        description: "Approval workflows and requests.",
-        exploreLink: "Explore Approvals",
-        pages: [
-          { icon: CheckSquare, label: "Pending Approvals", starred: true },
-          { icon: CheckSquare, label: "Approval History", starred: true },
-        ],
-        actions: [
-          {
-            icon: CheckSquare,
-            label: "Create Approval Request",
-            starred: true,
-          },
-        ],
-      },
-    },
-    {
-      id: "accounting",
+      id: "npd",
       icon: FileText,
-      label: "Accounting Integration",
+      label: "NPD",
       hasSubmenu: true,
       submenu: {
-        title: "Accounting Integration",
-        description: "Accounting system integration.",
-        exploreLink: "Explore Accounting",
+        title: "NPD",
+        description: "Manage NPD related processes here",
+        exploreLink: "Explore NPD",
         pages: [
-          { icon: FileText, label: "Chart of Accounts", starred: true },
-          { icon: FileText, label: "Journal Entries", starred: true },
+          { icon: FileText, label: "Assembly BOM Overview", starred: true },
         ],
-        actions: [
-          { icon: FileText, label: "Create Journal Entry", starred: true },
-        ],
-      },
-    },
-    {
-      id: "buyers-suppliers",
-      icon: Users,
-      label: "Buyers & Suppliers",
-      hasSubmenu: true,
-      submenu: {
-        title: "Buyers & Suppliers",
-        description: "Manage your business relationships.",
-        exploreLink: "Explore Buyers & Suppliers",
-        pages: [
-          { icon: Users, label: "Buyer Directory", starred: true },
-          { icon: Users, label: "Supplier Directory", starred: true },
-        ],
-        actions: [{ icon: Users, label: "Add New Contact", starred: true }],
-      },
-    },
-    {
-      id: "task-dashboard",
-      icon: CheckSquare,
-      label: "Task Dashboard",
-      hasSubmenu: true,
-      submenu: {
-        title: "Task Dashboard",
-        description: "Task management and tracking.",
-        exploreLink: "Explore Tasks",
-        pages: [
-          { icon: CheckSquare, label: "My Tasks", starred: true },
-          { icon: CheckSquare, label: "Team Tasks", starred: true },
-        ],
-        actions: [{ icon: CheckSquare, label: "Create Task", starred: true }],
-      },
-    },
-    {
-      id: "settings",
-      icon: Settings,
-      label: "Settings",
-      hasSubmenu: true,
-      submenu: {
-        title: "Settings",
-        description: "System configuration and preferences.",
-        exploreLink: "Explore Settings",
-        pages: [
-          { icon: Settings, label: "General Settings", starred: true },
-          { icon: Settings, label: "User Management", starred: true },
-        ],
-        actions: [{ icon: Settings, label: "Configure System", starred: true }],
+        actions: [{ icon: FileText, label: "Create new BOM", starred: true }],
       },
     },
   ];
@@ -423,8 +277,8 @@ const Sidebar = () => {
           if (page.label === "Enquiry Overview") {
             navigate("/enquiryOverview");
             // handleToggle();
-          } else if (page.label === "home") {
-            navigate("/dashboard");
+          } else if (page.label === "Assembly BOM Overview") {
+            navigate("/BOM/Overview");
           } else if (page.onClick) {
             page.onClick();
           }
