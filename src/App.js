@@ -15,6 +15,8 @@ import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 import DepartmentPage from "./Pages/Department/Department";
 import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
+import NewAssemblyBOM from "./Pages/BillOfMaterials/NewAssemblyBOM";
+import ProductOverview from "./Pages/Product/ProductOverview";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -92,7 +94,7 @@ function App() {
         }
       />
 
-       <Route
+      <Route
         path="/department"
         element={
           <ProtectedRoute>
@@ -109,6 +111,28 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <BOMOverView></BOMOverView>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/BOM/create"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <NewAssemblyBOM></NewAssemblyBOM>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/product"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ProductOverview></ProductOverview>
             </Layout>
           </ProtectedRoute>
         }

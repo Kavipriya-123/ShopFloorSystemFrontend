@@ -3,17 +3,10 @@ import { useNavigate } from "react-router-dom";
 import {
   Home,
   ShoppingCart,
-  Package,
-  Factory,
-  CreditCard,
   BarChart3,
-  Calendar,
-  CheckSquare,
   Users,
   FileText,
-  Settings,
   ChevronRight,
-  Menu,
   X,
   Star,
   Plus,
@@ -45,7 +38,11 @@ const Sidebar = () => {
       icon: Users,
       label: "System Users",
       hasSubmenu: true,
+
       submenu: {
+        title: "System Users",
+        description: "Manage Users and Employees from here",
+        exploreLink: "System Users Management",
         pages: [
           { icon: Users, label: "Employees Overview", starred: true },
           { icon: Building2, label: "Departments Overview", starred: true },
@@ -97,6 +94,7 @@ const Sidebar = () => {
         exploreLink: "Explore NPD",
         pages: [
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
+          { icon: FileText, label: "Product Overview", starred: true },
         ],
         actions: [{ icon: FileText, label: "Create new BOM", starred: true }],
       },
@@ -279,6 +277,12 @@ const Sidebar = () => {
             // handleToggle();
           } else if (page.label === "Assembly BOM Overview") {
             navigate("/BOM/Overview");
+          } else if (page.label === "Employees Overview") {
+            navigate("/employee");
+          } else if (page.label === "Departments Overview") {
+            navigate("/department");
+          } else if (page.label === "Product Overview") {
+            navigate("/product");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -342,13 +346,23 @@ const Sidebar = () => {
   const createSubmenuAction = (action, index) => {
     const ActionIcon = action.icon;
     return (
-      <a
+      <div
         key={index}
         className="d-flex align-items-center p-3 rounded-lg text-decoration-none position-relative overflow-hidden animate-fade-in-up"
         style={{
           animationDelay: `${(index + 5) * 50}ms`,
           transition: "all 0.3s ease",
           color: "var(--gray-200)",
+          cursor: "pointer",
+        }}
+        tabIndex={0}
+        role="button"
+        onClick={() => {
+          if (action.label === "Create new BOM") {
+            navigate("/BOM/create");
+          } else if (action.onClick) {
+            action.onClick();
+          }
         }}
         onMouseEnter={(e) => {
           e.target.style.backgroundColor = "var(--gray-800)";
@@ -399,7 +413,7 @@ const Sidebar = () => {
             className="text-yellow-400 fill-current animate-pulse z-10"
           />
         )}
-      </a>
+      </div>
     );
   };
 
