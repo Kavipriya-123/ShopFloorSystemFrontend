@@ -3,7 +3,9 @@ import DepartmentManagement from "../../Components/Department";
 const DepartmentPage = () => {
   return (
     <div>
-      <DepartmentManagement/>
+
+      <DepartmentManagement />
+
     </div>
   );
 };

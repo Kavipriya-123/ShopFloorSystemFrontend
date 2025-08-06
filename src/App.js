@@ -9,14 +9,21 @@ import Dashboard from "./Pages/Dashboard/Dashboard";
 import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
+
 import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid"
+
+import EmployeeManagement from "./Components/Employee";
 
 
 // Import Layout CSS
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 import DepartmentPage from "./Pages/Department/Department";
+
 import "./index.css"
+
+import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
+
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -95,11 +102,33 @@ function App() {
       />
 
       <Route
+        path="/employee"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <EmployeeManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+       <Route
         path="/department"
         element={
           <ProtectedRoute>
             <Layout>
               <DepartmentPage></DepartmentPage>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/BOM/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <BOMOverView></BOMOverView>
             </Layout>
           </ProtectedRoute>
         }
