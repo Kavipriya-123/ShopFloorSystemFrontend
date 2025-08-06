@@ -1,11 +1,9 @@
-import AddDepartment from "../../Components/Department/AddDepartment";
-import DepartmentGrid from "../../Components/Department/DepartmentGrid";
+import DepartmentManagement from "../../Components/Department";
 
 const DepartmentPage = () => {
   return (
     <div>
-      <AddDepartment></AddDepartment>
-      <DepartmentGrid></DepartmentGrid>
+      <DepartmentManagement/>
     </div>
   );
 };
