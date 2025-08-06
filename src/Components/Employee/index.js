@@ -249,6 +249,12 @@ const EmployeeManagement = () => {
       const values = await form.validateFields();
       
       setLoading(true);
+      
+      // For new employees, set the default password if not provided
+      if (!editingId && !values.Password) {
+        values.Password = 'Abcd123456$';
+      }
+      
       if (editingId) {
         // Don't send password if not changed
         if (!values.Password) {
@@ -284,6 +290,16 @@ const EmployeeManagement = () => {
       RolesId: employee.RolesId,
       Status: employee.Status,
       Password: '', // Clear password field for security
+    });
+    setIsModalVisible(true);
+  };
+
+  // Handle add new employee button click
+  const handleAddNew = () => {
+    setEditingId(null);
+    form.setFieldsValue({
+      Status: 'active' // Set default status
+      // Password will be set automatically in handleSubmit
     });
     setIsModalVisible(true);
   };
@@ -341,7 +357,7 @@ const EmployeeManagement = () => {
                 <Button
                   type="primary"
                   icon={<PlusOutlined />}
-                  onClick={() => setIsModalVisible(true)}
+                  onClick={handleAddNew}
                   size="large"
                   style={{ 
                     backgroundColor: '#13c2c2',
@@ -479,7 +495,7 @@ const EmployeeManagement = () => {
                 name="Email"
                 label={<span style={{ fontWeight: 500 }}>Email</span>}
                 rules={[
-                  { required: true, message: 'Please input email!' },
+                  { required: false, message: 'Please input email!' },
                   { type: 'email', message: 'Please enter a valid email!' }
                 ]}
               >
@@ -547,19 +563,6 @@ const EmployeeManagement = () => {
             </Select>
           </Form.Item>
 
-          {!editingId && (
-            <Form.Item
-              name="Password"
-              label={<span style={{ fontWeight: 500 }}>Password</span>}
-              rules={[{ required: true, message: 'Please input password!' }]}
-            >
-              <Input.Password 
-                placeholder="Enter password" 
-                style={{ borderRadius: 4 }}
-              />
-            </Form.Item>
-          )}
-
           {editingId && (
             <Form.Item
               name="Password"
@@ -569,6 +572,16 @@ const EmployeeManagement = () => {
                 placeholder="Enter new password" 
                 style={{ borderRadius: 4 }}
               />
+            </Form.Item>
+          )}
+
+          {/* Hidden password field for new employees */}
+          {!editingId && (
+            <Form.Item
+              name="Password"
+              style={{ display: 'none' }}
+            >
+              <Input type="hidden" />
             </Form.Item>
           )}
         </Form>
