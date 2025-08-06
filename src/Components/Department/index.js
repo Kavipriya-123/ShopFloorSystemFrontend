@@ -162,7 +162,7 @@ const DepartmentManagement = () => {
     try {
       const [deptResponse, empResponse] = await Promise.all([
         axios.get(`${API_URL}/all`),
-        axios.get('http://localhost:8090/department/all') // Adjust this URL as needed
+        axios.get('http://localhost:8090/employee/all') // Adjust this URL as needed
       ]);
       
       setDepartments(deptResponse.data.data);
