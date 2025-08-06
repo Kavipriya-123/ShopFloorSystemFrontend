@@ -1,5 +1,6 @@
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./Routes/ProtectedRoute";
 import PublicRoute from "./Routes/PublicRoute";
@@ -8,13 +9,21 @@ import Dashboard from "./Pages/Dashboard/Dashboard";
 import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
+
+import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid"
+
 import EmployeeManagement from "./Components/Employee";
+
 
 // Import Layout CSS
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 import DepartmentPage from "./Pages/Department/Department";
+
+import "./index.css"
+
 import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
+
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -76,6 +85,17 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <RegisterOverview></RegisterOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+     <Route
+        path="/work-order"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <WorkOrderGrid/>
             </Layout>
           </ProtectedRoute>
         }

@@ -24,12 +24,15 @@ import {
   SearchOutlined,
   CheckOutlined,
   CloseOutlined,
+  CheckCircleOutlined,
+  FileAddOutlined,
 } from "@ant-design/icons";
 import axios from "axios";
 import dayjs from "dayjs";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../Auth/AuthforJWT";
+import { Navigate, useNavigate } from "react-router-dom";
 
 import { ModuleRegistry, AllCommunityModule } from "ag-grid-community";
 
@@ -39,22 +42,26 @@ const { Title, Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
+
 const API_URL = "http://localhost:8090/enquiries";
 const CUSTOMERS_API_URL = "http://localhost:8090/customers";
 
 const RegisterEnquiry = () => {
-  const { user } = useAuth(); // Get current user
+  const { user } = useAuth();
   const [enquiries, setEnquiries] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
+  const [currentEnquiry, setCurrentEnquiry] = useState(null);
   const [form] = Form.useForm();
+  const [reviewForm] = Form.useForm();
   const [editingId, setEditingId] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [filteredEnquiries, setFilteredEnquiries] = useState([]);
   const gridRef = useRef();
+  const navigate=useNavigate();
 
-  // Toast configuration
   const showToast = (message, type = "success") => {
     toast[type](message, {
       position: "bottom-right",
@@ -162,12 +169,64 @@ const RegisterEnquiry = () => {
       sortable: true,
       filter: "agDateColumnFilter",
     },
-    {
-      headerName: "ACTIONS",
-      width: 180,
-      pinned: "right",
-      cellRenderer: (params) => (
-        <Space size="middle">
+    
+     {
+  headerName: "ACTIONS",
+  width: 220,
+  pinned: "right",
+  cellRenderer: (params) => {
+    const isPass = params.data.ReviewId === "Pass";
+    const hasWorkOrder = params.data.HasWorkOrder;
+    
+    return (
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        paddingRight: 8
+      }}>
+        <Space size={8} align="center">
+          {isPass && !hasWorkOrder && (
+            <Tooltip title="Review enquiry">
+              <Button
+                type="primary"
+                shape="round"
+                icon={<CheckCircleOutlined />}
+                size="small"
+                onClick={() => handleReviewClick(params.data)}
+                style={{ 
+                  backgroundColor: "#52c41a", 
+                  borderColor: "#52c41a",
+                  minWidth: 90
+                }}
+              >
+                Review
+              </Button>
+            </Tooltip>
+          )}
+          
+          {isPass && hasWorkOrder && (
+            <Tooltip title="Create Work Order">
+              <Button
+                type="primary"
+                shape="round"
+                icon={<FileAddOutlined />}
+                size="small"
+                onClick={() => handleCreateWorkOrder(params.data)}
+                style={{ 
+                  backgroundColor: "#722ed1", 
+                  borderColor: "#722ed1",
+                  minWidth: 90
+                }}
+              >
+                Work Order
+              </Button>
+            </Tooltip>
+          )}
+        </Space>
+
+        <Space size={4}>
           <Tooltip title="Edit enquiry">
             <Button
               type="primary"
@@ -175,23 +234,19 @@ const RegisterEnquiry = () => {
               icon={<EditOutlined />}
               size="small"
               onClick={() => handleEdit(params.data)}
-              style={{ backgroundColor: "#1890ff", borderColor: "#1890ff" }}
+              style={{ 
+                backgroundColor: "#1890ff", 
+                borderColor: "#1890ff",
+                flexShrink: 0
+              }}
             />
           </Tooltip>
           <Tooltip title="Delete enquiry">
             <Popconfirm
               title="Are you sure to delete this enquiry?"
               onConfirm={() => handleDelete(params.data.EnquiryNumber)}
-              okText={
-                <>
-                  <CheckOutlined /> Yes
-                </>
-              }
-              cancelText={
-                <>
-                  <CloseOutlined /> No
-                </>
-              }
+              okText={<><CheckOutlined /> Yes</>}
+              cancelText={<><CloseOutlined /> No</>}
               placement="left"
               icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
             >
@@ -201,18 +256,26 @@ const RegisterEnquiry = () => {
                 icon={<DeleteOutlined />}
                 size="small"
                 danger
+                style={{ flexShrink: 0 }}
               />
             </Popconfirm>
           </Tooltip>
         </Space>
-      ),
-      suppressHeaderMenuButton: true,
-      sortable: false,
-      filter: false,
-    },
+      </div>
+    );
+  },
+  suppressHeaderMenuButton: true,
+  sortable: false,
+  filter: false,
+  cellStyle: { 
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0 8px'
+  }
+}
   ];
 
-  // Fetch enquiries from API
   const fetchEnquiries = async () => {
     setLoading(true);
     try {
@@ -227,7 +290,6 @@ const RegisterEnquiry = () => {
     }
   };
 
-  // Fetch customers from API
   const fetchCustomers = async () => {
     try {
       const response = await axios.get(`${CUSTOMERS_API_URL}/all`);
@@ -238,7 +300,6 @@ const RegisterEnquiry = () => {
     }
   };
 
-  // Handle search functionality
   const handleSearch = (value) => {
     setSearchText(value);
     if (!value) {
@@ -266,38 +327,20 @@ const RegisterEnquiry = () => {
     setFilteredEnquiries(filtered);
   };
 
-  // Handle create or update enquiry
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
 
-      // Format the date if it exists - send as ISO string
       if (values.Date) {
         values.Date = values.Date.toISOString();
       }
 
-      // Debug: Log the user object to understand its structure
-      console.log("Current user object:", user);
-      console.log(
-        "User keys:",
-        user ? Object.keys(user) : "User is null/undefined"
-      );
-
-      // Automatically set CreatedBy and UpdatedBy based on current user
-      // Try multiple possible user ID fields
       const userId =
         user?.EmployeesId ||
         user?.id ||
         user?.userId ||
         user?.employeeId ||
         user?.EmployeeId;
-
-      console.log("Extracted userId:", userId);
-      console.log("User EmployeesId:", user?.EmployeesId);
-      console.log("User id:", user?.id);
-      console.log("User userId:", user?.userId);
-      console.log("User employeeId:", user?.employeeId);
-      console.log("User EmployeeId:", user?.EmployeeId);
 
       if (!userId) {
         console.error("No valid user ID found in user object:", user);
@@ -309,23 +352,17 @@ const RegisterEnquiry = () => {
       }
 
       if (editingId) {
-        // For updates, set UpdatedBy to current user
         values.UpdatedBy = userId;
       } else {
-        // For new enquiries, set both CreatedBy and UpdatedBy to current user
         values.CreatedBy = userId;
         values.UpdatedBy = userId;
       }
 
-      console.log("Form values being submitted:", values);
-
       setLoading(true);
       if (editingId) {
-        // Update existing enquiry
         await axios.put(`${API_URL}/${editingId}`, values);
         showToast("Enquiry updated successfully");
       } else {
-        // Create new enquiry - remove EnquiryNumber as it's auto-increment
         const { EnquiryNumber, ...submitData } = values;
         await axios.post(`${API_URL}/create`, submitData);
         showToast("Enquiry created successfully");
@@ -344,7 +381,46 @@ const RegisterEnquiry = () => {
     }
   };
 
-  // Handle edit button click
+  const handleReviewClick = (enquiry) => {
+    setCurrentEnquiry(enquiry);
+    reviewForm.setFieldsValue({
+      Remarks: enquiry.Remarks,
+      ApprovalStatus: 'Approved' // Default value
+    });
+    setIsReviewModalVisible(true);
+  };
+
+  const handleReviewSubmit = async () => {
+    try {
+      const values = await reviewForm.validateFields();
+      
+      setLoading(true);
+      
+      // Update the enquiry to mark it as reviewed and approved
+      await axios.put(`${API_URL}/${currentEnquiry.EnquiryNumber}`, {
+        ...currentEnquiry,
+        HasWorkOrder: true, 
+        Remarks: values.Remarks,
+        UpdatedBy: user?.EmployeesId || user?.id
+      });
+      
+      showToast("Enquiry reviewed and approved successfully");
+      setIsReviewModalVisible(false);
+      fetchEnquiries();
+    } catch (error) {
+      showToast("Failed to submit review", "error");
+      console.error("Error submitting review:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateWorkOrder = (enquiry) => {
+    showToast(`Creating work order for enquiry ${enquiry.EnquiryNumber}`);
+    console.log("Creating work order for:", enquiry);
+    navigate("/work-order");
+  };
+
   const handleEdit = (enquiry) => {
     setEditingId(enquiry.EnquiryNumber);
     form.setFieldsValue({
@@ -356,12 +432,10 @@ const RegisterEnquiry = () => {
       ReviewId: enquiry.ReviewId,
       QuatationReference: enquiry.QuatationReference,
       Remarks: enquiry.Remarks,
-      // Note: CreatedBy and UpdatedBy are handled automatically
     });
     setIsModalVisible(true);
   };
 
-  // Handle delete button click
   const handleDelete = async (id) => {
     try {
       setLoading(true);
@@ -376,14 +450,17 @@ const RegisterEnquiry = () => {
     }
   };
 
-  // Handle modal cancel
   const handleCancel = () => {
     setIsModalVisible(false);
     form.resetFields();
     setEditingId(null);
   };
 
-  // Initial data fetch
+  const handleReviewCancel = () => {
+    setIsReviewModalVisible(false);
+    reviewForm.resetFields();
+  };
+
   useEffect(() => {
     fetchEnquiries();
     fetchCustomers();
@@ -473,6 +550,7 @@ const RegisterEnquiry = () => {
         </div>
       </Card>
 
+      {/* Main Enquiry Modal */}
       <Modal
         title={
           <div style={{ display: "flex", alignItems: "center" }}>
@@ -529,6 +607,7 @@ const RegisterEnquiry = () => {
         bodyStyle={{ padding: "24px 0" }}
       >
         <Form form={form} layout="vertical" size="large">
+          {/* ... existing form fields ... */}
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item
@@ -664,6 +743,87 @@ const RegisterEnquiry = () => {
             <TextArea
               rows={2}
               placeholder="Any additional notes about this enquiry"
+              style={{ borderRadius: 4 }}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Review Modal */}
+      <Modal
+        title={
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <CheckCircleOutlined
+              style={{ color: "#52c41a", fontSize: 20, marginRight: 8 }}
+            />
+            <span style={{ fontSize: 18, fontWeight: 500 }}>
+              Review Enquiry
+            </span>
+          </div>
+        }
+        visible={isReviewModalVisible}
+        onOk={handleReviewSubmit}
+        onCancel={handleReviewCancel}
+        confirmLoading={loading}
+        width={600}
+        footer={[
+          <Button
+            key="back"
+            onClick={handleReviewCancel}
+            size="large"
+            style={{ padding: "0 24px" }}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="submit"
+            type="primary"
+            loading={loading}
+            onClick={handleReviewSubmit}
+            size="large"
+            style={{
+              padding: "0 24px",
+              backgroundColor: "#52c41a",
+              borderColor: "#52c41a",
+            }}
+          >
+            Approve
+          </Button>,
+        ]}
+        bodyStyle={{ padding: "24px 0" }}
+      >
+        {currentEnquiry && (
+          <div style={{ marginBottom: 16 }}>
+            <Text strong>Enquiry Number:</Text> {currentEnquiry.EnquiryNumber}
+            <br />
+            <Text strong>Customer:</Text> {currentEnquiry.Customer?.CustomerName || currentEnquiry.CustomerId}
+            <br />
+            <Text strong>Product:</Text> {currentEnquiry.ProductDescription || 'Not specified'}
+          </div>
+        )}
+        
+        <Form form={reviewForm} layout="vertical" size="large">
+          <Form.Item
+            name="ApprovalStatus"
+            label={<span style={{ fontWeight: 500 }}>Approval Status</span>}
+            initialValue="Approved"
+          >
+            <Select disabled style={{ borderRadius: 4 }}>
+              <Option value="Approved" >Approved</Option>
+              <Option value="Rejected">Rejected</Option>
+            </Select>
+          </Form.Item>
+          
+          <Form.Item
+            name="Remarks"
+            label={<span style={{ fontWeight: 500 }}>Review Notes</span>}
+            rules={[
+              { required: true, message: "Please enter your review notes!" },
+            ]}
+          >
+            <TextArea
+              rows={4}
+              placeholder="Enter your review comments or notes"
               style={{ borderRadius: 4 }}
             />
           </Form.Item>
