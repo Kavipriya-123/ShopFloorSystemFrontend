@@ -113,6 +113,7 @@ const EmployeeManagement = () => {
         return role ? role.Name : <Tag color="default">Not assigned</Tag>;
       }
     },
+
     { 
       headerName: 'STATUS', 
       field: 'Status', 
@@ -297,10 +298,10 @@ const EmployeeManagement = () => {
   // Handle add new employee button click
   const handleAddNew = () => {
     setEditingId(null);
-    form.setFieldsValue({
-      Status: 'active' // Set default status
-      // Password will be set automatically in handleSubmit
-    });
+    // form.setFieldsValue({
+    //   Status: 'employee.Status' // Set default status
+    //   // Password will be set automatically in handleSubmit
+    // });
     setIsModalVisible(true);
   };
 
@@ -553,9 +554,10 @@ const EmployeeManagement = () => {
           <Form.Item
             name="Status"
             label={<span style={{ fontWeight: 500 }}>Status</span>}
-            initialValue="active"
+           //initialValue="inactive"
+            
           >
-            <Select
+            <Select placeholder="Select status"
               style={{ borderRadius: 4 }}
             >
               <Option value="active">Active</Option>
