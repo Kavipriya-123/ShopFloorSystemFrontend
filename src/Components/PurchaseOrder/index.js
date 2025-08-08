@@ -17,8 +17,7 @@ import {
   Tag,
   DatePicker,
   Select,
-  InputNumber,
-  message
+  InputNumber
 } from "antd";
 import {
   PlusOutlined,
@@ -69,83 +68,183 @@ const PurchaseOrderManagement = () => {
     });
   };
 
-  // Column definitions for AG-Grid
+  // Column definitions for AG-Grid with improved alignment
   const columnDefs = [
     {
       headerName: 'PO #',
       field: 'PurchaseOrderNo',
       width: 120,
-      cellClass: 'text-center',
+      cellClass: ['text-center', 'vertical-middle'],
       headerClass: 'text-center',
       sortable: true,
-      filter: 'agNumberColumnFilter'
+      filter: 'agTextColumnFilter',
+      cellStyle: { padding: '0 8px' }
     },
     {
       headerName: "PRF #",
       field: "PurchaseRequest.PrfId",
       width: 100,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
       sortable: true,
-      filter: "agNumberColumnFilter",
+      filter: 'agNumberColumnFilter',
+      cellStyle: { padding: '0 8px' }
     },
     {
       headerName: "PART CODE",
       field: "PurchaseRequest.PartCode",
       width: 150,
+      cellClass: ['vertical-middle'],
       sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { padding: '0 8px' }
+    },
+    {
+      headerName: "PART DESCRIPTION",
+      field: "PurchaseRequest.PartDescription",
+      width: 200,
+      cellClass: ['vertical-middle'],
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { 
+        lineHeight: '28px',
+        padding: '0 8px',
+        whiteSpace: 'normal',
+        wordBreak: 'break-word'
+      }
+    },
+    {
+      headerName: "QUANTITY",
+      field: "PurchaseRequest.Quantity",
+      width: 100,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
+      sortable: true,
+      filter: 'agNumberColumnFilter',
+      type: 'numericColumn',
+      cellStyle: { padding: '0 8px' }
     },
     {
       headerName: "SUPPLIER",
       field: "Supplier.SupplierName",
       width: 180,
+      cellClass: ['vertical-middle'],
       sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { padding: '0 8px' },
+      valueGetter: (params) => {
+        return params.data.Supplier?.SupplierName || 'N/A';
+      }
+    },
+    {
+      headerName: "COMPANY",
+      field: "Supplier.SupplierCompanyName",
+      width: 180,
+      cellClass: ['vertical-middle'],
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { padding: '0 8px' },
+      valueGetter: (params) => {
+        return params.data.Supplier?.SupplierCompanyName || 'N/A';
+      }
     },
     {
       headerName: "WORK ORDER",
       field: "WorkOrder.WorkOrderNo",
       width: 150,
+      cellClass: ['vertical-middle'],
       sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { padding: '0 8px' },
+      valueGetter: (params) => {
+        return params.data.WorkOrder?.WorkOrderNo || 'N/A';
+      }
     },
     {
       headerName: "ENQUIRY",
       field: "Enquiry.EnquiryNumber",
       width: 120,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
       sortable: true,
+      filter: 'agNumberColumnFilter',
+      cellStyle: { padding: '0 8px' },
+      valueGetter: (params) => {
+        return params.data.Enquiry?.EnquiryNumber ? `ENQ#${params.data.Enquiry.EnquiryNumber}` : 'N/A';
+      }
     },
     {
       headerName: "STATUS",
       field: "Status",
       width: 120,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
       cellRenderer: (params) => {
         let color = '';
         switch(params.value) {
           case 'Approved': color = 'green'; break;
           case 'Rejected': color = 'red'; break;
+          case 'Delivered': color = 'blue'; break;
           default: color = 'orange';
         }
         return <Tag color={color}>{params.value}</Tag>;
       },
-      filter: true
+      filter: true,
+      cellStyle: { padding: '0 8px' }
     },
     {
       headerName: "DELIVERY DATE",
       field: "DeliveredDate",
       width: 150,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
       valueFormatter: (params) => params.value ? dayjs(params.value).format("DD MMM YYYY") : 'Not delivered',
       sortable: true,
+      filter: "agDateColumnFilter",
+      comparator: (date1, date2) => {
+        return new Date(date1).getTime() - new Date(date2).getTime();
+      },
+      cellStyle: { padding: '0 8px' }
     },
     {
       headerName: "CREATED AT",
       field: "CreatedAt",
       width: 180,
+      cellClass: ['text-center', 'vertical-middle'],
+      headerClass: 'text-center',
       valueFormatter: (params) => dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
       sortable: true,
+      filter: "agDateColumnFilter",
+      comparator: (date1, date2) => {
+        return new Date(date1).getTime() - new Date(date2).getTime();
+      },
+      cellStyle: { padding: '0 8px' }
+    },
+    {
+      headerName: "REMARKS",
+      field: "Remarks",
+      width: 200,
+      cellClass: ['vertical-middle'],
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellStyle: { 
+        lineHeight: '28px',
+        padding: '0 8px',
+        whiteSpace: 'normal',
+        wordBreak: 'break-word'
+      },
+      valueGetter: (params) => {
+        return params.data.Remarks || 'N/A';
+      }
     },
     {
       headerName: "ACTIONS",
       width: 150,
       pinned: "right",
+      cellClass: ['vertical-middle', 'text-center'],
+      headerClass: 'text-center',
       cellRenderer: (params) => (
-        <Space size="middle">
+        <Space size="middle" style={{ justifyContent: 'center', width: '100%' }}>
           <Tooltip title="Edit order">
             <Button
               type="primary"
@@ -153,7 +252,6 @@ const PurchaseOrderManagement = () => {
               icon={<EditOutlined />}
               size="small"
               onClick={() => handleEdit(params.data)}
-              disabled={params.data.Status !== 'Pending'}
               style={{ backgroundColor: "#1890ff", borderColor: "#1890ff" }}
             />
           </Tooltip>
@@ -163,7 +261,6 @@ const PurchaseOrderManagement = () => {
               onConfirm={() => handleDelete(params.data.PurchaseOrderNo)}
               okText={<CheckOutlined />}
               cancelText={<CloseOutlined />}
-              disabled={params.data.Status !== 'Pending'}
             >
               <Button
                 type="primary"
@@ -171,7 +268,6 @@ const PurchaseOrderManagement = () => {
                 icon={<DeleteOutlined />}
                 size="small"
                 danger
-                disabled={params.data.Status !== 'Pending'}
               />
             </Popconfirm>
           </Tooltip>
@@ -180,43 +276,49 @@ const PurchaseOrderManagement = () => {
       suppressMenu: true,
       sortable: false,
       filter: false,
+      cellStyle: { padding: '0 8px' }
     },
   ];
 
-  // Fetch purchase orders from API
+  // Fetch purchase orders from API with related data
   const fetchPurchaseOrders = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API_URL}/`, {
-        
-      });
-      setOrders(response.data.data);
-      setFilteredOrders(response.data.data);
-    } catch (error) {
-      showToast("Failed to fetch purchase orders", "error");
-      console.error("Error fetching purchase orders:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Fetch related data
-  const fetchRelatedData = useCallback(async () => {
-    try {
-      const [prResponse, suppliersResponse, woResponse, enqResponse] = await Promise.all([
+      const [ordersResponse, prResponse, suppliersResponse, woResponse, enqResponse] = await Promise.all([
+        axios.get(API_URL),
         axios.get(PURCHASE_REQUESTS_API),
         axios.get(SUPPLIERS_API),
         axios.get(WORK_ORDERS_API),
         axios.get(ENQUIRIES_API)
       ]);
-      
+
+      // Join related data to orders
+      const ordersWithRelations = ordersResponse.data.data.map(order => {
+        const pr = prResponse.data.data.find(pr => pr.PrfId === order.PrfNo);
+        const supplier = suppliersResponse.data.data.find(s => s.SupplierId === order.SupplierId);
+        const wo = woResponse.data.data.find(w => w.WorkOrderNo === order.WorkOrderNo);
+        const enq = enqResponse.data.data.find(e => e.EnquiryNumber === order.EnquiryId);
+
+        return {
+          ...order,
+          PurchaseRequest: pr || null,
+          Supplier: supplier || null,
+          WorkOrder: wo || null,
+          Enquiry: enq || null
+        };
+      });
+
+      setOrders(ordersWithRelations);
+      setFilteredOrders(ordersWithRelations);
       setPurchaseRequests(prResponse.data.data);
       setSuppliers(suppliersResponse.data.data);
       setWorkOrders(woResponse.data.data);
       setEnquiries(enqResponse.data.data);
     } catch (error) {
-      console.error("Error fetching related data:", error);
-      showToast("Some reference data failed to load", "warning");
+      showToast("Failed to fetch purchase orders", "error");
+      console.error("Error fetching purchase orders:", error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -230,7 +332,10 @@ const PurchaseOrderManagement = () => {
       (order) =>
         order.PurchaseOrderNo.toString().includes(value) ||
         (order.PurchaseRequest?.PartCode && order.PurchaseRequest.PartCode.toLowerCase().includes(value.toLowerCase())) ||
-        (order.Supplier?.SupplierName && order.Supplier.SupplierName.toLowerCase().includes(value.toLowerCase()))
+        (order.Supplier?.SupplierName && order.Supplier.SupplierName.toLowerCase().includes(value.toLowerCase())) ||
+        (order.WorkOrder?.WorkOrderNo && order.WorkOrder.WorkOrderNo.toLowerCase().includes(value.toLowerCase())) ||
+        (order.Enquiry?.EnquiryNumber && order.Enquiry.EnquiryNumber.toString().includes(value)) ||
+        order.Status.toLowerCase().includes(value.toLowerCase())
     );
     setFilteredOrders(filtered);
   };
@@ -250,9 +355,10 @@ const PurchaseOrderManagement = () => {
       
       const payload = {
         ...values,
+        PrfNo: values.PrfId, // Match backend field name
         DeliveredDate: values.DeliveredDate ? values.DeliveredDate.format('YYYY-MM-DD') : null,
         CreatedBy: user.employeeId,
-        Status: 'Pending' // Default status
+        Status: values.Status || 'Pending'
       };
 
       if (editingId) {
@@ -283,7 +389,7 @@ const PurchaseOrderManagement = () => {
   const handleEdit = (order) => {
     setEditingId(order.PurchaseOrderNo);
     form.setFieldsValue({
-      PrfNo: order.PrfNo,
+      PrfId: order.PrfNo, // Match form field name
       SupplierId: order.SupplierId,
       WorkOrderNo: order.WorkOrderNo,
       EnquiryId: order.EnquiryId,
@@ -319,8 +425,7 @@ const PurchaseOrderManagement = () => {
   // Initial data fetch
   useEffect(() => {
     fetchPurchaseOrders();
-    fetchRelatedData();
-  }, [fetchPurchaseOrders, fetchRelatedData]);
+  }, [fetchPurchaseOrders]);
 
   return (
     <div style={{ padding: "24px" }}>
@@ -376,6 +481,40 @@ const PurchaseOrderManagement = () => {
             boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
           }}
         >
+          <style>{`
+            .ag-theme-alpine {
+              --ag-grid-size: 8px;
+              --ag-list-item-height: 36px;
+              --ag-font-size: 14px;
+              --ag-cell-horizontal-padding: 8px;
+            }
+            .ag-theme-alpine .ag-header-cell {
+              font-weight: 600;
+            }
+            .ag-theme-alpine .ag-cell {
+              display: flex;
+              align-items: center;
+              padding: 0 8px;
+            }
+            .vertical-middle {
+              display: flex;
+              align-items: center;
+            }
+            .text-center {
+              text-align: center;
+              justify-content: center;
+            }
+            .text-right {
+              text-align: right;
+              justify-content: flex-end;
+            }
+            .ag-theme-alpine .ag-row-even {
+              background-color: #fafafa;
+            }
+            .ag-theme-alpine .ag-row-odd {
+              background-color: #ffffff;
+            }
+          `}</style>
           <AgGridReact
             ref={gridRef}
             rowData={filteredOrders}
@@ -390,7 +529,11 @@ const PurchaseOrderManagement = () => {
               sortable: true,
               filter: true,
               flex: 1,
-              minWidth: 150,
+              minWidth: 120,
+              cellStyle: { 
+                lineHeight: '28px',
+                padding: '0 8px'
+              }
             }}
             overlayLoadingTemplate={
               '<span class="ag-overlay-loading-center">Loading purchase orders...</span>'
@@ -398,10 +541,9 @@ const PurchaseOrderManagement = () => {
             overlayNoRowsTemplate={
               '<span style="padding: 10px; border: 2px solid #f0f0f0; background: #fafafa; color: #888;">No purchase orders found</span>'
             }
-            rowClassRules={{
-              "row-even": "node.rowIndex % 2 === 0",
-              "row-odd": "node.rowIndex % 2 !== 0",
-            }}
+            getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>
@@ -465,7 +607,7 @@ const PurchaseOrderManagement = () => {
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item
-                name="PrfNo"
+                name="PrfId"
                 label={<span style={{ fontWeight: 500 }}>Purchase Request</span>}
                 rules={[
                   { required: true, message: "Please select purchase request!" },
@@ -505,7 +647,7 @@ const PurchaseOrderManagement = () => {
                 >
                   {suppliers.map(supplier => (
                     <Option key={supplier.SupplierId} value={supplier.SupplierId}>
-                      {supplier.SupplierName} ({supplier.SupplierCompanyName})
+                      {supplier.SupplierName} ({supplier.SupplierCompanyName || 'No company'})
                     </Option>
                   ))}
                 </Select>
@@ -550,7 +692,7 @@ const PurchaseOrderManagement = () => {
                 >
                   {enquiries.map(enq => (
                     <Option key={enq.EnquiryNumber} value={enq.EnquiryNumber}>
-                      ENQ#{enq.EnquiryNumber} - {enq.ProductDescription.substring(0, 20)}...
+                      ENQ#{enq.EnquiryNumber} - {enq.ProductDescription?.substring(0, 20) || 'No description'}...
                     </Option>
                   ))}
                 </Select>
@@ -575,11 +717,13 @@ const PurchaseOrderManagement = () => {
                 name="Status"
                 label={<span style={{ fontWeight: 500 }}>Status</span>}
                 rules={[{ required: true }]}
+                initialValue="Pending"
               >
                 <Select>
                   <Option value="Pending">Pending</Option>
                   <Option value="Approved">Approved</Option>
                   <Option value="Rejected">Rejected</Option>
+                  <Option value="Delivered">Delivered</Option>
                 </Select>
               </Form.Item>
             </Col>

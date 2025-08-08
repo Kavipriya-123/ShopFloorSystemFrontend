@@ -113,10 +113,12 @@ const Sidebar = () => {
           { icon: FileText, label: "Customer Overview", starred: true },
           { icon: FileText, label: "Supplier Overview", starred: true },
           { icon: FileText, label: "PRF Overview", starred: true },
+          { icon: FileText, label: "Purchase Order Overview", starred: true },
         ],
         actions: [{ icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
-          { icon: FileText, label: "Create new PRF", starred: true }
+          { icon: FileText, label: "Create new PRF", starred: true },
+          { icon: FileText, label: "Create new Purchase Order", starred: true },
         ],
       },
     },
@@ -310,6 +312,8 @@ const Sidebar = () => {
             navigate("/supplier");
           } else if (page.label === "PRF Overview") {
             navigate("/purchase-request");
+          } else if (page.label === "Purchase Order Overview") {
+            navigate("/purchase-order");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -393,7 +397,9 @@ const Sidebar = () => {
             navigate("/supplier");
           }else if (action.label === "Create new PRF") {
             navigate("/purchase-request");
-          } else if (action.onClick) {
+          }else if (action.label === "Create new Purchase Order") {
+            navigate("/purchase-order");
+          }  else if (action.onClick) {
             action.onClick();
           }
         }}
