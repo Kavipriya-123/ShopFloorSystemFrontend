@@ -14,6 +14,10 @@ import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid"
 
 import EmployeeManagement from "./Components/Employee";
 
+import SupplierManagement from "./Components/Supplier"
+import PurchaseRequestManagement from "./Components/PurchaseRequest";
+import PurchaseOrderManagement from "./Components/PurchaseOrder";
+
 
 // Import Layout CSS
 import "./Styles/Layout.css";
@@ -76,6 +80,39 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <CustomerManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/supplier"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <SupplierManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purchase-request"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <PurchaseRequestManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purchase-order"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <PurchaseOrderManagement />
             </Layout>
           </ProtectedRoute>
         }
