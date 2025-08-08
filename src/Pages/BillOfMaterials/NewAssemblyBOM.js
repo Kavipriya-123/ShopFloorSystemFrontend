@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Form,
   Button,
@@ -14,6 +15,7 @@ import "react-toastify/dist/ReactToastify.css";
 import * as XLSX from "xlsx";
 
 function NewAssemblyBOM() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     BOMId: "", // Auto generated
     ProductId: "",
@@ -195,6 +197,11 @@ function NewAssemblyBOM() {
       setFormData({ BOMId: "", ProductId: "", CustomerId: "", BOM: null });
       setParsedBOMData(null);
       showToast("Assembly BOM created successfully");
+
+      // Navigate to BOM overview after successful creation
+      setTimeout(() => {
+        navigate("/BOM/overview");
+      }, 1500); // Wait 1.5 seconds to show the success toast
     } catch (err) {
       console.error("Error creating BOM:", err);
       const errorMsg =
