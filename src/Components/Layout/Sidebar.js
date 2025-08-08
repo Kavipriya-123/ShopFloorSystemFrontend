@@ -11,6 +11,7 @@ import {
   Star,
   Plus,
   Building2,
+  HandPlatter
 } from "lucide-react";
 import logo from "../../Assets/logo.png";
 
@@ -97,6 +98,26 @@ const Sidebar = () => {
           { icon: FileText, label: "Product Overview", starred: true },
         ],
         actions: [{ icon: FileText, label: "Create new BOM", starred: true }],
+      },
+    },
+    {
+      id: "cus",
+      icon: HandPlatter,
+      label: "Customers & Suppliers",
+      hasSubmenu: true,
+      submenu: {
+        title: "CUSTOMERS",
+        description: "Manage Customer and Supplier related processes here",
+        exploreLink: "Explore Customers & Suppliers",
+        pages: [
+          { icon: FileText, label: "Customer Overview", starred: true },
+          { icon: FileText, label: "Supplier Overview", starred: true },
+          { icon: FileText, label: "PRF Overview", starred: true },
+        ],
+        actions: [{ icon: FileText, label: "Create new Customer", starred: true },
+          { icon: FileText, label: "Create new Supplier", starred: true },
+          { icon: FileText, label: "Create new PRF", starred: true }
+        ],
       },
     },
   ];
@@ -283,6 +304,12 @@ const Sidebar = () => {
             navigate("/department");
           } else if (page.label === "Product Overview") {
             navigate("/product");
+          } else if (page.label === "Customer Overview") {
+            navigate("/customer");
+          } else if (page.label === "Supplier Overview") {
+            navigate("/supplier");
+          } else if (page.label === "PRF Overview") {
+            navigate("/purchase-request");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -360,6 +387,12 @@ const Sidebar = () => {
         onClick={() => {
           if (action.label === "Create new BOM") {
             navigate("/BOM/create");
+          }else if (action.label === "Create new Customer") {
+            navigate("/customer");
+          }else if (action.label === "Create new Supplier") {
+            navigate("/supplier");
+          }else if (action.label === "Create new PRF") {
+            navigate("/purchase-request");
           } else if (action.onClick) {
             action.onClick();
           }
