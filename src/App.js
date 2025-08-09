@@ -28,6 +28,9 @@ import "./index.css"
 
 import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
 import NewAssemblyBOM from "./Pages/BillOfMaterials/NewAssemblyBOM";
+
+import MBOMOverview from "./Pages/BillOfMaterials/MBOMOverview";
+import NewMBOM from "./Pages/BillOfMaterials/NewMBom";
 import ProductOverview from "./Pages/Product/ProductOverview";
 
 
@@ -174,11 +177,33 @@ function App() {
       />
 
       <Route
+        path="/MBOM/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <MBOMOverview></MBOMOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
         path="/BOM/create"
         element={
           <ProtectedRoute>
             <Layout>
               <NewAssemblyBOM></NewAssemblyBOM>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+            <Route
+        path="/MBOM/create"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <NewMBOM></NewMBOM>
             </Layout>
           </ProtectedRoute>
         }
