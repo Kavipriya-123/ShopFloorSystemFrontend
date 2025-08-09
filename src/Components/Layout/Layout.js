@@ -105,7 +105,7 @@ const Layout = ({ children }) => {
       </div>
 
       {/* Footer */}
-      <footer className="main-footer">
+      {/* <footer className="main-footer">
         <strong>
           Copyright &copy; {new Date().getFullYear()}{" "}
           <a href="#">Your Company</a>.
@@ -114,7 +114,7 @@ const Layout = ({ children }) => {
         <div className="float-right d-none d-sm-inline-block">
           <b>Version</b> 1.0.0
         </div>
-      </footer>
+      </footer> */}
 
       {/* Toast Notifications */}
       <Toaster

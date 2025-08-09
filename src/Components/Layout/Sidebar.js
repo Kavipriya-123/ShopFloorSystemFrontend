@@ -391,7 +391,16 @@ const Sidebar = () => {
         onClick={() => {
           if (action.label === "Create new BOM") {
             navigate("/BOM/create");
-          }else if (action.label === "Create new Customer") {
+          }else if (action.label === "Create new Employee") {
+            navigate("/employee");
+          }else if (action.label === "Create new Department") {
+            navigate("/department");
+          }else if (action.label === "Register an enquiry request") {
+            navigate("/enquiryOverview");
+          }else if (action.label === "Review enquiry request") {
+            navigate("/enquiryOverview");
+          }
+          else if (action.label === "Create new Customer") {
             navigate("/customer");
           }else if (action.label === "Create new Supplier") {
             navigate("/supplier");
@@ -527,9 +536,9 @@ const Sidebar = () => {
             {isExpanded && (
               <span
                 className="fw-bold text-lg text-white ms-3 animate-fade-in"
-                style={{ fontSize: "25px" }}
+                style={{ fontSize: "15px" }}
               >
-                SFCS
+                SFCS-Jigani
               </span>
             )}
           </div>
