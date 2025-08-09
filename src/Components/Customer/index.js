@@ -14,7 +14,10 @@ import {
   Col,
   Popconfirm,
   Tooltip,
+  Select,
   Tag,
+  DatePicker,
+  InputNumber,
 } from "antd";
 import {
   PlusOutlined,
@@ -30,6 +33,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const { Title, Text } = Typography;
+const { Option } = Select;
 const { TextArea } = Input;
 
 const API_URL = "http://localhost:8090/customers";
@@ -58,29 +62,24 @@ const CustomerManagement = () => {
 
   // Enhanced column definitions for AG-Grid
   const columnDefs = [
-    // {
-    //   headerName: 'ID',
-    //   field: 'CustomerId',
-    //   width: 90,
-    //   cellClass: 'text-center',
-    //   headerClass: 'text-center',
-    //   sortable: true,
-    //   filter: 'agNumberColumnFilter'
-    // },
     {
       headerName: "CUSTOMER NAME",
       field: "CustomerName",
       width: 180,
-      cellClass: "text-bold",
+      cellClass: ["vertical-middle"],
+      headerClass: "header-center",
       sortable: true,
       filter: "agTextColumnFilter",
+      cellStyle: { padding: "0 12px" },
     },
     {
       headerName: "LOCATION",
       field: "CustomerLocation",
       width: 180,
+      cellClass: ["vertical-middle"],
       sortable: true,
       filter: "agTextColumnFilter",
+      cellStyle: { padding: "0 12px", fontWeight: 500 },
     },
     {
       headerName: "WINDOW",
@@ -88,6 +87,7 @@ const CustomerManagement = () => {
       width: 180,
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not specified</Tag>,
+      filter: "agTextColumnFilter",
     },
     {
       headerName: "CONTACT",
@@ -193,9 +193,13 @@ const CustomerManagement = () => {
     }
     const filtered = customers.filter(
       (customer) =>
-        customer.CustomerName.toLowerCase().includes(value.toLowerCase()) ||
-        customer.CustomerLocation.toLowerCase().includes(value.toLowerCase()) ||
-        customer.ContactNumber.includes(value)
+        (customer.CustomerName || "")
+          .toLowerCase()
+          .includes(value.toLowerCase()) ||
+        (customer.CustomerLocation || "")
+          .toLowerCase()
+          .includes(value.toLowerCase()) ||
+        (customer.ContactNumber || "").includes(value)
     );
     setFilteredCustomers(filtered);
   };
@@ -273,6 +277,95 @@ const CustomerManagement = () => {
   return (
     <div style={{ padding: "24px" }}>
       <ToastContainer />
+
+      {/* ======= Styles to fix filter popup overlap & alignment ======= */}
+      <style>{`
+        /* Ensure popup sits above everything */
+        .custom-ag-theme .ag-popup {
+          z-index: 9999;
+        }
+
+        /* Filter popup container styling */
+        .custom-ag-theme .ag-filter {
+          min-width: 260px;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        /* Layout inside filter: stack the operator select and input nicely */
+        .custom-ag-theme .ag-filter .ag-filter-body {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        /* The text input inside AG filter */
+        .custom-ag-theme .ag-filter input.ag-input-field-input {
+          height: 36px !important;
+          line-height: 1;
+          padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
+          font-size: 14px;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          box-sizing: border-box;
+        }
+
+        /* Operator select (Equals / Contains) styling */
+        .custom-ag-theme .ag-filter .ag-filter-type,
+        .custom-ag-theme .ag-filter .ag-filter-params {
+          display:flex;
+          align-items:center;
+          gap:8px;
+        }
+        .custom-ag-theme .ag-filter select.ag-select {
+          height: 36px !important;
+          padding: 6px 10px !important;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          background: #fff;
+          box-sizing: border-box;
+        }
+
+        /* Place the small icon to the left inside popup header (if present) */
+        .custom-ag-theme .ag-filter .ag-filter-header {
+          position: relative;
+          padding-left: 36px;
+        }
+        .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          opacity: 0.55;
+          pointer-events: none;
+        }
+
+        /* Header cell icons spacing (so header icons don't overlap text) */
+        .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
+          margin-left: 6px;
+          opacity: 0.85;
+        }
+
+        /* row appearance similar to your design */
+        .custom-ag-theme .ag-header {
+          background: #ffffff;
+          border-bottom: 1px solid #f0f0f0;
+        }
+        .vertical-middle {
+          display:flex;
+          align-items:center;
+        }
+
+        /* small responsive tweak: ensure tooltip/popups not clipped */
+        .custom-ag-theme .ag-root-wrapper {
+          overflow: visible !important;
+        }
+      `}</style>
+
       <Card
         bordered={false}
         title={
@@ -281,9 +374,7 @@ const CustomerManagement = () => {
               <Title level={4} style={{ margin: 0, color: "#1d1d1d" }}>
                 Customer Management
               </Title>
-              <Text type="secondary">
-                Manage all customer records in the system
-              </Text>
+              <Text type="secondary">Manage all customer records in the system</Text>
             </Col>
             <Col>
               <Space>
@@ -304,6 +395,8 @@ const CustomerManagement = () => {
                     backgroundColor: "#13c2c2",
                     borderColor: "#13c2c2",
                     fontWeight: 500,
+                    borderRadius: 6,
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.08)",
                   }}
                 >
                   Add Customer
@@ -312,11 +405,20 @@ const CustomerManagement = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: "1px solid #f0f0f0" }}
-        bodyStyle={{ padding: "16px 0 0 0" }}
+        headStyle={{
+          borderBottom: "1px solid #f0f0f0",
+          backgroundColor: "#ffffff",
+          padding: "16px 24px",
+        }}
+        bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff" }}
+        style={{
+          borderRadius: 8,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+          overflow: "hidden",
+        }}
       >
         <div
-          className="ag-theme-alpine"
+          className="ag-theme-alpine custom-ag-theme"
           style={{
             height: "calc(100vh - 220px)",
             width: "100%",
@@ -333,23 +435,32 @@ const CustomerManagement = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
+            popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
               filter: true,
-              flex: 1,
-              minWidth: 200,
+              minWidth: 170,
+              cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+              filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
             }}
             overlayLoadingTemplate={
               '<span class="ag-overlay-loading-center">Loading customers...</span>'
             }
             overlayNoRowsTemplate={
-              '<span style="padding: 10px; border: 2px solid #f0f0f0; background: #fafafa; color: #888;">No customers found</span>'
+              '<span class="ag-overlay-no-rows-center">No customers found</span>'
             }
-            rowClassRules={{
-              "row-even": "node.rowIndex % 2 === 0",
-              "row-odd": "node.rowIndex % 2 !== 0",
-            }}
+            getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>
@@ -359,37 +470,24 @@ const CustomerManagement = () => {
           <div style={{ display: "flex", alignItems: "center" }}>
             {editingId ? (
               <>
-                <EditOutlined
-                  style={{ color: "#1890ff", fontSize: 20, marginRight: 8 }}
-                />
-                <span style={{ fontSize: 18, fontWeight: 500 }}>
-                  Edit Customer
-                </span>
+                <EditOutlined style={{ color: "#1890ff", fontSize: 20, marginRight: 8 }} />
+                <span style={{ fontSize: 18, fontWeight: 500 }}>Edit Customer</span>
               </>
             ) : (
               <>
-                <PlusOutlined
-                  style={{ color: "#13c2c2", fontSize: 20, marginRight: 8 }}
-                />
-                <span style={{ fontSize: 18, fontWeight: 500 }}>
-                  Create New Customer
-                </span>
+                <PlusOutlined style={{ color: "#13c2c2", fontSize: 20, marginRight: 8 }} />
+                <span style={{ fontSize: 18, fontWeight: 500 }}>Create New Customer</span>
               </>
             )}
           </div>
         }
-        visible={isModalVisible}
+        open={isModalVisible}
         onOk={handleSubmit}
         onCancel={handleCancel}
         confirmLoading={loading}
         width={700}
         footer={[
-          <Button
-            key="back"
-            onClick={handleCancel}
-            size="large"
-            style={{ padding: "0 24px" }}
-          >
+          <Button key="back" onClick={handleCancel} size="large" style={{ padding: "0 24px" }}>
             Cancel
           </Button>,
           <Button
@@ -415,14 +513,9 @@ const CustomerManagement = () => {
               <Form.Item
                 name="CustomerName"
                 label={<span style={{ fontWeight: 500 }}>Customer Name</span>}
-                rules={[
-                  { required: true, message: "Please input customer name!" },
-                ]}
+                rules={[{ required: true, message: "Please input customer name!" }]}
               >
-                <Input
-                  placeholder="e.g. ABC Corporation"
-                  style={{ borderRadius: 4 }}
-                />
+                <Input placeholder="e.g. ABC Corporation" style={{ borderRadius: 4 }} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -431,26 +524,15 @@ const CustomerManagement = () => {
                 label={<span style={{ fontWeight: 500 }}>Location</span>}
                 rules={[{ required: true, message: "Please input location!" }]}
               >
-                <Input
-                  placeholder="e.g. Bangalore, India"
-                  style={{ borderRadius: 4 }}
-                />
+                <Input placeholder="e.g. Bangalore, India" style={{ borderRadius: 4 }} />
               </Form.Item>
             </Col>
           </Row>
 
           <Row gutter={24}>
             <Col span={12}>
-              <Form.Item
-                name="CustomerWindow"
-                label={
-                  <span style={{ fontWeight: 500 }}>Window (Optional)</span>
-                }
-              >
-                <Input
-                  placeholder="e.g. 9AM-5PM, Mon-Fri"
-                  style={{ borderRadius: 4 }}
-                />
+              <Form.Item name="CustomerWindow" label={<span style={{ fontWeight: 500 }}>Window (Optional)</span>}>
+                <Input placeholder="e.g. 9AM-5PM, Mon-Fri" style={{ borderRadius: 4 }} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -459,16 +541,10 @@ const CustomerManagement = () => {
                 label={<span style={{ fontWeight: 500 }}>Contact Number</span>}
                 rules={[
                   { required: true, message: "Please input contact number!" },
-                  {
-                    pattern: /^[0-9]{10,15}$/,
-                    message: "Contact must be 10-15 digits",
-                  },
+                  { pattern: /^[0-9]{10,15}$/, message: "Contact must be 10-15 digits" },
                 ]}
               >
-                <Input
-                  placeholder="e.g. 9876543210"
-                  style={{ borderRadius: 4 }}
-                />
+                <Input placeholder="e.g. 9876543210" style={{ borderRadius: 4 }} />
               </Form.Item>
             </Col>
           </Row>
@@ -476,28 +552,13 @@ const CustomerManagement = () => {
           <Form.Item
             name="Email"
             label={<span style={{ fontWeight: 500 }}>Email (Optional)</span>}
-            rules={[
-              {
-                type: "email",
-                message: "Please enter a valid email!",
-              },
-            ]}
+            rules={[{ type: "email", message: "Please enter a valid email!" }]}
           >
-            <Input
-              placeholder="e.g. contact@abccorp.com"
-              style={{ borderRadius: 4 }}
-            />
+            <Input placeholder="e.g. contact@abccorp.com" style={{ borderRadius: 4 }} />
           </Form.Item>
 
-          <Form.Item
-            name="Remarks"
-            label={<span style={{ fontWeight: 500 }}>Remarks (Optional)</span>}
-          >
-            <TextArea
-              rows={4}
-              placeholder="Any additional notes about this customer"
-              style={{ borderRadius: 4 }}
-            />
+          <Form.Item name="Remarks" label={<span style={{ fontWeight: 500 }}>Remarks (Optional)</span>}>
+            <TextArea rows={4} placeholder="Any additional notes about this customer" style={{ borderRadius: 4 }} />
           </Form.Item>
         </Form>
       </Modal>

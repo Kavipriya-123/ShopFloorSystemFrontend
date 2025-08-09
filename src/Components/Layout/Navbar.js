@@ -10,6 +10,12 @@ const Navbar = () => {
   const [currentDate, setCurrentDate] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [currentTimeWithSeconds, setCurrentTimeWithSeconds] = useState("");
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
 
   // Use actual user data from auth context
   const userDetails = {
@@ -118,6 +124,32 @@ const Navbar = () => {
     navigate("/login");
   };
 
+  const handlePasswordChange = (e) => {
+    const { name, value } = e.target;
+    setPasswordData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handlePasswordSubmit = (e) => {
+    e.preventDefault();
+    // Add your password change logic here
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast.error("New passwords don't match!");
+      return;
+    }
+    
+    // Call your API to change password here
+    toast.success("Password changed successfully!");
+    setShowPasswordModal(false);
+    setPasswordData({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: ""
+    });
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (!event.target.closest(".user-menu")) {
@@ -152,25 +184,6 @@ const Navbar = () => {
           height: "60px",
         }}
       >
-        {/* Left navbar links */}
-        {/* <ul className="navbar-nav">
-          <li className="nav-item">
-            <button
-              className="nav-link text-secondary btn btn-link p-0 border-0"
-              data-widget="pushmenu"
-              role="button"
-              style={{ backgroundColor: "transparent", boxShadow: "none" }}
-            >
-              <i className="fas fa-bars"></i>
-            </button>
-          </li>
-          <li className="nav-item d-none d-sm-inline-block">
-            <Link to="/dashboard" className="nav-link text-secondary">
-              <i className="fas fa-home"></i>
-            </Link>
-          </li>
-        </ul> */}
-
         {/* Center content - hide on small screens */}
         <div className="flex-grow-1 d-none d-md-flex justify-content-center align-items-center">
           <div className="d-flex align-items-center">
@@ -350,9 +363,10 @@ const Navbar = () => {
               {/* Change Password Option */}
               <button
                 className="dropdown-item py-2 px-3 text-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#passwordUpdateModal"
-                onClick={() => setIsDropdownOpen(false)}
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  setShowPasswordModal(true);
+                }}
               >
                 <i className="fas fa-key mr-2"></i>
                 Change Password
@@ -371,72 +385,88 @@ const Navbar = () => {
       </nav>
 
       {/* Password Update Modal */}
-      <div
-        className="modal fade"
-        id="passwordUpdateModal"
-        tabIndex="-1"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">Change Password</h5>
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div className="modal-body">
-              <form>
-                <div className="mb-3">
-                  <label htmlFor="currentPassword" className="form-label">
-                    Current Password
-                  </label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    id="currentPassword"
-                  />
+      {showPasswordModal && (
+        <>
+          <div className="modal-backdrop fade show"></div>
+          <div 
+            className="modal fade show d-block" 
+            tabIndex="-1"
+            onClick={() => setShowPasswordModal(false)}
+          >
+            <div className="modal-dialog modal-dialog-centered" onClick={e => e.stopPropagation()}>
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Change Password</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowPasswordModal(false)}
+                    aria-label="Close"
+                  ></button>
                 </div>
-                <div className="mb-3">
-                  <label htmlFor="newPassword" className="form-label">
-                    New Password
-                  </label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    id="newPassword"
-                  />
+                <div className="modal-body">
+                  <form onSubmit={handlePasswordSubmit}>
+                    <div className="mb-3">
+                      <label htmlFor="currentPassword" className="form-label">
+                        Current Password
+                      </label>
+                      <input
+                        type="password"
+                        className="form-control"
+                        id="currentPassword"
+                        name="currentPassword"
+                        value={passwordData.currentPassword}
+                        onChange={handlePasswordChange}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label htmlFor="newPassword" className="form-label">
+                        New Password
+                      </label>
+                      <input
+                        type="password"
+                        className="form-control"
+                        id="newPassword"
+                        name="newPassword"
+                        value={passwordData.newPassword}
+                        onChange={handlePasswordChange}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label htmlFor="confirmPassword" className="form-label">
+                        Confirm New Password
+                      </label>
+                      <input
+                        type="password"
+                        className="form-control"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        value={passwordData.confirmPassword}
+                        onChange={handlePasswordChange}
+                        required
+                      />
+                    </div>
+                    <div className="modal-footer">
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setShowPasswordModal(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn btn-primary">
+                        Update Password
+                      </button>
+                    </div>
+                  </form>
                 </div>
-                <div className="mb-3">
-                  <label htmlFor="confirmPassword" className="form-label">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    id="confirmPassword"
-                  />
-                </div>
-              </form>
-            </div>
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                data-bs-dismiss="modal"
-              >
-                Cancel
-              </button>
-              <button type="button" className="btn btn-primary">
-                Update Password
-              </button>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </>
   );
 };
