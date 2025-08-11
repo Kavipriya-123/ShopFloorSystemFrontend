@@ -16,8 +16,8 @@ import {
   Tooltip,
   Tag,
   DatePicker,
-  Select,
-  InputNumber
+  Select, 
+  InputNumber,
 } from "antd";
 import {
   PlusOutlined,
@@ -73,22 +73,22 @@ const PurchaseOrderManagement = () => {
     {
       headerName: 'PO #',
       field: 'PurchaseOrderNo',
-      width: 120,
-      cellClass: ['text-center', 'vertical-middle'],
-      headerClass: 'text-center',
+      width: 180,
+      cellClass: ['vertical-middle'],
+      headerClass: "header-center",
       sortable: true,
       filter: 'agTextColumnFilter',
-      cellStyle: { padding: '0 8px' }
+      cellStyle: { padding: '0 12px' }
     },
     {
       headerName: "PRF #",
       field: "PurchaseRequest.PrfId",
       width: 100,
-      cellClass: ['text-center', 'vertical-middle'],
+      cellClass: ['vertical-middle'],
       headerClass: 'text-center',
       sortable: true,
       filter: 'agNumberColumnFilter',
-      cellStyle: { padding: '0 8px' }
+      cellStyle: { padding: '0 12px' }
     },
     {
       headerName: "PART CODE",
@@ -97,7 +97,7 @@ const PurchaseOrderManagement = () => {
       cellClass: ['vertical-middle'],
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: '0 8px' }
+      cellStyle: { padding: '0 12px' }
     },
     {
       headerName: "PART DESCRIPTION",
@@ -108,7 +108,7 @@ const PurchaseOrderManagement = () => {
       filter: "agTextColumnFilter",
       cellStyle: { 
         lineHeight: '28px',
-        padding: '0 8px',
+        padding: '0 12px',
         whiteSpace: 'normal',
         wordBreak: 'break-word'
       }
@@ -122,7 +122,7 @@ const PurchaseOrderManagement = () => {
       sortable: true,
       filter: 'agNumberColumnFilter',
       type: 'numericColumn',
-      cellStyle: { padding: '0 8px' }
+      cellStyle: { padding: '0 12px' }
     },
     {
       headerName: "SUPPLIER",
@@ -131,7 +131,7 @@ const PurchaseOrderManagement = () => {
       cellClass: ['vertical-middle'],
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: '0 8px' },
+      cellStyle: { padding: '0 12px' },
       valueGetter: (params) => {
         return params.data.Supplier?.SupplierName || 'N/A';
       }
@@ -143,7 +143,7 @@ const PurchaseOrderManagement = () => {
       cellClass: ['vertical-middle'],
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: '0 8px' },
+      cellStyle: { padding: '0 12px' },
       valueGetter: (params) => {
         return params.data.Supplier?.SupplierCompanyName || 'N/A';
       }
@@ -155,7 +155,7 @@ const PurchaseOrderManagement = () => {
       cellClass: ['vertical-middle'],
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: '0 8px' },
+      cellStyle: { padding: '0 12px' },
       valueGetter: (params) => {
         return params.data.WorkOrder?.WorkOrderNo || 'N/A';
       }
@@ -168,7 +168,7 @@ const PurchaseOrderManagement = () => {
       headerClass: 'text-center',
       sortable: true,
       filter: 'agNumberColumnFilter',
-      cellStyle: { padding: '0 8px' },
+      cellStyle: { padding: '0 12px' },
       valueGetter: (params) => {
         return params.data.Enquiry?.EnquiryNumber ? `ENQ#${params.data.Enquiry.EnquiryNumber}` : 'N/A';
       }
@@ -190,7 +190,7 @@ const PurchaseOrderManagement = () => {
         return <Tag color={color}>{params.value}</Tag>;
       },
       filter: true,
-      cellStyle: { padding: '0 8px' }
+      cellStyle: { padding: '0 12px' }
     },
     {
       headerName: "DELIVERY DATE",
@@ -430,6 +430,93 @@ const PurchaseOrderManagement = () => {
   return (
     <div style={{ padding: "24px" }}>
       <ToastContainer />
+       {/* ======= Styles to fix filter popup overlap & alignment ======= */}
+      <style>{`
+        /* Ensure popup sits above everything */
+        .custom-ag-theme .ag-popup {
+          z-index: 9999;
+        }
+
+        /* Filter popup container styling */
+        .custom-ag-theme .ag-filter {
+          min-width: 260px;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        /* Layout inside filter: stack the operator select and input nicely */
+        .custom-ag-theme .ag-filter .ag-filter-body {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        /* The text input inside AG filter */
+        .custom-ag-theme .ag-filter input.ag-input-field-input {
+          height: 36px !important;
+          line-height: 1;
+          padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
+          font-size: 14px;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          box-sizing: border-box;
+        }
+
+        /* Operator select (Equals / Contains) styling */
+        .custom-ag-theme .ag-filter .ag-filter-type,
+        .custom-ag-theme .ag-filter .ag-filter-params {
+          display:flex;
+          align-items:center;
+          gap:8px;
+        }
+        .custom-ag-theme .ag-filter select.ag-select {
+          height: 36px !important;
+          padding: 6px 10px !important;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          background: #fff;
+          box-sizing: border-box;
+        }
+
+        /* Place the small icon to the left inside popup header (if present) */
+        .custom-ag-theme .ag-filter .ag-filter-header {
+          position: relative;
+          padding-left: 36px;
+        }
+        .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          opacity: 0.55;
+          pointer-events: none;
+        }
+
+        /* Header cell icons spacing (so header icons don't overlap text) */
+        .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
+          margin-left: 6px;
+          opacity: 0.85;
+        }
+
+        /* row appearance similar to your design */
+        .custom-ag-theme .ag-header {
+          background: #ffffff;
+          border-bottom: 1px solid #f0f0f0;
+        }
+        .vertical-middle {
+          display:flex;
+          align-items:center;
+        }
+
+        /* small responsive tweak: ensure tooltip/popups not clipped */
+        .custom-ag-theme .ag-root-wrapper {
+          overflow: visible !important;
+        }
+      `}</style>
       <Card
         bordered={false}
         title={
@@ -469,11 +556,20 @@ const PurchaseOrderManagement = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: "1px solid #f0f0f0" }}
-        bodyStyle={{ padding: "16px 0 0 0" }}
+        headStyle={{ borderBottom: "1px solid #f0f0f0" ,
+          backgroundColor: "#ffffff",
+          padding: "16px 24px",
+        }}
+        bodyStyle={{ padding: "16px 0 0 0" , backgroundColor: "#ffffff" }}
+        style={{
+          borderRadius: 8,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+          overflow: "hidden",
+        }}
+      
       >
         <div
-          className="ag-theme-alpine"
+          className="ag-theme-alpine custom-ag-theme"
           style={{
             height: "calc(100vh - 220px)",
             width: "100%",
@@ -481,40 +577,7 @@ const PurchaseOrderManagement = () => {
             boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
           }}
         >
-          <style>{`
-            .ag-theme-alpine {
-              --ag-grid-size: 8px;
-              --ag-list-item-height: 36px;
-              --ag-font-size: 14px;
-              --ag-cell-horizontal-padding: 8px;
-            }
-            .ag-theme-alpine .ag-header-cell {
-              font-weight: 600;
-            }
-            .ag-theme-alpine .ag-cell {
-              display: flex;
-              align-items: center;
-              padding: 0 8px;
-            }
-            .vertical-middle {
-              display: flex;
-              align-items: center;
-            }
-            .text-center {
-              text-align: center;
-              justify-content: center;
-            }
-            .text-right {
-              text-align: right;
-              justify-content: flex-end;
-            }
-            .ag-theme-alpine .ag-row-even {
-              background-color: #fafafa;
-            }
-            .ag-theme-alpine .ag-row-odd {
-              background-color: #ffffff;
-            }
-          `}</style>
+          
           <AgGridReact
             ref={gridRef}
             rowData={filteredOrders}
@@ -524,6 +587,7 @@ const PurchaseOrderManagement = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
+             popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
@@ -533,13 +597,19 @@ const PurchaseOrderManagement = () => {
               cellStyle: { 
                 lineHeight: '28px',
                 padding: '0 8px'
-              }
+              },
+               filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
             }}
             overlayLoadingTemplate={
               '<span class="ag-overlay-loading-center">Loading purchase orders...</span>'
             }
             overlayNoRowsTemplate={
-              '<span style="padding: 10px; border: 2px solid #f0f0f0; background: #fafafa; color: #888;">No purchase orders found</span>'
+              '<span style="ag-overlay-no-rows-center">No purchase orders found</span>'
             }
             getRowHeight={() => 48}
             suppressRowHoverHighlight={false}
