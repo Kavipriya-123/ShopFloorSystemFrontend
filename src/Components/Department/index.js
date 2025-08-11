@@ -108,7 +108,7 @@ const DepartmentManagement = () => {
     },
     {
       headerName: 'ACTIONS',
-      width: 300,
+      width: 150,
       pinned: 'right',
       cellRenderer: (params) => (
         <Space size="middle">
