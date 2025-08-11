@@ -71,6 +71,7 @@ const Sidebar = () => {
             starred: true,
           },
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
+          { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: BarChart3, label: "Quotation overview", starred: true },
         ],
         actions: [
@@ -95,9 +96,13 @@ const Sidebar = () => {
         exploreLink: "Explore NPD",
         pages: [
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
+          { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: FileText, label: "Product Overview", starred: true },
         ],
-        actions: [{ icon: FileText, label: "Create new BOM", starred: true }],
+        actions: [
+          { icon: FileText, label: "Create new BOM", starred: true },
+          { icon: FileText, label: "Create new MBOM", starred: true },
+        ],
       },
     },
     {
@@ -115,7 +120,7 @@ const Sidebar = () => {
           { icon: FileText, label: "PRF Overview", starred: true },
           { icon: FileText, label: "Purchase Order Overview", starred: true },
         ],
-        actions: [{ icon: FileText, label: "Create new Customer", starred: true },
+          actions: [{ icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
           { icon: FileText, label: "Create new PRF", starred: true },
           { icon: FileText, label: "Create new Purchase Order", starred: true },
@@ -300,7 +305,10 @@ const Sidebar = () => {
             // handleToggle();
           } else if (page.label === "Assembly BOM Overview") {
             navigate("/BOM/Overview");
-          } else if (page.label === "Employees Overview") {
+          } 
+          else if (page.label === "MBOM Overview") {
+            navigate("/MBOM/Overview");
+          }else if (page.label === "Employees Overview") {
             navigate("/employee");
           } else if (page.label === "Departments Overview") {
             navigate("/department");
@@ -391,6 +399,8 @@ const Sidebar = () => {
         onClick={() => {
           if (action.label === "Create new BOM") {
             navigate("/BOM/create");
+          }else if (action.label === "Create new MBOM") {
+            navigate("/MBOM/create");
           }else if (action.label === "Create new Employee") {
             navigate("/employee");
           }else if (action.label === "Create new Department") {
