@@ -16,6 +16,8 @@ import {
   Tooltip,
   Tag,
   Select,
+  DatePicker,
+  InputNumber,
   Avatar
 } from 'antd';
 import { 
@@ -66,15 +68,16 @@ const DepartmentManagement = () => {
     { 
       headerName: 'DEPARTMENT NAME', 
       field: 'Name', 
-      width: 200,
-      cellClass: 'text-bold',
+      width: 180,
+      cellClass: ["vertical-middle"],
       sortable: true,
-      filter: 'agTextColumnFilter'
+      filter: 'agTextColumnFilter',
+      cellStyle: { padding: "0 12px" },
     },
     { 
       headerName: 'HEAD OF DEPARTMENT', 
       field: 'HOD',
-      width: 220,
+      width: 180,
       cellRenderer: (params) => {
         if (!params.data.HOD) return <Tag color="default">Not assigned</Tag>;
         return (
@@ -105,7 +108,7 @@ const DepartmentManagement = () => {
     },
     {
       headerName: 'ACTIONS',
-      width: 140,
+      width: 300,
       pinned: 'right',
       cellRenderer: (params) => (
         <Space size="middle">
@@ -259,6 +262,92 @@ const DepartmentManagement = () => {
   return (
     <div style={{ padding: '24px' }}>
       <ToastContainer />
+       <style>{`
+        /* Ensure popup sits above everything */
+        .custom-ag-theme .ag-popup {
+          z-index: 9999;
+        }
+
+        /* Filter popup container styling */
+        .custom-ag-theme .ag-filter {
+          min-width: 260px;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        /* Layout inside filter: stack the operator select and input nicely */
+        .custom-ag-theme .ag-filter .ag-filter-body {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        /* The text input inside AG filter */
+        .custom-ag-theme .ag-filter input.ag-input-field-input {
+          height: 36px !important;
+          line-height: 1;
+          padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
+          font-size: 14px;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          box-sizing: border-box;
+        }
+
+        /* Operator select (Equals / Contains) styling */
+        .custom-ag-theme .ag-filter .ag-filter-type,
+        .custom-ag-theme .ag-filter .ag-filter-params {
+          display:flex;
+          align-items:center;
+          gap:8px;
+        }
+        .custom-ag-theme .ag-filter select.ag-select {
+          height: 36px !important;
+          padding: 6px 10px !important;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          background: #fff;
+          box-sizing: border-box;
+        }
+
+        /* Place the small icon to the left inside popup header (if present) */
+        .custom-ag-theme .ag-filter .ag-filter-header {
+          position: relative;
+          padding-left: 36px;
+        }
+        .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          opacity: 0.55;
+          pointer-events: none;
+        }
+
+        /* Header cell icons spacing (so header icons don't overlap text) */
+        .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
+          margin-left: 6px;
+          opacity: 0.85;
+        }
+
+        /* row appearance similar to your design */
+        .custom-ag-theme .ag-header {
+          background: #ffffff;
+          border-bottom: 1px solid #f0f0f0;
+        }
+        .vertical-middle {
+          display:flex;
+          align-items:center;
+        }
+
+        /* small responsive tweak: ensure tooltip/popups not clipped */
+        .custom-ag-theme .ag-root-wrapper {
+          overflow: visible !important;
+        }
+      `}</style>
       <Card 
         bordered={false}
         title={
@@ -294,11 +383,20 @@ const DepartmentManagement = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: '1px solid #f0f0f0' }}
+        headStyle={{ 
+          borderBottom: '1px solid #f0f0f0',
+          backgroundColor: "#ffffff",
+          padding: "16px 24px",
+         }}
         bodyStyle={{ padding: '16px 0 0 0' }}
+          style={{
+          borderRadius: 8,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+          overflow: "hidden",
+        }}
       >
         <div 
-          className="ag-theme-alpine" 
+          className="ag-theme-alpine custom-ag-theme" 
           style={{ 
             height: 'calc(100vh - 220px)', 
             width: '100%',
@@ -315,23 +413,32 @@ const DepartmentManagement = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
+            popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
               filter: true,
-              flex: 1,
-              minWidth: 180,
+              minWidth: 170,
+              cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+               filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
             }}
             overlayLoadingTemplate={
               '<span class="ag-overlay-loading-center">Loading departments...</span>'
             }
             overlayNoRowsTemplate={
-              '<span style="padding: 10px; border: 2px solid #f0f0f0; background: #fafafa; color: #888;">No departments found</span>'
+              '<span style="ag-overlay-no-rows-center">No departments found</span>'
             }
-            rowClassRules={{
-              'row-even': 'node.rowIndex % 2 === 0',
-              'row-odd': 'node.rowIndex % 2 !== 0',
-            }}
+          getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>
