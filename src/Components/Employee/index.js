@@ -819,11 +819,12 @@ const EmployeeManagement = () => {
     },
     { 
       headerName: 'DEPARTMENT', 
-      field: 'DepartmentsId', 
+      field: 'Department.DepartmentsId', 
       width: 150,
       cellRenderer: (params) => {
         if (!Array.isArray(departments) )return <Tag color="default">Not assigned</Tag>;
-        const dept = departments.find(d => d.DepartmentsId === params.value);
+        // const dept = departments.find(d => d.DepartmentsId === params.value);
+        const dept = departments.find(d => d.DepartmentsId === Number(params.value));
         return dept ? <Tag color="blue">{dept.Name}</Tag> : <Tag color="default">Not assigned</Tag>;
       },
       filter: 'agSetColumnFilter',
@@ -836,11 +837,12 @@ const EmployeeManagement = () => {
     },
     { 
       headerName: 'ROLE', 
-      field: 'RolesId', 
+      field: 'Role.RolesId', 
       width: 150,
       cellRenderer: (params) => {
         if (!Array.isArray(roles)) return <Tag color="default">Not assigned</Tag>;
-        const role = roles.find(r => r.RolesId === params.value);
+        // const role = roles.find(r => r.RolesId === params.value);
+        const role = roles.find(r => r.RolesId === Number(params.value));
         console.log(`Role id =${params.value}`);
         return role ? <Tag color="geekblue">{role.Name}</Tag> : <Tag color="default">Not assigned</Tag>;
       },

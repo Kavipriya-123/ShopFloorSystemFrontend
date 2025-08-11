@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { AgGridReact } from "ag-grid-react";
-
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-alpine.css';
 import {
   Button,
   Modal,
@@ -16,6 +17,8 @@ import {
   Tag,
   Select,
   DatePicker,
+  InputNumber,
+  Avatar
 } from "antd";
 import {
   EditOutlined,
@@ -64,11 +67,18 @@ const MBOMOverview = () => {
   };
 
   const columnDefs = [
-    { headerName: "MBOM ID", field: "MBOMId", width: 120, sortable: true, filter: "agNumberColumnFilter" },
+    { headerName: "MBOM ID", 
+      field: "MBOMId", 
+      width: 150, 
+      sortable: true, 
+      filter: "agNumberColumnFilter",
+      cellClass: ["vertical-middle"],
+      cellStyle: { padding: "0 12px" },
+     },
     {
       headerName: "DOCUMENT NO",
       field: "DocNo",
-      width: 160,
+      width: 150,
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
           <FileTextOutlined style={{ marginRight: 8, color: "#1890ff" }} />
@@ -264,6 +274,92 @@ const MBOMOverview = () => {
   return (
     <div style={{ padding: "24px" }}>
       <ToastContainer />
+      <style>{`
+        /* Ensure popup sits above everything */
+        .custom-ag-theme .ag-popup {
+          z-index: 9999;
+        }
+
+        /* Filter popup container styling */
+        .custom-ag-theme .ag-filter {
+          min-width: 260px;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        /* Layout inside filter: stack the operator select and input nicely */
+        .custom-ag-theme .ag-filter .ag-filter-body {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        /* The text input inside AG filter */
+        .custom-ag-theme .ag-filter input.ag-input-field-input {
+          height: 36px !important;
+          line-height: 1;
+          padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
+          font-size: 14px;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          box-sizing: border-box;
+        }
+
+        /* Operator select (Equals / Contains) styling */
+        .custom-ag-theme .ag-filter .ag-filter-type,
+        .custom-ag-theme .ag-filter .ag-filter-params {
+          display:flex;
+          align-items:center;
+          gap:8px;
+        }
+        .custom-ag-theme .ag-filter select.ag-select {
+          height: 36px !important;
+          padding: 6px 10px !important;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          background: #fff;
+          box-sizing: border-box;
+        }
+
+        /* Place the small icon to the left inside popup header (if present) */
+        .custom-ag-theme .ag-filter .ag-filter-header {
+          position: relative;
+          padding-left: 36px;
+        }
+        .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          opacity: 0.55;
+          pointer-events: none;
+        }
+
+        /* Header cell icons spacing (so header icons don't overlap text) */
+        .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
+          margin-left: 6px;
+          opacity: 0.85;
+        }
+
+        /* row appearance similar to your design */
+        .custom-ag-theme .ag-header {
+          background: #ffffff;
+          border-bottom: 1px solid #f0f0f0;
+        }
+        .vertical-middle {
+          display:flex;
+          align-items:center;
+        }
+
+        /* small responsive tweak: ensure tooltip/popups not clipped */
+        .custom-ag-theme .ag-root-wrapper {
+          overflow: visible !important;
+        }
+      `}</style>
       <Card
         bordered={false}
         title={
@@ -282,10 +378,18 @@ const MBOMOverview = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: "1px solid #f0f0f0" }}
+        headStyle={{ borderBottom: "1px solid #f0f0f0",
+          backgroundColor: "#ffffff",
+          padding: "16px 24px",
+         }}
         bodyStyle={{ padding: "16px 0 0 0" }}
+        style={{
+          borderRadius: 8,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+          overflow: "hidden",
+        }}
       >
-        <div className="ag-theme-alpine" style={{height: "calc(100vh - 220px)", width: "100%", borderRadius: 8}}>
+        <div className="ag-theme-alpine custom-ag-theme" style={{height: "calc(100vh - 220px)", width: "100%", borderRadius: 8 , boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)'}}>
           <AgGridReact
             ref={gridRef}
             rowData={filteredMboms}
@@ -295,9 +399,31 @@ const MBOMOverview = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
-            defaultColDef={{ resizable: true, sortable: true, filter: true, flex: 1, minWidth: 120 }}
-            overlayLoadingTemplate={'<span class="ag-overlay-loading-center">Loading MBOMs...</span>'}
-            overlayNoRowsTemplate={'<span style="padding: 10px;">No MBOMs found</span>'}
+             popupParent={typeof document !== "undefined" ? document.body : undefined}
+            defaultColDef={{ resizable: true, 
+              sortable: true, 
+              filter: true, 
+              minWidth: 170,
+               cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+               filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
+             }}
+            overlayLoadingTemplate={
+              '<span class="ag-overlay-loading-center">Loading MBOMs...</span>'
+            }
+            overlayNoRowsTemplate={
+              '<span style="ag-overlay-no-rows-center">No MBOMs found</span>'
+            }
+              getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>
