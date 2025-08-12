@@ -84,7 +84,7 @@ function NewAssemblyBOM() {
   const parseBOMData = (workbook) => {
     try {
       // Get first worksheet
-      const firstSheetName = workbook.SheetNames[0];
+      const firstSheetName = workbook.SheetNames[1];
       const worksheet = workbook.Sheets[firstSheetName];
 
       // Extract data from specific cells

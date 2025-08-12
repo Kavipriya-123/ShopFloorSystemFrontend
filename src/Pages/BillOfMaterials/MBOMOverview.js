@@ -277,7 +277,6 @@ const MBOMOverview = () => {
             <Col>
               <Space>
                 <Input placeholder="Search MBOMs..." prefix={<SearchOutlined />} allowClear onChange={(e)=>handleSearch(e.target.value)} style={{ width: 320 }} size="large" />
-                <Button type="primary" icon={<EditOutlined />} onClick={()=> { setIsModalVisible(true); form.resetFields(); setEditingId(null); }} >New MBOM</Button>
               </Space>
             </Col>
           </Row>
@@ -376,13 +375,6 @@ const MBOMOverview = () => {
           <Row gutter={24}>
             <Col span={8}>
               <Form.Item name="PreparedBy" label={<span style={{fontWeight:500}}>Prepared By</span>} rules={[{ required: true }]}>
-                <Select showSearch placeholder="Select employee">
-                  {employees.map(e => <Option key={e.EmployeesId} value={e.EmployeesId}>{e.Name || e.EmployeeName}</Option>)}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="CheckedBy" label={<span style={{fontWeight:500}}>Checked By</span>} rules={[{ required: true }]}>
                 <Select showSearch placeholder="Select employee">
                   {employees.map(e => <Option key={e.EmployeesId} value={e.EmployeesId}>{e.Name || e.EmployeeName}</Option>)}
                 </Select>
