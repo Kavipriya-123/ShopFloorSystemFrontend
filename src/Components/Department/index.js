@@ -101,15 +101,15 @@ const DepartmentManagement = () => {
     { 
       headerName: 'CREATED AT', 
       field: 'CreatedAt', 
-      width: 180,
-      valueFormatter: (params) => dayjs(params.value).format('DD MMM YYYY, hh:mm A'),
+      width: 200,
+      valueFormatter: (params) => dayjs(params.value).format('DD/MM/YYYY, hh:mm A'),
       sortable: true,
       filter: 'agDateColumnFilter'
     },
     {
       headerName: 'ACTIONS',
-      width: 150,
-      pinned: 'right',
+      width: 400,
+      
       cellRenderer: (params) => (
         <Space size="middle">
           <Tooltip title="Edit department">

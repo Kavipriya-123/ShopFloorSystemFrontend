@@ -198,7 +198,7 @@ const PurchaseOrderManagement = () => {
       width: 150,
       cellClass: ['text-center', 'vertical-middle'],
       headerClass: 'text-center',
-      valueFormatter: (params) => params.value ? dayjs(params.value).format("DD MMM YYYY") : 'Not delivered',
+      valueFormatter: (params) => params.value ? dayjs(params.value).format("DD/MM/YYYY") : 'Not delivered',
       sortable: true,
       filter: "agDateColumnFilter",
       comparator: (date1, date2) => {
@@ -212,7 +212,7 @@ const PurchaseOrderManagement = () => {
       width: 180,
       cellClass: ['text-center', 'vertical-middle'],
       headerClass: 'text-center',
-      valueFormatter: (params) => dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+      valueFormatter: (params) => dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
       comparator: (date1, date2) => {
