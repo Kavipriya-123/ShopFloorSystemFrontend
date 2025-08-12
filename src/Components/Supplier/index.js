@@ -112,7 +112,7 @@ const SupplierManagement = () => {
       field: "CreatedAt",
       width: 180,
       valueFormatter: (params) =>
-        dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+        dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
     },
@@ -121,7 +121,7 @@ const SupplierManagement = () => {
       field: "UpdatedAt",
       width: 180,
       valueFormatter: (params) =>
-        dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+        dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
     },

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-quartz.css"; // Updated to quartz theme
+import "ag-grid-community/styles/ag-theme-quartz.css";
 import {
   Button,
   Modal,
@@ -145,7 +145,7 @@ const PurchaseRequestManagement = () => {
       width: 150,
       cellClass: ['vertical-middle'],
       headerClass: 'header-center',
-      valueFormatter: (params) => dayjs(params.value).format("DD MMM YYYY"),
+      valueFormatter: (params) => dayjs(params.value).format("DD/MM/YYYY"),
       sortable: true,
       filter: "agDateColumnFilter",
       comparator: (date1, date2) => {
@@ -183,7 +183,7 @@ const PurchaseRequestManagement = () => {
       width: 270,
       cellClass: ['vertical-middle'],
       headerClass: 'header-center',
-      valueFormatter: (params) => dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+      valueFormatter: (params) => dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
       comparator: (date1, date2) => {
@@ -297,11 +297,13 @@ const PurchaseRequestManagement = () => {
         RequiredDate: values.RequiredDate.format('YYYY-MM-DD'),
         RequestedBy: values.RequestedBy,
         CreatedBy: user.employeeId,
-        Status: values.Status || 'Pending'
+        // For new requests, always set status to 'Pending'
+        // For editing, use the selected status
+        Status: editingId ? (values.Status || 'Pending') : 'Pending'
       };
 
       if (editingId) {
-        payload ["UpdatedBy"] = user.employeeId;
+        payload["UpdatedBy"] = user.employeeId;
         await axios.put(`${API_URL}/${editingId}`, payload);
         showToast("Purchase request updated successfully");
       } else {
@@ -333,6 +335,13 @@ const PurchaseRequestManagement = () => {
       RequiredDate: dayjs(request.RequiredDate),
       Status: request.Status
     });
+    setIsModalVisible(true);
+  };
+
+  // Handle add new request button click
+  const handleAddNew = () => {
+    setEditingId(null);
+    form.resetFields();
     setIsModalVisible(true);
   };
 
@@ -395,7 +404,7 @@ const PurchaseRequestManagement = () => {
                 <Button
                   type="primary"
                   icon={<PlusOutlined />}
-                  onClick={() => setIsModalVisible(true)}
+                  onClick={handleAddNew}
                   size="large"
                   style={{
                     backgroundColor: "#05a66b",
@@ -700,31 +709,33 @@ const PurchaseRequestManagement = () => {
             </Col>
           </Row>
 
-          <Form.Item
-            name="Status"
-            label={<span style={{ fontWeight: 500 }}>Status</span>}
-            initialValue="Pending"
-          >
-            <Select
-              placeholder="Select status"
-              style={{ width: '100%', borderRadius: 6 }}
+          {/* Status field - only visible when editing */}
+          {editingId && (
+            <Form.Item
+              name="Status"
+              label={<span style={{ fontWeight: 500 }}>Status</span>}
             >
-              {statusOptions.map(status => (
-                <Option key={status.value} value={status.value}>
-                  <Tag 
-                    color={status.color}
-                    style={{ 
-                      padding: '2px 8px',
-                      borderRadius: '12px',
-                      fontWeight: 500
-                    }}
-                  >
-                    {status.label}
-                  </Tag>
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
+              <Select
+                placeholder="Select status"
+                style={{ width: '100%', borderRadius: 6 }}
+              >
+                {statusOptions.map(status => (
+                  <Option key={status.value} value={status.value}>
+                    <Tag 
+                      color={status.color}
+                      style={{ 
+                        padding: '2px 8px',
+                        borderRadius: '12px',
+                        fontWeight: 500
+                      }}
+                    >
+                      {status.label}
+                    </Tag>
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </div>
