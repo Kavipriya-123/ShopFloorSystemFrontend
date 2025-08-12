@@ -1,0 +1,43 @@
+import React from "react";
+import { Pen, Pencil } from "lucide-react";
+
+const EditCard = (props) => {
+  return (
+    <div className="card" style={{ height: props.height }}>
+      <div
+        className="card-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gridRow: props.gridRow,
+          gridColumn: props.gridColumn,
+          fontWeight: "bold",
+          backgroundColor: "rgba(236, 243, 255, 1)",
+        }}
+      >
+        {props.header}
+        <button
+          style={{
+            marginLeft: "auto",
+            borderRadius: "50%",
+            border: "none",
+            backgroundColor: "transparent",
+            padding: "8px",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Pen size={15} />
+        </button>
+      </div>
+      <div className="card-body">
+        <figure></figure>
+      </div>
+    </div>
+  );
+};
+
+export default EditCard;

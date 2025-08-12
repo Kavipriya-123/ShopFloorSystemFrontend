@@ -71,13 +71,14 @@ const Layout = ({ children }) => {
       {/* Main Sidebar Container */}
       <div
         style={{
+          display: "inline",
           position: "fixed",
           left: 0,
           top: "60px", // Position below navbar
           bottom: 0,
-          width: "250px",
+          width: "64px",
           zIndex: 1000,
-          background: "#343a40",
+          background: "#ffffffff",
         }}
       >
         <Sidebar />
@@ -87,7 +88,7 @@ const Layout = ({ children }) => {
       <div
         className="content-wrapper"
         style={{
-          marginLeft: "250px", // Make space for sidebar
+          marginLeft: "70px", // Make space for sidebar
           marginTop: "60px", // Account for navbar height
         }}
       >
