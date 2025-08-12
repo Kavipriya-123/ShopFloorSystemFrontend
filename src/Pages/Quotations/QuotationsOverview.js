@@ -1,0 +1,586 @@
+import React, { useState, useEffect, useRef } from "react";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import {
+  Button,
+  Modal,
+  Form,
+  Input,
+  Space,
+  Typography,
+  Card,
+  Row,
+  Col,
+  Popconfirm,
+  Tooltip,
+  Tag,
+  Select,
+  DatePicker,
+  InputNumber,
+} from "antd";
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  SearchOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  FileTextOutlined,
+  DollarOutlined,
+  CalendarOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import axios from "axios";
+import dayjs from "dayjs";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { useAuth } from "../../Auth/AuthforJWT";
+import { useNavigate } from "react-router-dom";
+
+import { ModuleRegistry, AllCommunityModule } from "ag-grid-community";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+const { Title, Text } = Typography;
+const { Option } = Select;
+const { TextArea } = Input;
+
+const API_URL = "http://localhost:8090/quotations";
+
+const QuotationOverview = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [quotations, setQuotations] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [form] = Form.useForm();
+  const [editingId, setEditingId] = useState(null);
+  const [searchText, setSearchText] = useState("");
+  const [filteredQuotations, setFilteredQuotations] = useState([]);
+  const gridRef = useRef();
+
+  // Toast configuration
+  const showToast = (message, type = "success") => {
+    toast[type](message, {
+      position: "bottom-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+    });
+  };
+
+  // Enhanced column definitions for AG-Grid
+  const columnDefs = [
+    {
+      headerName: "QUOTATION ID",
+      field: "QId",
+      width: 140,
+      cellClass: "text-bold",
+      sortable: true,
+      filter: "agNumberColumnFilter",
+      cellRenderer: (params) => (
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <FileTextOutlined style={{ marginRight: 8, color: "#1890ff" }} />
+          <span style={{ fontWeight: 600 }}>QT-{params.value}</span>
+        </div>
+      ),
+    },
+    {
+      headerName: "CUSTOMER",
+      field: "Customer.CustomerName",
+      width: 180,
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellRenderer: (params) => {
+        const customerName = params.data?.Customer?.CustomerName;
+        const customerId = params.data?.CustomerId;
+        return customerName ? (
+          <div>
+            <div style={{ fontWeight: 500 }}>{customerName}</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>
+              ID: {customerId}
+            </div>
+          </div>
+        ) : (
+          <Tag color="orange">Customer ID: {customerId}</Tag>
+        );
+      },
+    },
+    {
+      headerName: "SUPPLIER",
+      field: "Supplier.SupplierName",
+      width: 180,
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellRenderer: (params) => {
+        const supplierName = params.data?.Supplier?.SupplierName;
+        const supplierId = params.data?.SupplierId;
+        return supplierName ? (
+          <div>
+            <div style={{ fontWeight: 500 }}>{supplierName}</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>
+              ID: {supplierId}
+            </div>
+          </div>
+        ) : (
+          <Tag color="orange">Supplier ID: {supplierId}</Tag>
+        );
+      },
+    },
+    {
+      headerName: "ENQUIRY",
+      field: "Enquiry.EnquiryNo",
+      width: 150,
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellRenderer: (params) => {
+        const enquiryNo = params.data?.Enquiry?.EnquiryNo;
+        const enquiryId = params.data?.EnquiryId;
+        return enquiryNo ? (
+          <div>
+            <div style={{ fontWeight: 500 }}>{enquiryNo}</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>
+              ID: {enquiryId}
+            </div>
+          </div>
+        ) : (
+          <Tag color="orange">Enquiry ID: {enquiryId}</Tag>
+        );
+      },
+    },
+    {
+      headerName: "TOTAL AMOUNT",
+      field: "TotalAmount",
+      width: 140,
+      sortable: true,
+      filter: "agNumberColumnFilter",
+      cellRenderer: (params) => (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            color: "#1890ff",
+            fontWeight: 600,
+          }}
+        >
+          <DollarOutlined style={{ marginRight: 4 }} />₹
+          {params.value?.toLocaleString()}
+        </div>
+      ),
+    },
+    {
+      headerName: "ORDER STATUS",
+      field: "OrderConfirmation",
+      width: 130,
+      sortable: true,
+      filter: "agSetColumnFilter",
+      cellRenderer: (params) => (
+        <Tag color={params.value === "Confirmed" ? "success" : "warning"}>
+          {params.value?.toUpperCase() || "PENDING"}
+        </Tag>
+      ),
+    },
+    {
+      headerName: "DEAL STATUS",
+      field: "DealStatus",
+      width: 130,
+      sortable: true,
+      filter: "agSetColumnFilter",
+      cellRenderer: (params) => (
+        <Tag color={params.value === "Confirmed" ? "success" : "processing"}>
+          {params.value?.toUpperCase() || "PENDING"}
+        </Tag>
+      ),
+    },
+    {
+      headerName: "DEAL OWNER",
+      field: "DealOwnerEmployee.EmployeeName",
+      width: 140,
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellRenderer: (params) => {
+        const employeeName = params.data?.DealOwnerEmployee?.EmployeeName;
+        const dealOwner = params.data?.DealOwner;
+        return employeeName ? (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <UserOutlined style={{ marginRight: 4, color: "#666" }} />
+            <div>
+              <div style={{ fontWeight: 500 }}>{employeeName}</div>
+              <div style={{ fontSize: "12px", color: "#666" }}>
+                ID: {dealOwner}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <Tag color="default">Employee ID: {dealOwner}</Tag>
+        );
+      },
+    },
+    {
+      headerName: "CREATED BY",
+      field: "Creator.EmployeeName",
+      width: 140,
+      sortable: true,
+      filter: "agTextColumnFilter",
+      cellRenderer: (params) => {
+        const employeeName = params.data?.Creator?.EmployeeName;
+        const createdBy = params.data?.CreatedBy;
+        return employeeName ? (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <UserOutlined style={{ marginRight: 4, color: "#666" }} />
+            <div>
+              <div style={{ fontWeight: 500 }}>{employeeName}</div>
+              <div style={{ fontSize: "12px", color: "#666" }}>
+                ID: {createdBy}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <Tag color="default">Employee ID: {createdBy}</Tag>
+        );
+      },
+    },
+    {
+      headerName: "CREATED AT",
+      field: "CreatedAt",
+      width: 180,
+      valueFormatter: (params) =>
+        dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+      sortable: true,
+      filter: "agDateColumnFilter",
+    },
+    {
+      headerName: "ACTIONS",
+      width: 180,
+      pinned: "right",
+      cellRenderer: (params) => (
+        <Space size="middle">
+          <Tooltip title="Edit Quotation">
+            <Button
+              type="primary"
+              shape="circle"
+              icon={<EditOutlined />}
+              size="small"
+              onClick={() => handleEdit(params.data)}
+              style={{ backgroundColor: "#1890ff", borderColor: "#1890ff" }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Quotation">
+            <Popconfirm
+              title="Are you sure to delete this quotation?"
+              onConfirm={() => handleDelete(params.data.QId)}
+              okText={
+                <>
+                  <CheckOutlined /> Yes
+                </>
+              }
+              cancelText={
+                <>
+                  <CloseOutlined /> No
+                </>
+              }
+              placement="left"
+              icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
+            >
+              <Button
+                type="primary"
+                shape="circle"
+                icon={<DeleteOutlined />}
+                size="small"
+                danger
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      ),
+      suppressHeaderMenuButton: true,
+      sortable: false,
+      filter: false,
+    },
+  ];
+
+  // Fetch quotations from API
+  const fetchQuotations = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${API_URL}/all`);
+      const quotationsData = response.data.data || response.data || [];
+      setQuotations(quotationsData);
+      setFilteredQuotations(quotationsData);
+    } catch (error) {
+      console.error("Error fetching quotations:", error);
+      showToast("Failed to fetch quotations", "error");
+      setQuotations([]);
+      setFilteredQuotations([]);
+    }
+    setLoading(false);
+  };
+
+  // Fetch customers
+  const fetchCustomers = async () => {
+    try {
+      const response = await axios.get("http://localhost:8090/customers/all");
+      const customersData = response.data?.data || response.data || [];
+      setCustomers(customersData);
+    } catch (error) {
+      console.error("Error fetching customers:", error);
+    }
+  };
+
+  // Search functionality
+  const handleSearch = (value) => {
+    setSearchText(value);
+    if (!value) {
+      setFilteredQuotations(quotations);
+    } else {
+      const filtered = quotations.filter(
+        (quotation) =>
+          Object.values(quotation).some((field) =>
+            String(field).toLowerCase().includes(value.toLowerCase())
+          ) ||
+          quotation.Customer?.CustomerName?.toLowerCase().includes(
+            value.toLowerCase()
+          ) ||
+          quotation.Supplier?.SupplierName?.toLowerCase().includes(
+            value.toLowerCase()
+          ) ||
+          quotation.Enquiry?.EnquiryNo?.toLowerCase().includes(
+            value.toLowerCase()
+          ) ||
+          quotation.DealOwnerEmployee?.EmployeeName?.toLowerCase().includes(
+            value.toLowerCase()
+          ) ||
+          quotation.Creator?.EmployeeName?.toLowerCase().includes(
+            value.toLowerCase()
+          )
+      );
+      setFilteredQuotations(filtered);
+    }
+  };
+
+  // Handle edit
+  const handleEdit = (quotation) => {
+    setEditingId(quotation.QId);
+    form.setFieldsValue({
+      ...quotation,
+    });
+    setIsModalVisible(true);
+  };
+
+  // Handle delete
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/${id}`);
+      showToast("Quotation deleted successfully");
+      fetchQuotations();
+    } catch (error) {
+      console.error("Error deleting quotation:", error);
+      showToast("Failed to delete quotation", "error");
+    }
+  };
+
+  // Handle modal OK
+  const handleOk = async () => {
+    try {
+      console.log("Form validation starting..."); // Debug log
+      const values = await form.validateFields();
+      console.log("Form values after validation:", values); // Debug log
+
+      // Get the selected customer data
+      const selectedCustomer = customers.find(
+        (customer) => (customer.CustomerId || customer.id) === values.CustomerId
+      );
+
+      console.log("Selected customer data:", selectedCustomer); // Debug log
+
+      // Navigate to new quotation page with customer data
+      navigate("/quotation/create", {
+        state: {
+          customerId: values.CustomerId,
+          customerName:
+            selectedCustomer?.CustomerName || selectedCustomer?.name,
+          customerData: selectedCustomer,
+        },
+      });
+
+      // Close modal and reset form
+      setIsModalVisible(false);
+      form.resetFields();
+      setEditingId(null);
+    } catch (error) {
+      console.error("Error in handleOk:", error);
+
+      if (error.errorFields && error.errorFields.length > 0) {
+        // Validation error - show which fields failed
+        const failedFields = error.errorFields
+          .map((f) => (Array.isArray(f.name) ? f.name.join(".") : f.name))
+          .join(", ");
+        showToast(
+          `Please fill in all required fields. Failed fields: ${failedFields}`,
+          "error"
+        );
+      } else {
+        showToast("Please select a customer", "error");
+      }
+    }
+  };
+
+  // Handle modal cancel
+  const handleCancel = () => {
+    setIsModalVisible(false);
+    form.resetFields();
+    setEditingId(null);
+  };
+
+  // Handle add new
+  const handleAddNew = () => {
+    form.resetFields();
+    setEditingId(null);
+    setIsModalVisible(true);
+  };
+
+  useEffect(() => {
+    fetchQuotations();
+    fetchCustomers();
+  }, []);
+
+  return (
+    <div style={{ padding: "24px" }}>
+      <ToastContainer />
+      <Card
+        bordered={false}
+        title={
+          <Row justify="space-between" align="middle">
+            <Col>
+              <Title level={4} style={{ margin: 0, color: "#1d1d1d" }}>
+                Quotation Management
+              </Title>
+              <Text type="secondary">
+                Manage all quotations and pricing information in the system
+              </Text>
+            </Col>
+            <Col>
+              <Space>
+                <Input
+                  placeholder="Search quotations..."
+                  prefix={<SearchOutlined />}
+                  allowClear
+                  onChange={(e) => handleSearch(e.target.value)}
+                  style={{ width: 280 }}
+                  size="large"
+                />
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={handleAddNew}
+                  size="large"
+                  style={{
+                    backgroundColor: "#1890ff",
+                    borderColor: "#1890ff",
+                    fontWeight: 500,
+                  }}
+                >
+                  Add New Quotation
+                </Button>
+              </Space>
+            </Col>
+          </Row>
+        }
+        headStyle={{ borderBottom: "1px solid #f0f0f0" }}
+        bodyStyle={{ padding: "16px 0 0 0" }}
+      >
+        <div
+          className="ag-theme-alpine"
+          style={{
+            height: "calc(100vh - 220px)",
+            width: "100%",
+            borderRadius: 8,
+            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
+          }}
+        >
+          <AgGridReact
+            ref={gridRef}
+            rowData={filteredQuotations}
+            columnDefs={columnDefs}
+            pagination={true}
+            paginationPageSize={20}
+            loading={loading}
+            animateRows={true}
+            suppressCellFocus={true}
+            rowSelection="single"
+            defaultColDef={{
+              resizable: true,
+              sortable: true,
+              filter: true,
+              minWidth: 100,
+            }}
+            onGridReady={(params) => {
+              params.api.sizeColumnsToFit();
+            }}
+            onFirstDataRendered={(params) => {
+              params.api.sizeColumnsToFit();
+            }}
+          />
+        </div>
+      </Card>
+
+      {/* Add/Edit Modal */}
+      <Modal
+        title={
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <FileTextOutlined style={{ marginRight: 8, color: "#1890ff" }} />
+            <span>{editingId ? "Edit Quotation" : "Add New Quotation"}</span>
+          </div>
+        }
+        open={isModalVisible}
+        onOk={handleOk}
+        onCancel={handleCancel}
+        width={500}
+        okText={editingId ? "Update Quotation" : "Create Quotation"}
+        cancelText="Cancel"
+        okButtonProps={{
+          style: { backgroundColor: "#1890ff", borderColor: "#1890ff" },
+        }}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          style={{ marginTop: 16 }}
+          requiredMark={false}
+        >
+          <Form.Item
+            name="CustomerId"
+            label={<span style={{ fontWeight: 500 }}>Customer</span>}
+            rules={[{ required: true, message: "Please select a customer!" }]}
+          >
+            <Select
+              showSearch
+              placeholder="Select a customer"
+              optionFilterProp="children"
+              style={{ borderRadius: 4 }}
+              filterOption={(input, option) =>
+                option.children.toLowerCase().includes(input.toLowerCase())
+              }
+            >
+              {customers.map((customer) => (
+                <Option
+                  key={customer.CustomerId || customer.id}
+                  value={customer.CustomerId || customer.id}
+                >
+                  {customer.CustomerName || customer.name}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+};
+
+export default QuotationOverview;

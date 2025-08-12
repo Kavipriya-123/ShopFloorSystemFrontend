@@ -1,6 +1,6 @@
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./Routes/ProtectedRoute";
 import PublicRoute from "./Routes/PublicRoute";
@@ -10,21 +10,20 @@ import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
 
-import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid"
+import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid";
 
 import EmployeeManagement from "./Components/Employee";
 
-import SupplierManagement from "./Components/Supplier"
+import SupplierManagement from "./Components/Supplier";
 import PurchaseRequestManagement from "./Components/PurchaseRequest";
 import PurchaseOrderManagement from "./Components/PurchaseOrder";
-
 
 // Import Layout CSS
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
 import DepartmentPage from "./Pages/Department/Department";
 
-import "./index.css"
+import "./index.css";
 
 import BOMOverView from "./Pages/BillOfMaterials/BOMOverview";
 import NewAssemblyBOM from "./Pages/BillOfMaterials/NewAssemblyBOM";
@@ -32,7 +31,8 @@ import NewAssemblyBOM from "./Pages/BillOfMaterials/NewAssemblyBOM";
 import MBOMOverview from "./Pages/BillOfMaterials/MBOMOverview";
 import NewMBOM from "./Pages/BillOfMaterials/NewMBom";
 import ProductOverview from "./Pages/Product/ProductOverview";
-
+import QuotationOverview from "./Pages/Quotations/QuotationsOverview";
+import NewQuotation from "./Pages/Quotations/NewQuotation";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -132,12 +132,12 @@ function App() {
         }
       />
 
-     <Route
+      <Route
         path="/work-order"
         element={
           <ProtectedRoute>
             <Layout>
-              <WorkOrderGrid/>
+              <WorkOrderGrid />
             </Layout>
           </ProtectedRoute>
         }
@@ -198,7 +198,7 @@ function App() {
         }
       />
 
-            <Route
+      <Route
         path="/MBOM/create"
         element={
           <ProtectedRoute>
@@ -215,6 +215,27 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <ProductOverview></ProductOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/quotation/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <QuotationOverview></QuotationOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/quotation/create"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <NewQuotation></NewQuotation>
             </Layout>
           </ProtectedRoute>
         }

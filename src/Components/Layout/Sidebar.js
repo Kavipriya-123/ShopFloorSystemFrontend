@@ -11,7 +11,7 @@ import {
   Star,
   Plus,
   Building2,
-  HandPlatter
+  HandPlatter,
 } from "lucide-react";
 import logo from "../../Assets/logo.png";
 
@@ -23,7 +23,7 @@ const Sidebar = () => {
 
   const sidebarStyles = {
     "--sidebar-collapsed-width": "64px",
-    "--sidebar-expanded-width": "240px",
+    "--sidebar-expanded-width": "300px",
     "--submenu-width": "320px",
   };
 
@@ -115,7 +115,8 @@ const Sidebar = () => {
           { icon: FileText, label: "PRF Overview", starred: true },
           { icon: FileText, label: "Purchase Order Overview", starred: true },
         ],
-        actions: [{ icon: FileText, label: "Create new Customer", starred: true },
+        actions: [
+          { icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
           { icon: FileText, label: "Create new PRF", starred: true },
           { icon: FileText, label: "Create new Purchase Order", starred: true },
@@ -304,6 +305,8 @@ const Sidebar = () => {
             navigate("/employee");
           } else if (page.label === "Departments Overview") {
             navigate("/department");
+          } else if (page.label === "Quotation overview") {
+            navigate("/quotation/overview");
           } else if (page.label === "Product Overview") {
             navigate("/product");
           } else if (page.label === "Customer Overview") {
@@ -391,24 +394,15 @@ const Sidebar = () => {
         onClick={() => {
           if (action.label === "Create new BOM") {
             navigate("/BOM/create");
-          }else if (action.label === "Create new Employee") {
-            navigate("/employee");
-          }else if (action.label === "Create new Department") {
-            navigate("/department");
-          }else if (action.label === "Register an enquiry request") {
-            navigate("/enquiryOverview");
-          }else if (action.label === "Review enquiry request") {
-            navigate("/enquiryOverview");
-          }
-          else if (action.label === "Create new Customer") {
+          } else if (action.label === "Create new Customer") {
             navigate("/customer");
-          }else if (action.label === "Create new Supplier") {
+          } else if (action.label === "Create new Supplier") {
             navigate("/supplier");
-          }else if (action.label === "Create new PRF") {
+          } else if (action.label === "Create new PRF") {
             navigate("/purchase-request");
-          }else if (action.label === "Create new Purchase Order") {
+          } else if (action.label === "Create new Purchase Order") {
             navigate("/purchase-order");
-          }  else if (action.onClick) {
+          } else if (action.onClick) {
             action.onClick();
           }
         }}
@@ -536,9 +530,9 @@ const Sidebar = () => {
             {isExpanded && (
               <span
                 className="fw-bold text-lg text-white ms-3 animate-fade-in"
-                style={{ fontSize: "15px" }}
+                style={{ fontSize: "25px" }}
               >
-                SFCS-Jigani
+                SFCS
               </span>
             )}
           </div>

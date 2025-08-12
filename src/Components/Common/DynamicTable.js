@@ -1,0 +1,349 @@
+import { Cross, X } from "lucide-react";
+import { useState } from "react";
+
+const DynamicTable = () => {
+  const [rows, setRows] = useState([
+    {
+      id: 1,
+      itemDescription: "",
+      code: "",
+      qty: "",
+      units: "",
+      price: "",
+      tax: "",
+      preTaxPrice: "",
+    },
+  ]);
+
+  const addRow = () => {
+    const newRow = {
+      id: rows.length + 1,
+      itemDescription: "",
+      code: "",
+      qty: "",
+      units: "",
+      price: "",
+      tax: "",
+      preTaxPrice: "",
+    };
+    setRows([...rows, newRow]);
+  };
+
+  const removeRow = (indexToRemove) => {
+    if (rows.length > 1) {
+      const updatedRows = rows.filter((_, index) => index !== indexToRemove);
+      setRows(updatedRows);
+    }
+  };
+
+  const handleChange = (index, field, value) => {
+    const updatedRows = [...rows];
+    updatedRows[index][field] = value;
+    setRows(updatedRows);
+  };
+  const styleForHeader = {
+    backgroundColor: "rgba(236, 243, 255, 1)",
+    position: "sticky",
+    top: "0",
+    zIndex: "10",
+    padding: "12px 8px",
+    fontWeight: "600",
+    fontSize: "14px",
+    textAlign: "center",
+    borderBottom: "2px solid #ddd",
+  };
+
+  const inputStyle = {
+    width: "100%",
+    padding: "8px",
+    border: "1px solid #ddd",
+    borderRadius: "4px",
+    fontSize: "14px",
+    outline: "none",
+    transition: "border-color 0.2s ease",
+  };
+
+  const buttonStyle = {
+    padding: "6px",
+    border: "none",
+    borderRadius: "50%",
+    backgroundColor: "#ff4757",
+    color: "white",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: "8px",
+    transition: "background-color 0.2s ease",
+  };
+  return (
+    // <div style={{ padding: "20px", backgroundColor: "#f8f9fa" }}>
+    <div>
+      <div
+        style={{
+          backgroundColor: "white",
+          borderRadius: "8px",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+          overflow: "hidden",
+        }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            padding: "16px 20px",
+            borderBottom: "1px solid #eee",
+            backgroundColor: "#fff",
+          }}
+        >
+          <h3 style={{ margin: "0", color: "#333", fontSize: "18px" }}>
+            Quotation Items
+          </h3>
+          <p style={{ margin: "4px 0 0 0", color: "#666", fontSize: "14px" }}>
+            Add and manage items for this quotation
+          </p>
+        </div>
+
+        {/* Scrollable Table Container */}
+        <div
+          style={{
+            maxHeight: "500px",
+            overflowY: "auto",
+            overflowX: "auto",
+            border: "1px solid #ddd",
+            backgroundColor: "white",
+          }}
+        >
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              minWidth: "800px", // Ensures horizontal scroll on small screens
+            }}
+          >
+            <thead>
+              <tr>
+                <th style={styleForHeader}>Actions</th>
+                <th style={styleForHeader}>Item Id</th>
+                <th style={styleForHeader}>Item Description</th>
+                <th style={styleForHeader}>HSN/SAC Code</th>
+                <th style={styleForHeader}>Quantity</th>
+                <th style={styleForHeader}>Units</th>
+                <th style={styleForHeader}>Price</th>
+                <th style={styleForHeader}>Tax</th>
+                <th style={styleForHeader}>Price Before Tax</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <tr
+                  key={row.id}
+                  style={{
+                    backgroundColor: index % 2 === 0 ? "#fff" : "#f8f9fa",
+                    transition: "background-color 0.2s ease",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.target.parentElement.style.backgroundColor = "#e3f2fd")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.target.parentElement.style.backgroundColor =
+                      index % 2 === 0 ? "#fff" : "#f8f9fa")
+                  }
+                >
+                  <td
+                    style={{
+                      padding: "12px 8px",
+                      textAlign: "center",
+                      minWidth: "80px",
+                    }}
+                  >
+                    {index > 0 && (
+                      <button
+                        style={buttonStyle}
+                        onClick={() => removeRow(index)}
+                        onMouseEnter={(e) =>
+                          (e.target.style.backgroundColor = "#ff3742")
+                        }
+                        onMouseLeave={(e) =>
+                          (e.target.style.backgroundColor = "#ff4757")
+                        }
+                        title="Remove item"
+                      >
+                        <X size={16} />
+                      </button>
+                    )}
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "100px" }}>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      value={row.id}
+                      onChange={(e) =>
+                        handleChange(index, "id", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Item ID"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "200px" }}>
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={row.itemDescription}
+                      onChange={(e) =>
+                        handleChange(index, "itemDescription", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Item description"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "120px" }}>
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={row.code}
+                      onChange={(e) =>
+                        handleChange(index, "code", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="HSN/SAC Code"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "100px" }}>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      value={row.qty}
+                      onChange={(e) =>
+                        handleChange(index, "qty", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Quantity"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "100px" }}>
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={row.units}
+                      onChange={(e) =>
+                        handleChange(index, "units", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Units"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "120px" }}>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      step="0.01"
+                      value={row.price}
+                      onChange={(e) =>
+                        handleChange(index, "price", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Price"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "100px" }}>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      step="0.01"
+                      value={row.tax}
+                      onChange={(e) =>
+                        handleChange(index, "tax", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Tax %"
+                    />
+                  </td>
+                  <td style={{ padding: "8px", minWidth: "120px" }}>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      step="0.01"
+                      value={row.preTaxPrice}
+                      onChange={(e) =>
+                        handleChange(index, "preTaxPrice", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Pre-tax Price"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Footer with Add Button */}
+        <div
+          style={{
+            padding: "16px 20px",
+            borderTop: "1px solid #eee",
+            backgroundColor: "#f8f9fa",
+          }}
+        >
+          <button
+            onClick={addRow}
+            style={{
+              padding: "10px  10px",
+              backgroundColor: "rgb(12, 99, 127)",
+              color: "white",
+              border: "none",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontWeight: "500",
+              cursor: "pointer",
+              transition: "background-color 0.2s ease",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+            onMouseEnter={(e) =>
+              (e.target.style.backgroundColor = "rgba(9, 70, 90, 1)")
+            }
+            onMouseLeave={(e) =>
+              (e.target.style.backgroundColor = "rgb(12, 99, 127)")
+            }
+          >
+            + Add Item
+          </button>
+          <div
+            style={{
+              marginTop: "8px",
+              fontSize: "12px",
+              color: "#666",
+            }}
+          >
+            Total Items: {rows.length}
+          </div>
+        </div>
+      </div>
+      {/* <div>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Test</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div> */}
+    </div>
+  );
+};
+export default DynamicTable;
