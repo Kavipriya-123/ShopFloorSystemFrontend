@@ -149,7 +149,7 @@ const BOMOverview = () => {
       headerName: "REVISION DATE",
       field: "RevDate",
       width: 140,
-      valueFormatter: (params) => dayjs(params.value).format("DD MMM YYYY"),
+      valueFormatter: (params) => dayjs(params.value).format("DD/MM/YYYY"),
       sortable: true,
       filter: "agDateColumnFilter",
     },
@@ -221,7 +221,7 @@ const BOMOverview = () => {
       field: "CreatedAt",
       width: 180,
       valueFormatter: (params) =>
-        dayjs(params.value).format("DD MMM YYYY, hh:mm A"),
+        dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
     },

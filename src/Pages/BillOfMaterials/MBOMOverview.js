@@ -122,7 +122,7 @@ const MBOMOverview = () => {
       headerName: "CREATED AT",
       field: "CreatedAt",
       width: 180,
-      valueFormatter: (p) => p.value ? dayjs(p.value).format("DD MMM YYYY, hh:mm A") : "-"
+      valueFormatter: (p) => p.value ? dayjs(p.value).format("DD/MM/YYYY, hh:mm A") : "-"
     },
     {
       headerName: "ACTIONS",

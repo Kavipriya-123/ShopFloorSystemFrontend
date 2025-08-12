@@ -99,7 +99,7 @@ const ProductOverview = () => {
     {
       headerName: "Revision No",
       field: "RevNo",
-      width: 120,
+      width: 200,
       sortable: true,
       filter: "agNumberColumnFilter",
       cellClass: ["vertical-middle"],
@@ -107,8 +107,7 @@ const ProductOverview = () => {
     },
     {
       headerName: "Actions",
-      width: 150,
-      pinned: "right",
+      width: 380,
       cellRenderer: (params) => (
         <Space size="middle">
           <Tooltip title="Edit Product">
