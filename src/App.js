@@ -33,6 +33,8 @@ import MBOMOverview from "./Pages/BillOfMaterials/MBOMOverview";
 import NewMBOM from "./Pages/BillOfMaterials/NewMBom";
 import ProductOverview from "./Pages/Product/ProductOverview";
 
+import ExcelParser from "./Pages/Excel/ExcelParser";
+
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -94,6 +96,17 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <SupplierManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/excel"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ExcelParser />
             </Layout>
           </ProtectedRoute>
         }

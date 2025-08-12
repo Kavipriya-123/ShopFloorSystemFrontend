@@ -48,6 +48,7 @@ const DepartmentManagement = () => {
   const [editingId, setEditingId] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [filteredDepartments, setFilteredDepartments] = useState([]);
+  const [empWithoutRoleId2, setEmpWithoutRoleId2] = useState([]);
   const gridRef = useRef();
 
   // Toast configuration
@@ -165,12 +166,16 @@ const DepartmentManagement = () => {
     try {
       const [deptResponse, empResponse] = await Promise.all([
         axios.get(`${API_URL}/all`),
-        axios.get('http://localhost:8090/employee/all') // Adjust this URL as needed
+        axios.get('http://localhost:8090/employee/all') ,
       ]);
       
       setDepartments(deptResponse.data.data);
       setFilteredDepartments(deptResponse.data.data);
       setEmployees(empResponse.data.data);
+      //from the empResponse, filter employees without RolesId2
+      console.log(empResponse.data.data);
+      const empWithoutRoleId2 = empResponse.data.data.filter(emp => emp.RolesId!==2);
+      setEmpWithoutRoleId2(empWithoutRoleId2);
     } catch (error) {
      showToast('Failed to fetch data', 'error');
       console.error('Error fetching data:', error);
@@ -509,7 +514,7 @@ const DepartmentManagement = () => {
           <Form.Item
             name="HOD_EmployeesId"
             label={<span style={{ fontWeight: 500 }}>Head of Department</span>}
-            rules={[{ required: true, message: 'Please select HOD!' }]}
+            rules={[{ required: false, message: 'Please select HOD!' }]}
           >
             <Select
               showSearch
@@ -520,7 +525,7 @@ const DepartmentManagement = () => {
               }
               style={{ width: '100%' }}
             >
-              {employees.map(emp => (
+              {empWithoutRoleId2.map(emp => (
                 <Option 
                   key={emp.EmployeesId} 
                   value={emp.EmployeesId}
