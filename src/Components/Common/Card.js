@@ -1,9 +1,9 @@
 import React from "react";
 import { Pen, Pencil } from "lucide-react";
 
-const EditCard = (props) => {
+const EditCard = ({ children, ...props }) => {
   return (
-    <div className="card" style={{ height: props.height }}>
+    <div className="card" style={{ height: props.height, width: props.width }}>
       <div
         className="card-header"
         style={{
@@ -29,13 +29,12 @@ const EditCard = (props) => {
             alignItems: "center",
             justifyContent: "center",
           }}
+          onClick={props.onEditClick}
         >
           <Pen size={15} />
         </button>
       </div>
-      <div className="card-body">
-        <figure></figure>
-      </div>
+      <div className="card-body">{children}</div>
     </div>
   );
 };

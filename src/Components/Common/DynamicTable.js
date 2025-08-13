@@ -41,6 +41,35 @@ const DynamicTable = () => {
     updatedRows[index][field] = value;
     setRows(updatedRows);
   };
+
+  // Available units for dropdown
+  const unitOptions = [
+    "pcs",
+    "kg",
+    "g",
+    "lbs",
+    "oz",
+    "m",
+    "cm",
+    "mm",
+    "ft",
+    "in",
+    "l",
+    "ml",
+    "gal",
+    "sqm",
+    "sqft",
+    "cuft",
+    "set",
+    "pair",
+    "box",
+    "roll",
+    "sheet",
+    "bundle",
+    "pack",
+    "tons",
+    "nos",
+  ];
   const styleForHeader = {
     backgroundColor: "rgba(236, 243, 255, 1)",
     position: "sticky",
@@ -75,6 +104,18 @@ const DynamicTable = () => {
     justifyContent: "center",
     marginRight: "8px",
     transition: "background-color 0.2s ease",
+  };
+
+  const selectStyle = {
+    width: "100%",
+    padding: "8px",
+    border: "1px solid #ddd",
+    borderRadius: "4px",
+    fontSize: "14px",
+    outline: "none",
+    transition: "border-color 0.2s ease",
+    backgroundColor: "white",
+    cursor: "pointer",
   };
   return (
     // <div style={{ padding: "20px", backgroundColor: "#f8f9fa" }}>
@@ -225,17 +266,23 @@ const DynamicTable = () => {
                     />
                   </td>
                   <td style={{ padding: "8px", minWidth: "100px" }}>
-                    <input
-                      style={inputStyle}
-                      type="text"
+                    <select
+                      style={selectStyle}
                       value={row.units}
                       onChange={(e) =>
                         handleChange(index, "units", e.target.value)
                       }
+                      placeholder="Units,"
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}
-                      placeholder="Units"
-                    />
+                    >
+                      {/* <option value="">Unit</option> */}
+                      {unitOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td style={{ padding: "8px", minWidth: "120px" }}>
                     <input
@@ -329,20 +376,6 @@ const DynamicTable = () => {
           </div>
         </div>
       </div>
-      {/* <div>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Test</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Hi</td>
-            </tr>
-          </tbody>
-        </table>
-      </div> */}
     </div>
   );
 };
