@@ -24,6 +24,7 @@ const TabButton = ({ ...props }) => {
         e.target.style.backgroundColor = "#0c637f";
         e.target.style.transform = "scale(1)";
       }}
+      onClick={props.onClick}
     >
       {props.title}
     </button>

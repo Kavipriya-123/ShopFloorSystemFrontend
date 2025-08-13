@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Card from "../../Components/Common/Card";
 import TabButton from "../../Components/Common/TabButton";
+import { Visibility } from "@mui/icons-material";
 
 // Customer List Component for the modal
 const CustomerList = ({ customers, onSelectCustomer }) => {
@@ -121,6 +122,43 @@ const NewQuotation = () => {
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [isCustomerModalVisible, setIsCustomerModalVisible] = useState(false);
   const [isSupplierModalVisible, setIsSupplierModalVisible] = useState(false);
+  const [attachmentsIsVisible, setAttachmentVisiblity] = useState(true);
+  const [commentsIsVisible, setCommentsVisibility] = useState(true);
+  const [signatureIsVisible, setSignatureVisibility] = useState(true);
+  const [termsIsVisible, setTermsVisibility] = useState(true);
+  const [tableData, setTableData] = useState([]);
+
+  // Function to calculate total before tax from table data
+  const calculateTotalBeforeTax = () => {
+    return tableData
+      .reduce((total, row) => {
+        const qty = parseFloat(row.qty) || 0;
+        const price = parseFloat(row.price) || 0;
+        return total + qty * price;
+      }, 0)
+      .toFixed(2);
+  };
+
+  // Function to calculate total tax from table data
+  const calculateTotalTax = () => {
+    return tableData
+      .reduce((totalTax, row) => {
+        const qty = parseFloat(row.qty) || 0;
+        const price = parseFloat(row.price) || 0;
+        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
+        const rowTotal = qty * price;
+        const rowTax = (rowTotal * taxPercentage) / 100;
+        return totalTax + rowTax;
+      }, 0)
+      .toFixed(2);
+  };
+
+  // Function to calculate total after tax
+  const calculateTotalAfterTax = () => {
+    const beforeTax = parseFloat(calculateTotalBeforeTax());
+    const tax = parseFloat(calculateTotalTax());
+    return (beforeTax + tax).toFixed(2);
+  };
 
   // Fetch customers from API
   const fetchCustomers = async () => {
@@ -445,18 +483,21 @@ const NewQuotation = () => {
         ></EditCard> */}
       </div>
       <div style={{}}>
-        <Table></Table>
+        <Table onDataChange={setTableData}></Table>
       </div>
       <br></br>
 
       <div
-        style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.10)", padding: "10px" }}
+        style={{
+          boxShadow: "0 4px 24px rgba(0,0,0,0.10)",
+          padding: "10px",
+        }}
       >
         <div
           style={{
             backgroundColor: "rgba(226, 226, 226, 1)",
             height: "50px",
-            width: "700px",
+            width: "49%",
             alignItems: "center",
             display: "flex",
             justifyContent: "space-between",
@@ -464,47 +505,302 @@ const NewQuotation = () => {
             padding: "5px",
           }}
         >
-          <TabButton title="Extra Charges" />
-          <TabButton title="Attachments" />
-          <TabButton title="Additional Details" />
-          <TabButton title="Comments" />
-          <TabButton title="Attach Signature" />
+          {/* <TabButton title="Extra Charges" /> */}
+          <TabButton
+            title="Attachments"
+            onClick={() => setAttachmentVisiblity(!attachmentsIsVisible)}
+          />
+          <TabButton
+            title="Terms & Conditions"
+            onClick={() => setTermsVisibility(!termsIsVisible)}
+          />
+          <TabButton
+            title="Comments"
+            onClick={() => setCommentsVisibility(!commentsIsVisible)}
+          />
+          <TabButton
+            title="Attach Signature"
+            onClick={() => setSignatureVisibility(!signatureIsVisible)}
+          />
         </div>
         <br></br>
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "auto auto auto auto",
-            gridTemplateRows: "150px 150px",
-            columnGap: "10px",
+            gridTemplateColumns: "50% 50%",
+            columnGap: "20px",
           }}
         >
-          {/* <Card header="Extra Charges" gridColumn="1/4" /> */}
-          {/* <Card header="Attachments" /> */}
-          {/* <Card header="T&C" gridColumn="1 / 4">
-            <p style={{ fontSize: "2px" }}> */}
-          {/* a. Price basis: Ex-works VEAPL Bengaluru
-              <br />
-              b. Production lead time: 10 Working days from date of receipt of
-              Purchase order along with material & necessary documents. <br />
-              c. Payment terms:100% Against Delivery. <br />
-              d. Taxes: GST @18% Extra <br />
-              e. Quotation validity: 15 days <br />
-              f. Process: <br />
-              g. All materials for the assembly should be provided by <br />
-              h. Any change in assembly procedure shall result into revision in
-              quotation. <br />
-              i. Packaging: carton box, worthy for surface transport. <br />
-              j. Above quotations are based on current understanding of the
-              processes and information available. <br />
-              k. Order to be placed on Velankani information systems private
-              limited 01, 138 And 144/2, Rajapura Village, Jigani Hobli, Anekal
-              Taluk, Bengaluru Urban, Karnataka, 560105.
-            </p>
-          </Card> */}
-          {/* <Card header="Additional Details" />
-          <Card header="Comments" />
-          <Card header="Attach Signature" /> */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "auto auto",
+              gridTemplateRows: "150px 150px",
+              columnGap: "10px",
+            }}
+          >
+            {commentsIsVisible && (
+              <Card header="Comments" style={{ padding: "0px" }}>
+                {/* <input
+                  type="text"
+                  style={{ height: "100%", width: "100%" }}
+                ></input> */}
+                <textArea
+                  style={{ resize: "none", height: "100%", width: "100%" }}
+                ></textArea>
+              </Card>
+            )}
+            {attachmentsIsVisible && (
+              <Card header="Attachments">
+                <input type="file"></input>
+              </Card>
+            )}
+
+            <Card header="Email Recipients">
+              <textArea
+                style={{ resize: "none", height: "100%", width: "100%" }}
+              ></textArea>
+            </Card>
+
+            {signatureIsVisible && (
+              <Card header="Manage Signature">
+                <input type="file"></input>
+              </Card>
+            )}
+            {termsIsVisible && (
+              <Card
+                header="Terms & Condition"
+                gridColumnStart="1"
+                gridColumnEnd="3"
+              >
+                <p>
+                  a. Price basis: Ex-works VEAPL Bengaluru
+                  <br />
+                  b. Production lead time: 10 Working days from date of receipt
+                  of Purchase order along with material & necessary documents.{" "}
+                  <br />
+                  c. Payment terms:100% Against Delivery. <br />
+                  d. Taxes: GST @18% Extra <br />
+                  e. Quotation validity: 15 days <br />
+                  f. Process:
+                  <br />
+                  g. All materials for the assembly should be provided by
+                  <br />
+                  h. Any change in assembly procedure shall result into revision
+                  in quotation. i. Packaging: carton box, worthy for surface
+                  transport.
+                  <br />
+                  j. Above quotations are based on current understanding of the
+                  processes and information available. <br />
+                  k. Order to be placed on Velankani information systems private
+                  limited 01, 138 And 144/2, Rajapura Village, Jigani Hobli,
+                  Anekal Taluk, Bengaluru Urban, Karnataka, 560105.
+                </p>
+              </Card>
+            )}
+          </div>
+
+          <div
+            style={{
+              backgroundColor: "white",
+              border: "1px solid #e9ecef",
+              borderRadius: "8px",
+              width: "95%",
+              padding: "24px",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            }}
+          >
+            <h4
+              style={{
+                margin: "0 0 20px 0",
+                color: "#162c53ff",
+                fontSize: "18px",
+                fontWeight: "600",
+                borderBottom: "2px solid #f8f9fa",
+                paddingBottom: "10px",
+              }}
+            >
+              Quotation Summary
+            </h4>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 0",
+                  borderBottom: "1px solid #f1f3f4",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#6c757d",
+                    fontWeight: "500",
+                  }}
+                >
+                  Total (before tax):
+                </span>
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#495057",
+                    fontWeight: "600",
+                  }}
+                >
+                  ₹ {calculateTotalBeforeTax()}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 0",
+                  borderBottom: "1px solid #f1f3f4",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#6c757d",
+                    fontWeight: "500",
+                  }}
+                >
+                  Total Tax:
+                </span>
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#495057",
+                    fontWeight: "600",
+                  }}
+                >
+                  ₹ {calculateTotalTax()}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 0",
+                  borderBottom: "1px solid #f1f3f4",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#6c757d",
+                    fontWeight: "500",
+                  }}
+                >
+                  Total (after tax):
+                </span>
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#495057",
+                    fontWeight: "600",
+                  }}
+                >
+                  ₹ {calculateTotalAfterTax()}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "15px 0 10px 0",
+                  borderBottom: "2px solid #162c53ff",
+                  marginTop: "8px",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "20px",
+                    color: "#162c53ff",
+                    fontWeight: "700",
+                  }}
+                >
+                  Grand Total:
+                </span>
+                <span
+                  style={{
+                    fontSize: "24px",
+                    color: "#162c53ff",
+                    fontWeight: "700",
+                  }}
+                >
+                  ₹ {calculateTotalAfterTax()}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 0",
+                  marginTop: "8px",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#6c757d",
+                    fontWeight: "500",
+                  }}
+                >
+                  Advance To Pay:
+                </span>
+                <span
+                  style={{
+                    fontSize: "16px",
+                    color: "#495057",
+                    fontWeight: "600",
+                  }}
+                >
+                  ₹ 0.00
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          style={{
+            alignItems: "center",
+            display: "flex",
+            justifyContent: "end",
+            padding: "10px",
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ padding: "10px", width: "75px" }}
+          >
+            Save
+          </button>
+          <div style={{ width: "20px" }}></div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: "10px" }}
+          >
+            Cancel
+          </button>
         </div>
       </div>
 

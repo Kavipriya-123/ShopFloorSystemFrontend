@@ -1,10 +1,11 @@
 import { Cross, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const DynamicTable = () => {
+const DynamicTable = ({ onDataChange }) => {
   const [rows, setRows] = useState([
     {
       id: 1,
+      itemName: "",
       itemDescription: "",
       code: "",
       qty: "",
@@ -15,9 +16,17 @@ const DynamicTable = () => {
     },
   ]);
 
+  // Notify parent component whenever rows change
+  useEffect(() => {
+    if (onDataChange) {
+      onDataChange(rows);
+    }
+  }, [rows, onDataChange]);
+
   const addRow = () => {
     const newRow = {
       id: rows.length + 1,
+      itemName: "",
       itemDescription: "",
       code: "",
       qty: "",
@@ -69,6 +78,19 @@ const DynamicTable = () => {
     "pack",
     "tons",
     "nos",
+  ];
+
+  // Available tax rates for dropdown
+  const taxOptions = [
+    "0%",
+    "0.1%",
+    "0.25%",
+    "3%",
+    "5%",
+    "6%",
+    "12%",
+    "18%",
+    "28%",
   ];
   const styleForHeader = {
     backgroundColor: "rgba(236, 243, 255, 1)",
@@ -165,6 +187,7 @@ const DynamicTable = () => {
               <tr>
                 <th style={styleForHeader}>Actions</th>
                 <th style={styleForHeader}>Item Id</th>
+                <th style={styleForHeader}>Item Name</th>
                 <th style={styleForHeader}>Item Description</th>
                 <th style={styleForHeader}>HSN/SAC Code</th>
                 <th style={styleForHeader}>Quantity</th>
@@ -226,6 +249,19 @@ const DynamicTable = () => {
                       placeholder="Item ID"
                     />
                   </td>
+                  <td style={{ padding: "8px", minWidth: "180px" }}>
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={row.itemName}
+                      onChange={(e) =>
+                        handleChange(index, "itemName", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                      placeholder="Item name"
+                    />
+                  </td>
                   <td style={{ padding: "8px", minWidth: "200px" }}>
                     <input
                       style={inputStyle}
@@ -256,13 +292,17 @@ const DynamicTable = () => {
                     <input
                       style={inputStyle}
                       type="number"
+                      min="1"
                       value={row.qty}
-                      onChange={(e) =>
-                        handleChange(index, "qty", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const value = parseInt(e.target.value);
+                        if (value > 0 || e.target.value === "") {
+                          handleChange(index, "qty", e.target.value);
+                        }
+                      }}
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}
-                      placeholder="Quantity"
+                      placeholder="Qty"
                     />
                   </td>
                   <td style={{ padding: "8px", minWidth: "100px" }}>
@@ -289,41 +329,54 @@ const DynamicTable = () => {
                       style={inputStyle}
                       type="number"
                       step="0.01"
+                      min="0.01"
                       value={row.price}
-                      onChange={(e) =>
-                        handleChange(index, "price", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value);
+                        if (value > 0 || e.target.value === "") {
+                          handleChange(index, "price", e.target.value);
+                        }
+                      }}
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}
                       placeholder="Price"
                     />
                   </td>
                   <td style={{ padding: "8px", minWidth: "100px" }}>
-                    <input
-                      style={inputStyle}
-                      type="number"
-                      step="0.01"
+                    <select
+                      style={selectStyle}
                       value={row.tax}
                       onChange={(e) =>
                         handleChange(index, "tax", e.target.value)
                       }
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}
-                      placeholder="Tax %"
-                    />
+                    >
+                      {taxOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td style={{ padding: "8px", minWidth: "120px" }}>
                     <input
-                      style={inputStyle}
+                      style={{
+                        ...inputStyle,
+                        backgroundColor: "#f8f9fa",
+                        cursor: "not-allowed",
+                      }}
                       type="number"
                       step="0.01"
-                      value={row.preTaxPrice}
-                      onChange={(e) =>
-                        handleChange(index, "preTaxPrice", e.target.value)
+                      value={
+                        row.qty && row.price
+                          ? (
+                              parseFloat(row.qty) * parseFloat(row.price)
+                            ).toFixed(2)
+                          : ""
                       }
-                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
-                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
-                      placeholder="Pre-tax Price"
+                      readOnly
+                      placeholder="Auto-calculated"
                     />
                   </td>
                 </tr>

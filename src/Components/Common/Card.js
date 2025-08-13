@@ -13,6 +13,7 @@ const Card = ({ children, ...props }) => {
         gridColumn: props.gridColumn,
         gridColumnStart: props.gridColumnStart,
         gridColumnEnd: props.gridColumnEnd,
+        visibility: props.visibility,
       }}
     >
       <div
