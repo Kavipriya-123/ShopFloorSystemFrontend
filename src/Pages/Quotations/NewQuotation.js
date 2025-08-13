@@ -1,9 +1,11 @@
-import EditCard from "../../Components/Common/Card";
+import EditCard from "../../Components/Common/EditCard";
 import { Files, Users, Truck, MapPin } from "lucide-react";
 import Table from "../../Components/Common/DynamicTable";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import Card from "../../Components/Common/Card";
+import TabButton from "../../Components/Common/TabButton";
 
 // Customer List Component for the modal
 const CustomerList = ({ customers, onSelectCustomer }) => {
@@ -442,8 +444,68 @@ const NewQuotation = () => {
           gridRow="2 / 2"
         ></EditCard> */}
       </div>
-      <div>
+      <div style={{}}>
         <Table></Table>
+      </div>
+      <br></br>
+
+      <div
+        style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.10)", padding: "10px" }}
+      >
+        <div
+          style={{
+            backgroundColor: "rgba(226, 226, 226, 1)",
+            height: "50px",
+            width: "700px",
+            alignItems: "center",
+            display: "flex",
+            justifyContent: "space-between",
+            borderRadius: "20px",
+            padding: "5px",
+          }}
+        >
+          <TabButton title="Extra Charges" />
+          <TabButton title="Attachments" />
+          <TabButton title="Additional Details" />
+          <TabButton title="Comments" />
+          <TabButton title="Attach Signature" />
+        </div>
+        <br></br>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "auto auto auto auto",
+            gridTemplateRows: "150px 150px",
+            columnGap: "10px",
+          }}
+        >
+          {/* <Card header="Extra Charges" gridColumn="1/4" /> */}
+          {/* <Card header="Attachments" /> */}
+          {/* <Card header="T&C" gridColumn="1 / 4">
+            <p style={{ fontSize: "2px" }}> */}
+          {/* a. Price basis: Ex-works VEAPL Bengaluru
+              <br />
+              b. Production lead time: 10 Working days from date of receipt of
+              Purchase order along with material & necessary documents. <br />
+              c. Payment terms:100% Against Delivery. <br />
+              d. Taxes: GST @18% Extra <br />
+              e. Quotation validity: 15 days <br />
+              f. Process: <br />
+              g. All materials for the assembly should be provided by <br />
+              h. Any change in assembly procedure shall result into revision in
+              quotation. <br />
+              i. Packaging: carton box, worthy for surface transport. <br />
+              j. Above quotations are based on current understanding of the
+              processes and information available. <br />
+              k. Order to be placed on Velankani information systems private
+              limited 01, 138 And 144/2, Rajapura Village, Jigani Hobli, Anekal
+              Taluk, Bengaluru Urban, Karnataka, 560105.
+            </p>
+          </Card> */}
+          {/* <Card header="Additional Details" />
+          <Card header="Comments" />
+          <Card header="Attach Signature" /> */}
+        </div>
       </div>
 
       {/* Customer Selection Modal - Controlled by card's edit button */}
