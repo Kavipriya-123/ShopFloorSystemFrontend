@@ -23,7 +23,22 @@ const DynamicTable = ({ onDataChange }) => {
     }
   }, [rows, onDataChange]);
 
+  // Check if all existing rows have item names
+  const canAddNewRow = () => {
+    if (rows.length === 0) return true;
+    // Check that all existing rows have item names
+    return rows.every((row) => row.itemName && row.itemName.trim() !== "");
+  };
+
   const addRow = () => {
+    // Validate that all existing rows have item names before adding a new row
+    if (!canAddNewRow()) {
+      alert(
+        "Please enter item names in all existing rows before adding a new item."
+      );
+      return;
+    }
+
     const newRow = {
       id: rows.length + 1,
       itemName: "",
@@ -396,29 +411,47 @@ const DynamicTable = ({ onDataChange }) => {
         >
           <button
             onClick={addRow}
+            disabled={!canAddNewRow()}
             style={{
               padding: "10px  10px",
-              backgroundColor: "rgb(12, 99, 127)",
+              backgroundColor: canAddNewRow() ? "rgb(12, 99, 127)" : "#ccc",
               color: "white",
               border: "none",
               borderRadius: "6px",
               fontSize: "14px",
               fontWeight: "500",
-              cursor: "pointer",
+              cursor: canAddNewRow() ? "pointer" : "not-allowed",
               transition: "background-color 0.2s ease",
               display: "flex",
               alignItems: "center",
               gap: "8px",
+              opacity: canAddNewRow() ? 1 : 0.6,
             }}
-            onMouseEnter={(e) =>
-              (e.target.style.backgroundColor = "rgba(9, 70, 90, 1)")
-            }
-            onMouseLeave={(e) =>
-              (e.target.style.backgroundColor = "rgb(12, 99, 127)")
-            }
+            onMouseEnter={(e) => {
+              if (canAddNewRow()) {
+                e.target.style.backgroundColor = "rgba(9, 70, 90, 1)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (canAddNewRow()) {
+                e.target.style.backgroundColor = "rgb(12, 99, 127)";
+              }
+            }}
           >
             + Add Item
           </button>
+          {!canAddNewRow() && (
+            <div
+              style={{
+                marginTop: "8px",
+                fontSize: "12px",
+                color: "#ff6b6b",
+                fontStyle: "italic",
+              }}
+            >
+              Please enter item names in all existing rows to add more items.
+            </div>
+          )}
           <div
             style={{
               marginTop: "8px",
