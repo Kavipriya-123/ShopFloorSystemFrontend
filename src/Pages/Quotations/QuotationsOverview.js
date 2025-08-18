@@ -155,7 +155,7 @@ const QuotationOverview = () => {
     },
     {
       headerName: "TOTAL AMOUNT",
-      field: "TotalAmount",
+      field: "GrandTotal",
       width: 140,
       sortable: true,
       filter: "agNumberColumnFilter",
@@ -169,7 +169,7 @@ const QuotationOverview = () => {
           }}
         >
           <DollarOutlined style={{ marginRight: 4 }} />₹
-          {params.value?.toLocaleString()}
+          {(params.value / 100)?.toLocaleString()}
         </div>
       ),
     },

@@ -8,6 +8,9 @@ import jsPDF from "jspdf";
 import Card from "../../Components/Common/Card";
 import TabButton from "../../Components/Common/TabButton";
 import PDFTemplate from "../../Components/Quotations/PdfTemplate";
+import { useAuth } from "../../Auth/AuthforJWT";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const html2canvas = require("html2canvas");
 
 // Customer List Component for the modal
@@ -118,10 +121,26 @@ const SupplierList = ({ suppliers, onSelectSupplier }) => {
 const NewQuotation = () => {
   const api = "http://localhost:8090";
   const location = useLocation();
+  const { user } = useAuth(); // Get authenticated user
+
+  // Toast helper function
+  const showToast = (message, type = "success") => {
+    toast[type](message, {
+      position: "bottom-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+    });
+  };
   const [customers, setCustomers] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
+  const [enquiries, setEnquiries] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [isCustomerModalVisible, setIsCustomerModalVisible] = useState(false);
   const [isSupplierModalVisible, setIsSupplierModalVisible] = useState(false);
   const [attachmentsIsVisible, setAttachmentVisiblity] = useState(true);
@@ -131,6 +150,13 @@ const NewQuotation = () => {
   const [tableData, setTableData] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isPDFModalVisible, setIsPDFModalVisible] = useState(false);
+  const [quotationId, setQuotationId] = useState("");
+  const [quotationDate, setQuotationDate] = useState("");
+  // Additional form fields for quotation
+  const [comments, setComments] = useState("");
+  const [emailRecipients, setEmailRecipients] = useState("");
+  const [attachments, setAttachments] = useState("");
+  const [signature, setSignature] = useState("");
 
   // Function to calculate total before tax from table data
   const calculateTotalBeforeTax = () => {
@@ -164,58 +190,141 @@ const NewQuotation = () => {
     return (beforeTax + tax).toFixed(2);
   };
 
-  // Function to save items to database
-  const saveItemsToDatabase = async () => {
+  // Function to save quotation and items to database
+  const saveQuotationToDatabase = async () => {
     try {
       setIsSaving(true);
 
-      // First, we need a QuotationId - for now, let's use 1 or create a new quotation
-      const quotationId = 1; // This should be dynamic based on your quotation creation logic
-
-      // Format table data according to database schema
-      const itemsToSave = tableData
-        .filter((row) => row.itemName && row.qty && row.price) // Only save rows with essential data
-        .map((row) => ({
-          QuotationId: quotationId,
-          ItemName: row.itemName || "",
-          ItemDescription: row.itemDescription || "",
-          Code: parseInt(row.code) || 0,
-          Quantity: parseInt(row.qty) || 0,
-          Units: row.units || "pcs",
-          Price: parseInt(row.price) || 0,
-          Tax: row.tax || "0%",
-          PriceBeforeTax: parseInt(
-            (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
-          ),
-        }));
-
-      if (itemsToSave.length === 0) {
-        alert(
-          "No valid items to save. Please add items with name, quantity, and price."
+      // Validation checks
+      if (!selectedCustomer) {
+        showToast(
+          "Please select a customer before saving the quotation.",
+          "error"
         );
         setIsSaving(false);
         return;
       }
 
+      if (!selectedSupplier) {
+        showToast(
+          "Please select a supplier before saving the quotation.",
+          "error"
+        );
+        setIsSaving(false);
+        return;
+      }
+
+      if (!quotationId.trim()) {
+        showToast("Please enter a quotation ID.", "error");
+        setIsSaving(false);
+        return;
+      }
+
+      if (!quotationDate) {
+        showToast("Please select a quotation date.", "error");
+        setIsSaving(false);
+        return;
+      }
+
+      // Filter valid table data
+      const validItems = tableData.filter(
+        (row) => row.itemName && row.qty && row.price
+      );
+
+      if (validItems.length === 0) {
+        showToast(
+          "Please add at least one item with name, quantity, and price.",
+          "error"
+        );
+        setIsSaving(false);
+        return;
+      }
+
+      // Calculate totals
+      const grandTotal = parseFloat(calculateTotalAfterTax());
+      const taxAmount = parseFloat(calculateTotalTax());
+
+      // Prepare quotation data according to database schema
+      const quotationData = {
+        QId: quotationId.trim(),
+        CustomerId: selectedCustomer.CustomerId,
+        SupplierId: selectedSupplier.SupplierId,
+        EnquiryId: selectedEnquiry ? selectedEnquiry.EnquiryNumber : 1, // Use selected enquiry number or default to 1
+        Comments: comments || null,
+        Attachments: attachments || null,
+        EmailRecipient: emailRecipients || null,
+        Signature: signature || null,
+        TermsAndConditions: "Default terms and conditions", // You can make this dynamic
+        GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
+        TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
+        OrderConfirmation: "Pending",
+        DealStatus: "Pending",
+        DealOwner: user?.EmployeeId || 1, // Use logged-in user or default to 1
+        CreatedBy: user?.EmployeeId || 1, // Use logged-in user or default to 1
+      };
+
+      console.log("Creating quotation:", quotationData);
+
+      // Step 1: Create the quotation
+      const quotationResponse = await axios.post(
+        `${api}/quotations/create`,
+        quotationData
+      );
+
+      if (!quotationResponse.data || !quotationResponse.data.success) {
+        throw new Error("Failed to create quotation");
+      }
+
+      console.log("Quotation created successfully:", quotationResponse.data);
+
+      // Step 2: Prepare items data with the created quotation ID
+      const itemsToSave = validItems.map((row) => ({
+        QuotationId: quotationId.trim(), // Use the quotation ID we just created
+        ItemName: row.itemName || "",
+        ItemDescription: row.itemDescription || "",
+        Code: parseInt(row.code) || 0,
+        Quantity: parseInt(row.qty) || 0,
+        Units: row.units || "pcs",
+        Price: parseInt(row.price) || 0,
+        Tax: row.tax || "0%",
+        PriceBeforeTax: parseInt(
+          (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
+        ),
+      }));
+
       console.log("Saving items:", itemsToSave);
 
-      // Save each item to database
+      // Step 3: Save all items to database
       const savePromises = itemsToSave.map(async (item) => {
         const response = await axios.post(`${api}/items/create`, item);
         return response.data;
       });
 
-      const results = await Promise.all(savePromises);
+      const itemResults = await Promise.all(savePromises);
 
-      alert(`Successfully saved ${itemsToSave.length} items to database!`);
-      console.log("Items saved successfully:", results);
-    } catch (error) {
-      console.error("Error saving items:", error);
-      alert(
-        `Error saving items to database: ${
-          error.response?.data?.message || error.message
-        }. Please try again.`
+      // Success message with toast
+      showToast(
+        `Quotation created successfully! ID: ${quotationId}, Items: ${itemsToSave.length}, Total: ₹${grandTotal}`,
+        "success"
       );
+
+      console.log("Items saved successfully:", itemResults);
+
+      // Optional: Reset form or redirect
+      // You can add navigation logic here if needed
+    } catch (error) {
+      console.error("Error saving quotation:", error);
+
+      let errorMessage =
+        "Error saving quotation to database. Please try again.";
+
+      if (error.response?.data?.message) {
+        errorMessage = `Error: ${error.response.data.message}`;
+      } else if (error.message) {
+        errorMessage = `Error: ${error.message}`;
+      }
+
+      showToast(errorMessage, "error");
     } finally {
       setIsSaving(false);
     }
@@ -250,6 +359,16 @@ const NewQuotation = () => {
     }
   };
 
+  // Fetch enquiries from API
+  const fetchEnquiries = async () => {
+    try {
+      const res = await axios.get(api + "/enquiries/all");
+      setEnquiries(res.data.data || []);
+    } catch (e) {
+      console.log("Error fetching enquiries:", e);
+    }
+  };
+
   // Handle customer selection and close modal
   const handleCustomerSelect = (customer) => {
     setSelectedCustomer(customer);
@@ -265,6 +384,7 @@ const NewQuotation = () => {
   useEffect(() => {
     fetchCustomers();
     fetchSuppliers();
+    fetchEnquiries();
 
     // Check if customer data was passed from QuotationsOverview
     if (location.state && location.state.customerData) {
@@ -275,6 +395,29 @@ const NewQuotation = () => {
       setSelectedCustomer(location.state.customerData);
     }
   }, [location.state]);
+
+  // Initialize quotation details with default values
+  useEffect(() => {
+    // Generate quotation ID (you can modify this logic as needed)
+    const generateQuotationId = () => {
+      const date = new Date();
+      const year = date.getFullYear().toString().slice(-2);
+      const month = (date.getMonth() + 1).toString().padStart(2, "0");
+      const random = Math.floor(Math.random() * 1000)
+        .toString()
+        .padStart(3, "0");
+      return `QT${year}${month}001`;
+    };
+
+    // Set current date in YYYY-MM-DD format
+    const getCurrentDate = () => {
+      const date = new Date();
+      return date.toISOString().split("T")[0];
+    };
+
+    setQuotationId(generateQuotationId());
+    setQuotationDate(getCurrentDate());
+  }, []);
 
   const printRef = React.useRef(null);
 
@@ -334,6 +477,7 @@ const NewQuotation = () => {
         backgroundColor: "rgba(238, 238, 238, 1)",
       }}
     >
+      <ToastContainer />
       <div
         style={{
           paddingLeft: "15px",
@@ -534,7 +678,170 @@ const NewQuotation = () => {
           header="Primary Document Details"
           gridColumn="3 / 3"
           gridRow="1 / 2"
-        ></Card>
+        >
+          <div style={{ padding: "12px 0" }}>
+            {/* Quotation ID Field */}
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  color: "#495057",
+                  display: "block",
+                  marginBottom: "6px",
+                }}
+              >
+                Quotation ID <span style={{ color: "#dc3545" }}>*</span>
+              </label>
+              <input
+                type="text"
+                value={quotationId}
+                onChange={(e) => setQuotationId(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #ced4da",
+                  borderRadius: "4px",
+                  fontSize: "14px",
+                  outline: "none",
+                  fontFamily: "inherit",
+                  backgroundColor: "#f8f9fa",
+                  color: "#495057",
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#162c53ff";
+                  e.target.style.backgroundColor = "#ffffff";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#ced4da";
+                  e.target.style.backgroundColor = "#f8f9fa";
+                }}
+                placeholder="Enter quotation ID"
+              />
+            </div>
+
+            {/* Date Field */}
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  color: "#495057",
+                  display: "block",
+                  marginBottom: "6px",
+                }}
+              >
+                Quotation Date <span style={{ color: "#dc3545" }}>*</span>
+              </label>
+              <input
+                type="date"
+                value={quotationDate}
+                onChange={(e) => setQuotationDate(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #ced4da",
+                  borderRadius: "4px",
+                  fontSize: "14px",
+                  outline: "none",
+                  fontFamily: "inherit",
+                  backgroundColor: "#f8f9fa",
+                  color: "#495057",
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#162c53ff";
+                  e.target.style.backgroundColor = "#ffffff";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#ced4da";
+                  e.target.style.backgroundColor = "#f8f9fa";
+                }}
+              />
+            </div>
+
+            {/* Enquiry Reference Dropdown */}
+            <div style={{ marginBottom: "12px" }}>
+              <label
+                style={{
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  color: "#495057",
+                  display: "block",
+                  marginBottom: "6px",
+                }}
+              >
+                Enquiry Reference
+              </label>
+              <select
+                value={selectedEnquiry ? selectedEnquiry.EnquiryNumber : ""}
+                onChange={(e) => {
+                  const enquiryNumber = e.target.value;
+                  const enquiry = enquiries.find(
+                    (enq) =>
+                      enq.EnquiryNumber &&
+                      enq.EnquiryNumber.toString() === enquiryNumber
+                  );
+                  setSelectedEnquiry(enquiry || null);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #ced4da",
+                  borderRadius: "4px",
+                  fontSize: "14px",
+                  outline: "none",
+                  fontFamily: "inherit",
+                  backgroundColor: "#f8f9fa",
+                  color: "#495057",
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#162c53ff";
+                  e.target.style.backgroundColor = "#ffffff";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#ced4da";
+                  e.target.style.backgroundColor = "#f8f9fa";
+                }}
+              >
+                <option value="">Select an enquiry (optional)</option>
+                {enquiries.length > 0 ? (
+                  enquiries.map((enquiry) => (
+                    <option
+                      key={enquiry.EnquiryNumber}
+                      value={enquiry.EnquiryNumber}
+                    >
+                      {enquiry.EnquiryNumber} -{" "}
+                      {enquiry.ProductDescription || "No Description"}
+                      {enquiry.Customer &&
+                        enquiry.Customer.CustomerName &&
+                        ` (${enquiry.Customer.CustomerName})`}
+                    </option>
+                  ))
+                ) : (
+                  <option value="" disabled>
+                    No enquiries available
+                  </option>
+                )}
+              </select>
+              {selectedEnquiry && (
+                <div
+                  style={{
+                    fontSize: "12px",
+                    color: "#6c757d",
+                    marginTop: "4px",
+                    fontStyle: "italic",
+                  }}
+                >
+                  Selected:{" "}
+                  {selectedEnquiry.ProductDescription || "No Description"}
+                  {selectedEnquiry.Customer &&
+                    selectedEnquiry.Customer.CustomerName &&
+                    ` - ${selectedEnquiry.Customer.CustomerName}`}
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
         <EditCard
           height={200}
           header="Supplier Details"
@@ -654,13 +961,12 @@ const NewQuotation = () => {
           >
             {commentsIsVisible && (
               <Card header="Comments" style={{ padding: "0px" }}>
-                {/* <input
-                  type="text"
-                  style={{ height: "100%", width: "100%" }}
-                ></input> */}
-                <textArea
+                <textarea
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
                   style={{ resize: "none", height: "100%", width: "100%" }}
-                ></textArea>
+                  placeholder="Enter any comments or notes..."
+                />
               </Card>
             )}
             {attachmentsIsVisible && (
@@ -670,9 +976,12 @@ const NewQuotation = () => {
             )}
 
             <Card header="Email Recipients">
-              <textArea
+              <textarea
+                value={emailRecipients}
+                onChange={(e) => setEmailRecipients(e.target.value)}
                 style={{ resize: "none", height: "100%", width: "100%" }}
-              ></textArea>
+                placeholder="Enter email addresses separated by commas..."
+              />
             </Card>
 
             {signatureIsVisible && (
@@ -907,7 +1216,7 @@ const NewQuotation = () => {
           type="button"
           className="btn btn-primary"
           style={{ padding: "10px", width: "75px" }}
-          onClick={saveItemsToDatabase}
+          onClick={saveQuotationToDatabase}
           disabled={isSaving}
         >
           {isSaving ? "Saving..." : "Save"}
