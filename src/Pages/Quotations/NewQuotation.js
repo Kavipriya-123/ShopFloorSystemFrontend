@@ -1,12 +1,14 @@
 import EditCard from "../../Components/Common/EditCard";
-import { Files, Users, Truck, MapPin } from "lucide-react";
+import { Files, Users, Truck, MapPin, Download } from "lucide-react";
 import Table from "../../Components/Common/DynamicTable";
 import axios from "axios";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import jsPDF from "jspdf";
 import Card from "../../Components/Common/Card";
 import TabButton from "../../Components/Common/TabButton";
-import { Visibility } from "@mui/icons-material";
+import PDFTemplate from "../../Components/Quotations/PdfTemplate";
+const html2canvas = require("html2canvas");
 
 // Customer List Component for the modal
 const CustomerList = ({ customers, onSelectCustomer }) => {
@@ -127,6 +129,8 @@ const NewQuotation = () => {
   const [signatureIsVisible, setSignatureVisibility] = useState(true);
   const [termsIsVisible, setTermsVisibility] = useState(true);
   const [tableData, setTableData] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isPDFModalVisible, setIsPDFModalVisible] = useState(false);
 
   // Function to calculate total before tax from table data
   const calculateTotalBeforeTax = () => {
@@ -158,6 +162,63 @@ const NewQuotation = () => {
     const beforeTax = parseFloat(calculateTotalBeforeTax());
     const tax = parseFloat(calculateTotalTax());
     return (beforeTax + tax).toFixed(2);
+  };
+
+  // Function to save items to database
+  const saveItemsToDatabase = async () => {
+    try {
+      setIsSaving(true);
+
+      // First, we need a QuotationId - for now, let's use 1 or create a new quotation
+      const quotationId = 1; // This should be dynamic based on your quotation creation logic
+
+      // Format table data according to database schema
+      const itemsToSave = tableData
+        .filter((row) => row.itemName && row.qty && row.price) // Only save rows with essential data
+        .map((row) => ({
+          QuotationId: quotationId,
+          ItemName: row.itemName || "",
+          ItemDescription: row.itemDescription || "",
+          Code: parseInt(row.code) || 0,
+          Quantity: parseInt(row.qty) || 0,
+          Units: row.units || "pcs",
+          Price: parseInt(row.price) || 0,
+          Tax: row.tax || "0%",
+          PriceBeforeTax: parseInt(
+            (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
+          ),
+        }));
+
+      if (itemsToSave.length === 0) {
+        alert(
+          "No valid items to save. Please add items with name, quantity, and price."
+        );
+        setIsSaving(false);
+        return;
+      }
+
+      console.log("Saving items:", itemsToSave);
+
+      // Save each item to database
+      const savePromises = itemsToSave.map(async (item) => {
+        const response = await axios.post(`${api}/items/create`, item);
+        return response.data;
+      });
+
+      const results = await Promise.all(savePromises);
+
+      alert(`Successfully saved ${itemsToSave.length} items to database!`);
+      console.log("Items saved successfully:", results);
+    } catch (error) {
+      console.error("Error saving items:", error);
+      alert(
+        `Error saving items to database: ${
+          error.response?.data?.message || error.message
+        }. Please try again.`
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Fetch customers from API
@@ -214,6 +275,12 @@ const NewQuotation = () => {
       setSelectedCustomer(location.state.customerData);
     }
   }, [location.state]);
+
+  const printRef = React.useRef(null);
+
+  const handlePDF = () => {
+    setIsPDFModalVisible(true);
+  };
   return (
     <div
       style={{
@@ -221,8 +288,9 @@ const NewQuotation = () => {
         paddingBottom: "2px",
         paddingLeft: "15px",
         paddingRight: "15px",
-        backgroundColor: "white",
+        backgroundColor: "rgba(238, 238, 238, 1)",
       }}
+      ref={printRef}
     >
       <div
         style={{
@@ -419,12 +487,12 @@ const NewQuotation = () => {
             )}
           </div>
         </EditCard>
-        <EditCard
+        <Card
           height={410}
           header="Primary Document Details"
           gridColumn="3 / 3"
           gridRow="1 / 2"
-        ></EditCard>
+        ></Card>
         <EditCard
           height={200}
           header="Supplier Details"
@@ -497,7 +565,7 @@ const NewQuotation = () => {
           style={{
             backgroundColor: "rgba(226, 226, 226, 1)",
             height: "50px",
-            width: "49%",
+            width: "590px",
             alignItems: "center",
             display: "flex",
             justifyContent: "space-between",
@@ -529,6 +597,8 @@ const NewQuotation = () => {
             display: "grid",
             gridTemplateColumns: "50% 50%",
             columnGap: "20px",
+            gridTemplateRows: "300px 475px",
+            // backgroundColor: "black",
           }}
         >
           <div
@@ -537,6 +607,7 @@ const NewQuotation = () => {
               gridTemplateColumns: "auto auto",
               gridTemplateRows: "150px 150px",
               columnGap: "10px",
+              maxHeight: "300px",
             }}
           >
             {commentsIsVisible && (
@@ -567,37 +638,6 @@ const NewQuotation = () => {
                 <input type="file"></input>
               </Card>
             )}
-            {termsIsVisible && (
-              <Card
-                header="Terms & Condition"
-                gridColumnStart="1"
-                gridColumnEnd="3"
-              >
-                <p>
-                  a. Price basis: Ex-works VEAPL Bengaluru
-                  <br />
-                  b. Production lead time: 10 Working days from date of receipt
-                  of Purchase order along with material & necessary documents.{" "}
-                  <br />
-                  c. Payment terms:100% Against Delivery. <br />
-                  d. Taxes: GST @18% Extra <br />
-                  e. Quotation validity: 15 days <br />
-                  f. Process:
-                  <br />
-                  g. All materials for the assembly should be provided by
-                  <br />
-                  h. Any change in assembly procedure shall result into revision
-                  in quotation. i. Packaging: carton box, worthy for surface
-                  transport.
-                  <br />
-                  j. Above quotations are based on current understanding of the
-                  processes and information available. <br />
-                  k. Order to be placed on Velankani information systems private
-                  limited 01, 138 And 144/2, Rajapura Village, Jigani Hobli,
-                  Anekal Taluk, Bengaluru Urban, Karnataka, 560105.
-                </p>
-              </Card>
-            )}
           </div>
 
           <div
@@ -608,6 +648,7 @@ const NewQuotation = () => {
               width: "95%",
               padding: "24px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+              minHeight: "350px",
             }}
           >
             <h4
@@ -723,7 +764,7 @@ const NewQuotation = () => {
                   justifyContent: "space-between",
                   alignItems: "center",
                   padding: "15px 0 10px 0",
-                  borderBottom: "2px solid #162c53ff",
+                  borderTop: "2px solid #162c53ff",
                   marginTop: "8px",
                 }}
               >
@@ -747,7 +788,7 @@ const NewQuotation = () => {
                 </span>
               </div>
 
-              <div
+              {/* <div
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -774,34 +815,70 @@ const NewQuotation = () => {
                 >
                   ₹ 0.00
                 </span>
-              </div>
+              </div> */}
             </div>
           </div>
+          <div>
+            {termsIsVisible && (
+              <Card
+                header="Terms & Condition"
+                // gridColumnStart="1"
+                // gridColumnEnd="3"
+              >
+                <p>
+                  a. Price basis: Ex-works VEAPL Bengaluru
+                  <br />
+                  b. Production lead time: 10 Working days from date of receipt
+                  of Purchase order along with material & necessary documents.{" "}
+                  <br />
+                  c. Payment terms:100% Against Delivery. <br />
+                  d. Taxes: GST @18% Extra <br />
+                  e. Quotation validity: 15 days <br />
+                  f. Process:
+                  <br />
+                  g. All materials for the assembly should be provided by
+                  <br />
+                  h. Any change in assembly procedure shall result into revision
+                  in quotation. i. Packaging: carton box, worthy for surface
+                  transport.
+                  <br />
+                  j. Above quotations are based on current understanding of the
+                  processes and information available. <br />
+                  k. Order to be placed on Velankani information systems private
+                  limited 01, 138 And 144/2, Rajapura Village, Jigani Hobli,
+                  Anekal Taluk, Bengaluru Urban, Karnataka, 560105.
+                </p>
+              </Card>
+            )}
+          </div>
         </div>
-        <div
-          style={{
-            alignItems: "center",
-            display: "flex",
-            justifyContent: "end",
-            padding: "10px",
-          }}
+      </div>
+      <div
+        style={{
+          alignItems: "center",
+          display: "flex",
+          justifyContent: "end",
+          padding: "10px",
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-primary"
+          style={{ padding: "10px", width: "75px" }}
+          onClick={saveItemsToDatabase}
+          disabled={isSaving}
         >
-          <button
-            type="button"
-            className="btn btn-primary"
-            style={{ padding: "10px", width: "75px" }}
-          >
-            Save
-          </button>
-          <div style={{ width: "20px" }}></div>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ padding: "10px" }}
-          >
-            Cancel
-          </button>
-        </div>
+          {isSaving ? "Saving..." : "Save"}
+        </button>
+        <div style={{ width: "20px" }}></div>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ padding: "10px" }}
+          onClick={handlePDF}
+        >
+          Test
+        </button>
       </div>
 
       {/* Customer Selection Modal - Controlled by card's edit button */}
@@ -928,6 +1005,86 @@ const NewQuotation = () => {
               <SupplierList
                 suppliers={suppliers}
                 onSelectSupplier={handleSupplierSelect}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Template Modal */}
+      {isPDFModalVisible && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1050,
+          }}
+          onClick={() => setIsPDFModalVisible(false)}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "8px",
+              width: "90vw",
+              height: "90vh",
+              overflow: "auto",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                padding: "16px 24px",
+                borderBottom: "1px solid #e0e0e0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                position: "sticky",
+                top: 0,
+                backgroundColor: "white",
+                zIndex: 1,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <Files size={20} style={{ marginRight: 8, color: "#1890ff" }} />
+                <span style={{ fontSize: "18px", fontWeight: "500" }}>
+                  PDF Preview
+                </span>
+                <div style={{ paddingLeft: "10px" }}>
+                  <button>
+                    <Download size={15}></Download>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setIsPDFModalVisible(false)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "24px",
+                  cursor: "pointer",
+                  color: "#666",
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div style={{ padding: "16px 24px" }}>
+              <PDFTemplate
+                selectedCustomer={selectedCustomer}
+                selectedSupplier={selectedSupplier}
+                tableData={tableData}
+                calculateTotalBeforeTax={calculateTotalBeforeTax}
+                calculateTotalTax={calculateTotalTax}
+                calculateTotalAfterTax={calculateTotalAfterTax}
               />
             </div>
           </div>

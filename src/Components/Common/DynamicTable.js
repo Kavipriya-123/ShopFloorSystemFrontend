@@ -247,6 +247,7 @@ const DynamicTable = ({ onDataChange }) => {
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}
                       placeholder="Item ID"
+                      readOnly="true"
                     />
                   </td>
                   <td style={{ padding: "8px", minWidth: "180px" }}>
