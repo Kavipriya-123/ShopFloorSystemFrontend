@@ -281,6 +281,49 @@ const NewQuotation = () => {
   const handlePDF = () => {
     setIsPDFModalVisible(true);
   };
+
+  // Function to download PDF from the PDFTemplate in the modal
+  const handleDownloadPDF = async () => {
+    const pdfElement = document.getElementById("pdf-template-content");
+    if (!pdfElement) {
+      alert("PDF template not found. Please try again.");
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(pdfElement, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+
+      // A4 dimensions in mm
+      const pdfWidth = 210;
+      const pdfHeight = 297;
+
+      // Calculate the ratio to fit the image in A4
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const scaledWidth = imgWidth * ratio;
+      const scaledHeight = imgHeight * ratio;
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      pdf.addImage(imgData, "PNG", 0, 0, scaledWidth, scaledHeight);
+      pdf.save("quotation.pdf");
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      alert("Error generating PDF. Please try again.");
+    }
+  };
   return (
     <div
       style={{
@@ -290,7 +333,6 @@ const NewQuotation = () => {
         paddingRight: "15px",
         backgroundColor: "rgba(238, 238, 238, 1)",
       }}
-      ref={printRef}
     >
       <div
         style={{
@@ -1058,8 +1100,22 @@ const NewQuotation = () => {
                   PDF Preview
                 </span>
                 <div style={{ paddingLeft: "10px" }}>
-                  <button>
-                    <Download size={15}></Download>
+                  <button
+                    onClick={handleDownloadPDF}
+                    style={{
+                      background: "#1890ff",
+                      border: "none",
+                      borderRadius: "4px",
+                      padding: "8px 12px",
+                      color: "white",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <Download size={15} />
+                    Download PDF
                   </button>
                 </div>
               </div>
@@ -1077,15 +1133,17 @@ const NewQuotation = () => {
                 ×
               </button>
             </div>
-            <div style={{ padding: "16px 24px" }}>
-              <PDFTemplate
-                selectedCustomer={selectedCustomer}
-                selectedSupplier={selectedSupplier}
-                tableData={tableData}
-                calculateTotalBeforeTax={calculateTotalBeforeTax}
-                calculateTotalTax={calculateTotalTax}
-                calculateTotalAfterTax={calculateTotalAfterTax}
-              />
+            <div style={{ padding: "16px 24px" }} id="pdf-template-content">
+              <div>
+                <PDFTemplate
+                  selectedCustomer={selectedCustomer}
+                  selectedSupplier={selectedSupplier}
+                  tableData={tableData}
+                  calculateTotalBeforeTax={calculateTotalBeforeTax}
+                  calculateTotalTax={calculateTotalTax}
+                  calculateTotalAfterTax={calculateTotalAfterTax}
+                />
+              </div>
             </div>
           </div>
         </div>
