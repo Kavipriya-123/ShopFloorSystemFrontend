@@ -1,26 +1,266 @@
 import React, { useState, useCallback, useEffect } from 'react';
-// import * as XLSX from 'xlsx'; // This line is removed to prevent the build error.
 import axios from 'axios'; // Make sure to install axios: npm install axios
 
-// IMPORTANT: To fix the build error, this component now assumes the 'xlsx' library is loaded globally.
-// Please add the following script tag to your main public/index.html file, inside the <head> or <body> tag:
+// IMPORTANT: This component assumes the 'xlsx' library is loaded globally.
+// Please add the following script tag to your main public/index.html file:
 // <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-// Define the absolute base URL for your backend API to prevent "Invalid URL" errors.
-// Change this to your actual backend server address if it's different.
+// --- Configuration ---
 const API_BASE_URL = 'http://localhost:8090'; 
 
-
-// Helper to format date strings or return an empty string
-const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return new Intl.DateTimeFormat('en-CA').format(date); // YYYY-MM-DD format
+// --- CSS-in-JS Styling Object ---
+const styles = {
+    body: {
+        margin: 0,
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+        backgroundColor: '#f8f9fa',
+        color: '#343a40',
+    },
+    excelManagerContainer: {
+        minHeight: '100vh',
+        padding: '2rem',
+    },
+    excelManagerContent: {
+        maxWidth: '1200px',
+        margin: '0 auto',
+    },
+    managerHeader: {
+        marginBottom: '2.5rem',
+        textAlign: 'center',
+    },
+    managerHeaderH1: {
+        fontSize: '2.5rem',
+        fontWeight: 'bold',
+        color: '#212529',
+        margin: 0,
+    },
+    managerHeaderP: {
+        fontSize: '1.125rem',
+        color: '#6c757d',
+        marginTop: '0.5rem',
+    },
+    cardWrapper: {
+        backgroundColor: '#ffffff',
+        borderRadius: '0.75rem',
+        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+    },
+    tabsNav: {
+        borderBottom: '1px solid #dee2e6',
+        display: 'flex',
+        justifyContent: 'center',
+        gap: '2rem',
+        padding: '0 2rem',
+    },
+    tabButton: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '1rem 0.25rem',
+        border: 'none',
+        background: 'none',
+        cursor: 'pointer',
+        fontSize: '0.95rem',
+        fontWeight: 600,
+        color: '#6c757d',
+        borderBottom: '2px solid transparent',
+        transition: 'all 0.2s ease-in-out',
+    },
+    tabButtonHover: {
+        color: '#495057',
+    },
+    tabButtonActive: {
+        color: '#4f46e5',
+        borderBottomColor: '#4f46e5',
+    },
+    tabButtonSvg: {
+        marginRight: '0.5rem',
+        height: '1.25rem',
+        width: '1.25rem',
+    },
+    tabContent: {
+        padding: '2rem',
+    },
+    uploadSectionLabel: {
+        display: 'block',
+        fontSize: '1.25rem',
+        fontWeight: 600,
+        color: '#343a40',
+        marginBottom: '1rem',
+    },
+    uploadControls: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '1rem',
+    },
+    uploadControlsSmall: {
+        flexDirection: 'column',
+    },
+    fileInput: {
+        flexGrow: 1,
+        fontSize: '0.875rem',
+        color: '#495057',
+    },
+    saveButton: {
+        padding: '0.65rem 1.5rem',
+        backgroundColor: '#4f46e5',
+        color: 'white',
+        fontWeight: 600,
+        borderRadius: '0.375rem',
+        border: 'none',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+        cursor: 'pointer',
+        transition: 'background-color 0.2s, transform 0.1s',
+        whiteSpace: 'nowrap',
+    },
+    saveButtonHover: {
+        backgroundColor: '#4338ca',
+    },
+    statusMessage: {
+        marginTop: '1rem',
+        height: '1.5rem',
+        fontWeight: 500,
+    },
+    loader: {
+        textAlign: 'center',
+        padding: '2rem',
+        color: '#6c757d',
+        fontWeight: 500,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '0.5rem',
+    },
+    spinner: {
+        width: '24px',
+        height: '24px',
+        border: '3px solid rgba(79, 70, 229, 0.2)',
+        borderTopColor: '#4f46e5',
+        borderRadius: '50%',
+        animation: 'spin 1s linear infinite',
+    },
+    mbomList: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '2.5rem',
+    },
+    mbomCard: {
+        border: '1px solid #dee2e6',
+        borderRadius: '0.75rem',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+        overflow: 'hidden',
+        transition: 'box-shadow 0.3s',
+    },
+    mbomCardHover: {
+        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
+    },
+    mbomCardHeader: {
+        backgroundColor: '#f8f9fa',
+        padding: '1.5rem',
+        borderBottom: '1px solid #dee2e6',
+    },
+    mbomCardHeaderH3: {
+        fontSize: '1.75rem',
+        fontWeight: 'bold',
+        color: '#212529',
+        margin: 0,
+    },
+    mbomCardHeaderP: {
+        fontSize: '1rem',
+        fontWeight: 600,
+        color: '#4f46e5',
+        margin: '0.25rem 0 0',
+    },
+    mbomCardBody: {
+        padding: '1.5rem',
+    },
+    mbomCardBodyH4: {
+        fontSize: '1.125rem',
+        fontWeight: 600,
+        color: '#343a40',
+        margin: '0 0 1rem',
+    },
+    detailsGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+        gap: '1.5rem 1rem',
+    },
+    detailItemP1: {
+        fontSize: '0.75rem',
+        fontWeight: 600,
+        color: '#6c757d',
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em',
+        margin: '0 0 0.25rem',
+    },
+    detailItemP2: {
+        fontSize: '0.9rem',
+        color: '#212529',
+        margin: 0,
+    },
+    partsListContainer: {
+        padding: '1.5rem',
+        backgroundColor: 'rgba(248, 249, 250, 0.5)',
+    },
+    tableWrapper: {
+        overflowX: 'auto',
+        border: '1px solid #dee2e6',
+        borderRadius: '0.5rem',
+    },
+    partsTable: {
+        width: '100%',
+        borderCollapse: 'collapse',
+    },
+    partsTableTh: {
+        padding: '0.75rem 1rem',
+        textAlign: 'left',
+        fontSize: '0.75rem',
+        whiteSpace: 'nowrap',
+        fontWeight: 600,
+        color: '#495057',
+        textTransform: 'uppercase',
+        backgroundColor: '#f8f9fa',
+    },
+    partsTableTd: {
+        padding: '0.75rem 1rem',
+        textAlign: 'left',
+        fontSize: '0.875rem',
+        whiteSpace: 'nowrap',
+    },
+    partsTableTbodyTr: {
+        borderBottom: '1px solid #e9ecef',
+    },
+    naValue: {
+        color: '#adb5bd',
+    }
 };
 
-// Main Component
+// --- Helper Components ---
+const formatDate = (dateStr) => {
+    if (!dateStr) return <span style={styles.naValue}>N/A</span>;
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return <span style={styles.naValue}>Invalid Date</span>;
+    return new Intl.DateTimeFormat('en-CA').format(date);
+};
+
+const displayValue = (value) => {
+    return value != null && value !== '' ? value : <span style={styles.naValue}>N/A</span>;
+};
+
+const DetailItem = ({ label, value }) => (
+    <div>
+        <p style={styles.detailItemP1}>{label}</p>
+        <p style={styles.detailItemP2}>{displayValue(value)}</p>
+    </div>
+);
+
+const Loader = ({ text = "Loading data..." }) => (
+    <div style={styles.loader}>
+        <div style={styles.spinner}></div>
+        <span>{text}</span>
+    </div>
+);
+
+// --- Main Component ---
 const ExcelManager = () => {
-    // State management
     const [parsedData, setParsedData] = useState(null);
     const [allMboms, setAllMboms] = useState([]);
     const [fileName, setFileName] = useState('');
@@ -28,19 +268,43 @@ const ExcelManager = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
-    const [activeTab, setActiveTab] = useState('upload'); // 'upload' or 'view'
+    const [activeTab, setActiveTab] = useState('upload');
+    
+    // State for hover effects
+    const [isUploadTabHovered, setIsUploadTabHovered] = useState(false);
+    const [isViewTabHovered, setIsViewTabHovered] = useState(false);
+    const [isSaveButtonHovered, setIsSaveButtonHovered] = useState(false);
 
-    // Fetch all existing MBOMs from the database on component mount
+    // State for responsive design
+    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 640);
+
+    useEffect(() => {
+        // Add a keyframe animation rule to the document's head
+        const styleSheet = document.styleSheets[0] || document.head.appendChild(document.createElement('style')).sheet;
+        const spinAnimation = `@keyframes spin { to { transform: rotate(360deg); } }`;
+        if (![...styleSheet.cssRules].some(rule => rule.name === 'spin')) {
+            styleSheet.insertRule(spinAnimation, styleSheet.cssRules.length);
+        }
+
+        // Handle responsive layout
+        const handleResize = () => setIsSmallScreen(window.innerWidth < 640);
+        window.addEventListener('resize', handleResize);
+        
+        // Apply body styles
+        Object.assign(document.body.style, styles.body);
+        
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+
     const fetchAllMboms = useCallback(async () => {
         setIsLoading(true);
-        setError(null); // Clear previous errors
+        setError(null);
         try {
-            // Use the full URL for the API call
             const response = await axios.get(`${API_BASE_URL}/api/mbom`); 
             setAllMboms(response.data);
         } catch (err) {
-            // --- FIX --- More descriptive error message for network/CORS issues.
-            setError('Network Error: Could not connect to the backend. Please ensure your server at http://localhost:8080 is running and that it is configured to accept requests from this page (CORS).');
+            setError(`Network Error: Could not connect to the backend. Please ensure your server at ${API_BASE_URL} is running and configured for CORS.`);
             console.error(err);
         } finally {
             setIsLoading(false);
@@ -48,15 +312,15 @@ const ExcelManager = () => {
     }, []);
 
     useEffect(() => {
-        fetchAllMboms();
-    }, [fetchAllMboms]);
+        if (activeTab === 'view') {
+           fetchAllMboms();
+        }
+    }, [fetchAllMboms, activeTab]);
 
-    // Handles the file parsing logic
     const handleFileParse = useCallback(async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        // Check if the XLSX library is available
         if (typeof window.XLSX === 'undefined') {
             setError('XLSX library not found. Please ensure it is loaded correctly.');
             return;
@@ -70,21 +334,16 @@ const ExcelManager = () => {
 
         try {
             const data = await file.arrayBuffer();
-            // Use the globally available XLSX object
             const workbook = window.XLSX.read(data, { type: 'array', cellDates: true });
             const result = {};
             const sheetNamesToProcess = workbook.SheetNames.slice(2);
 
-            if (sheetNamesToProcess.length === 0) {
-                throw new Error("The Excel file must have at least 3 sheets to process.");
-            }
+            if (sheetNamesToProcess.length === 0) throw new Error("The Excel file must have at least 3 sheets to process.");
 
             sheetNamesToProcess.forEach(sheetName => {
                 const worksheet = workbook.Sheets[sheetName];
                 if (!worksheet) return;
-
                 const getCellValue = (cellAddress) => (worksheet[cellAddress] ? (worksheet[cellAddress].w || worksheet[cellAddress].v) : undefined);
-
                 const header = {
                     DocNo: getCellValue('N1'), RevNo: getCellValue('N2'), RevDate: getCellValue('N3'),
                     ProductName: getCellValue('D4'), ProductCode: getCellValue('D5'), SubAssemblyName: getCellValue('D6'),
@@ -93,7 +352,6 @@ const ExcelManager = () => {
                     PreparedBy: getCellValue('D24'), ApprovedBy: getCellValue('D25'), PreparedByDate: getCellValue('G24'),
                     ApprovedByDate: getCellValue('G25'),
                 };
-
                 const parts = [];
                 for (let i = 9; i <= 23; i++) {
                     const siNo = getCellValue(`A${i}`);
@@ -118,7 +376,6 @@ const ExcelManager = () => {
         }
     }, []);
 
-    // Handles submitting the parsed data to the backend
     const handleSaveToDB = async () => {
         if (!parsedData) {
             setError('No data to save. Please parse a file first.');
@@ -128,115 +385,165 @@ const ExcelManager = () => {
         setError(null);
         setSuccess(null);
         try {
-            // Use the full URL for the API call
             const response = await axios.post(`${API_BASE_URL}/api/mbom`, parsedData);
             setSuccess(response.data.message);
-            setParsedData(null); // Clear parsed data after successful save
+            setParsedData(null);
             setFileName('');
-            await fetchAllMboms(); // Refresh the list of MBOMs
-            setActiveTab('view'); // Switch to the view tab
+            await fetchAllMboms();
+            setActiveTab('view');
         } catch (err) {
-            // --- FIX --- More descriptive error message for network/CORS issues.
-            setError(err.response?.data?.message || 'Network Error: Could not save data. Please ensure your backend server is running and that CORS is configured correctly.');
+            setError(err.response?.data?.message || 'Network Error: Could not save data. Please check your backend server and CORS configuration.');
             console.error(err);
         } finally {
             setIsProcessing(false);
         }
     };
 
-    // Render logic
+    // Dynamic styles for hover effects
+    const uploadTabStyle = {
+        ...styles.tabButton,
+        ...(activeTab === 'upload' ? styles.tabButtonActive : {}),
+        ...(isUploadTabHovered && activeTab !== 'upload' ? styles.tabButtonHover : {})
+    };
+    const viewTabStyle = {
+        ...styles.tabButton,
+        ...(activeTab === 'view' ? styles.tabButtonActive : {}),
+        ...(isViewTabHovered && activeTab !== 'view' ? styles.tabButtonHover : {})
+    };
+    const saveButtonStyle = {
+        ...styles.saveButton,
+        ...(isSaveButtonHovered ? styles.saveButtonHover : {})
+    };
+    const uploadControlsStyle = {
+        ...styles.uploadControls,
+        ...(isSmallScreen ? styles.uploadControlsSmall : {})
+    };
+
+
     return (
-        <div className="min-h-screen bg-gray-50 text-gray-800 p-4 sm:p-6 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-                <header className="mb-8">
-                    <h1 className="text-4xl font-bold text-gray-900">MBOM Data Management</h1>
-                    <p className="text-lg text-gray-600 mt-1">Upload, parse, and view Manufacturing Bill of Materials data.</p>
+        <div style={styles.excelManagerContainer}>
+            <div style={styles.excelManagerContent}>
+                <header style={styles.managerHeader}>
+                    <h1 style={styles.managerHeaderH1}>MBOM Data Management</h1>
+                    <p style={styles.managerHeaderP}>Upload, parse, and view Manufacturing Bill of Materials data.</p>
                 </header>
 
-                {/* Tabs */}
-                <div className="border-b border-gray-200">
-                    <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-                        <button onClick={() => setActiveTab('upload')} className={`${activeTab === 'upload' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>
-                            Upload Data
+                <div style={styles.cardWrapper}>
+                    <nav style={styles.tabsNav} aria-label="Tabs">
+                        <button
+                            style={uploadTabStyle}
+                            onClick={() => setActiveTab('upload')}
+                            onMouseEnter={() => setIsUploadTabHovered(true)}
+                            onMouseLeave={() => setIsUploadTabHovered(false)}
+                        >
+                            <svg style={styles.tabButtonSvg} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" /></svg>
+                            <span>Upload Data</span>
                         </button>
-                        <button onClick={() => setActiveTab('view')} className={`${activeTab === 'view' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>
-                            View Stored Data
+                        <button
+                            style={viewTabStyle}
+                            onClick={() => setActiveTab('view')}
+                            onMouseEnter={() => setIsViewTabHovered(true)}
+                            onMouseLeave={() => setIsViewTabHovered(false)}
+                        >
+                            <svg style={styles.tabButtonSvg} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" /></svg>
+                            <span>View Stored Data</span>
                         </button>
                     </nav>
-                </div>
 
-                {/* Content based on active tab */}
-                <div className="mt-8">
-                    {activeTab === 'upload' && (
-                        <div className="bg-white p-8 rounded-lg shadow-md">
-                            <label htmlFor="file-upload" className="block text-sm font-medium text-gray-700 mb-2">
-                                Upload Excel File
-                            </label>
-                            <div className="flex items-center space-x-4">
-                                <input id="file-upload" type="file" onChange={handleFileParse} accept=".xlsx, .xls" className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-                                {parsedData && !isProcessing && (
-                                    <button onClick={handleSaveToDB} className="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50" disabled={isProcessing}>
-                                        {isProcessing ? 'Saving...' : 'Save to Database'}
-                                    </button>
+                    <div style={styles.tabContent}>
+                        {activeTab === 'upload' && (
+                            <div>
+                                <label htmlFor="file-upload" style={styles.uploadSectionLabel}>Upload Excel File</label>
+                                <div style={uploadControlsStyle}>
+                                    <input id="file-upload" type="file" onChange={handleFileParse} accept=".xlsx, .xls" style={styles.fileInput} />
+                                    {parsedData && (
+                                        <button
+                                            style={saveButtonStyle}
+                                            onClick={handleSaveToDB}
+                                            disabled={isProcessing}
+                                            onMouseEnter={() => setIsSaveButtonHovered(true)}
+                                            onMouseLeave={() => setIsSaveButtonHovered(false)}
+                                        >
+                                            {isProcessing ? 'Saving...' : 'Save to Database'}
+                                        </button>
+                                    )}
+                                </div>
+                                <div style={{...styles.statusMessage, color: error ? '#dc3545' : success ? '#198754' : '#4f46e5'}}>
+                                    {isProcessing && `Processing "${fileName}"...`}
+                                    {error}
+                                    {success}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'view' && (
+                            <div>
+                                {isLoading ? <Loader /> : error ? <p style={{...styles.loader, color: '#dc3545'}}>{error}</p> : allMboms.length === 0 ? (
+                                    <p style={styles.loader}>No MBOM data found in the database.</p>
+                                ) : (
+                                    <div style={styles.mbomList}>
+                                        {allMboms.map(mbom => (
+                                            <div key={mbom.MbomId} style={styles.mbomCard}>
+                                                <header style={styles.mbomCardHeader}>
+                                                    <h3 style={styles.mbomCardHeaderH3}>{mbom.ProductName}</h3>
+                                                    <p style={styles.mbomCardHeaderP}>{mbom.SubAssemblyName} (Sheet: {mbom.SheetName})</p>
+                                                </header>
+                                                
+                                                <section style={styles.mbomCardBody}>
+                                                    <h4 style={styles.mbomCardBodyH4}>Header Details</h4>
+                                                    <div style={styles.detailsGrid}>
+                                                        <DetailItem label="Document No" value={mbom.DocNo} />
+                                                        <DetailItem label="Product Code" value={mbom.ProductCode} />
+                                                        <DetailItem label="Sub-Assembly No" value={mbom.SubAssemblyNo} />
+                                                        <DetailItem label="Model" value={mbom.Model} />
+                                                        <DetailItem label="Revision No" value={mbom.RevNo} />
+                                                        <DetailItem label="BOM Rev No" value={mbom.BOMRevNo} />
+                                                        <DetailItem label="Revision Date" value={formatDate(mbom.RevDate)} />
+                                                        <DetailItem label="BOM Rev Date" value={formatDate(mbom.BomRevDate)} />
+                                                        <DetailItem label="Prepared By" value={mbom.PreparedBy} />
+                                                        <DetailItem label="Approved By" value={mbom.ApprovedBy} />
+                                                        <DetailItem label="Prepared Date" value={formatDate(mbom.PreparedByDate)} />
+                                                        <DetailItem label="Approved Date" value={formatDate(mbom.ApprovedByDate)} />
+                                                    </div>
+                                                </section>
+
+                                                <section style={styles.partsListContainer}>
+                                                    <h4 style={styles.mbomCardBodyH4}>Parts List ({mbom.MbomParts?.length || 0} items)</h4>
+                                                    <div style={styles.tableWrapper}>
+                                                        <table style={styles.partsTable}>
+                                                            <thead>
+                                                                <tr>
+                                                                    {['SI No', 'Part No', 'Description', 'Qty', 'UOM', 'Material', 'Finish Mat', 'Cat Code', 'Weight (Kg)', 'Remarks'].map(header => (
+                                                                        <th style={styles.partsTableTh} key={header}>{header}</th>
+                                                                    ))}
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {mbom.MbomParts?.map((part, index) => (
+                                                                    <tr key={part.MbomPartId} style={{...styles.partsTableTbodyTr, backgroundColor: index % 2 === 0 ? '#fff' : '#f8f9fa'}}>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.SINo)}</td>
+                                                                        <td style={{...styles.partsTableTd, fontWeight: 500, color: '#212529' }}>{displayValue(part.PartNo)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.Description)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.Quantity)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.Uom)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.MatSpecic)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.FinishMat)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.CatCode)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.WeightInKg)}</td>
+                                                                        <td style={styles.partsTableTd}>{displayValue(part.Remarks)}</td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </section>
+                                            </div>
+                                        ))}
+                                    </div>
                                 )}
                             </div>
-                            {fileName && <p className="text-sm text-gray-500 mt-2">Selected file: {fileName}</p>}
-                            {isProcessing && <p className="text-indigo-600 mt-4">Processing...</p>}
-                            {error && <p className="text-red-600 mt-4">{error}</p>}
-                            {success && <p className="text-green-600 mt-4">{success}</p>}
-                        </div>
-                    )}
-
-                    {activeTab === 'view' && (
-                        <div className="bg-white p-8 rounded-lg shadow-md">
-                            {isLoading ? (
-                                <p>Loading data...</p>
-                            ) : error ? ( // Display error here as well
-                                <p className="text-red-600">{error}</p>
-                            ) : allMboms.length === 0 ? (
-                                <p>No MBOM data found in the database.</p>
-                            ) : (
-                                <div className="space-y-8">
-                                    {allMboms.map(mbom => (
-                                        <div key={mbom.MbomId} className="border border-gray-200 rounded-lg p-6">
-                                            <h3 className="text-xl font-semibold text-gray-800">{mbom.SheetName} - <span className="text-indigo-600">{mbom.ProductName}</span></h3>
-                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-sm">
-                                                <div><strong className="text-gray-600">Doc No:</strong> {mbom.DocNo}</div>
-                                                <div><strong className="text-gray-600">Rev No:</strong> {mbom.RevNo}</div>
-                                                <div><strong className="text-gray-600">Rev Date:</strong> {formatDate(mbom.RevDate)}</div>
-                                                <div><strong className="text-gray-600">Model:</strong> {mbom.Model}</div>
-                                            </div>
-                                            <div className="mt-6">
-                                                <h4 className="font-semibold text-gray-700 mb-2">Parts List</h4>
-                                                <div className="overflow-x-auto">
-                                                    <table className="min-w-full divide-y divide-gray-200">
-                                                        <thead className="bg-gray-50">
-                                                            <tr>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SI No</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Part No</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody className="bg-white divide-y divide-gray-200">
-                                                            {mbom.MbomParts?.map(part => (
-                                                                <tr key={part.MbomPartId}>
-                                                                    <td className="px-4 py-2 whitespace-nowrap text-sm">{part.SINo}</td>
-                                                                    <td className="px-4 py-2 whitespace-nowrap text-sm">{part.PartNo}</td>
-                                                                    <td className="px-4 py-2 whitespace-nowrap text-sm">{part.Description}</td>
-                                                                    <td className="px-4 py-2 whitespace-nowrap text-sm">{part.Quantity}</td>
-                                                                </tr>
-                                                            ))}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
         </div>
