@@ -124,7 +124,7 @@ const ProductOverview = () => {
       cellStyle: { 
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "flex-start",
         padding: "0 12px",
       },
       cellRenderer: (params) => (
