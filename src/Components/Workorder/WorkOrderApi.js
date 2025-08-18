@@ -22,6 +22,8 @@ export const getWorkOrders = async (params = {}) => {
     }
 };
 
+
+
 // Get single work order by WorkOrderNo
 export const getWorkOrder = async (workOrderNo) => {
     try {
@@ -80,6 +82,55 @@ export const getCompletedWorkOrders = async () => {
     return getWorkOrders({ status: 'Completed' });
 };
 
+export const getCustomers = async () => {
+    try {
+        // Make a GET request to the customer endpoint.
+        const response = await axios.get(`http://localhost:8090/customers/all`);
+
+        // Your backend wraps the data in a specific structure, so we need to check for it.
+        if (response.data && response.data.success) {
+            // Return the array of customers.
+            return response.data.data;
+        } else {
+            // If the structure is not as expected, throw an error.
+            throw new Error('Failed to fetch customers or data format is incorrect.');
+        }
+    } catch (error) {
+        // Log the detailed error to the console for debugging.
+        console.error('Error fetching customers:', error.response?.data?.message || error.message);
+        // Re-throw the error so the component that called this function can handle it.
+        throw error;
+    }
+};
+
+/**
+ * Fetches a list of all products from the backend.
+ * Based on your backend code, this function calls the '/products/all' endpoint.
+ * @returns {Promise<Array>} A promise that resolves to an array of product objects.
+ * @throws {Error} Throws an error if the API call fails or the data format is unexpected.
+ */
+export const getProducts = async () => {
+    try {
+        // Make a GET request to the product endpoint.
+        const response = await axios.get(`http://localhost:8090/products/all`);
+
+        // Check for the expected data structure from your backend.
+        if (response.data && response.data.success) {
+            // Return the array of products.
+            return response.data.data;
+        } else {
+            // If the structure is wrong, throw an error.
+            throw new Error('Failed to fetch products or data format is incorrect.');
+        }
+    } catch (error) {
+        // Log the detailed error for easier debugging.
+        console.error('Error fetching products:', error.response?.data?.message || error.message);
+        // Re-throw the error for the calling component.
+        throw error;
+    }
+};
+
+
 export default {
     getWorkOrders,
     getWorkOrder,
@@ -87,5 +138,7 @@ export default {
     updateWorkOrder,
     deleteWorkOrder,
     getActiveWorkOrders,
-    getCompletedWorkOrders
+    getCompletedWorkOrders,
+    getCustomers,
+    getProducts
 };

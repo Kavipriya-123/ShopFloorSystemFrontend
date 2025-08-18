@@ -128,6 +128,7 @@ const Sidebar = () => {
         actions: [
           { icon: FileText, label: "Create new BOM", starred: true },
           { icon: FileText, label: "Create new MBOM", starred: true },
+          { icon: FileText, label: "Create new Product", starred: true },
         ],
       },
     },
@@ -425,6 +426,8 @@ const Sidebar = () => {
             navigate("/purchase-request");
           } else if (action.label === "Create new Purchase Order") {
             navigate("/purchase-order");
+          }else if (action.label === "Create new Product") {
+            navigate("/product");
           } else if (action.onClick) {
             action.onClick();
           }
