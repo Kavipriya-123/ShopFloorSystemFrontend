@@ -44,7 +44,6 @@ const { Title, Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
-
 const API_URL = "http://localhost:8090/enquiries";
 const CUSTOMERS_API_URL = "http://localhost:8090/customers";
 
@@ -62,7 +61,7 @@ const RegisterEnquiry = () => {
   const [searchText, setSearchText] = useState("");
   const [filteredEnquiries, setFilteredEnquiries] = useState([]);
   const gridRef = useRef();
-  const navigate=useNavigate();
+  const navigate = useNavigate();
 
   const showToast = (message, type = "success") => {
     toast[type](message, {
@@ -76,32 +75,49 @@ const RegisterEnquiry = () => {
     });
   };
 
-  // Enhanced column definitions for AG-Grid
+  // Enhanced column definitions for AG-Grid with proper alignment and widths
   const columnDefs = [
     {
       headerName: "ENQUIRY NUMBER",
       field: "EnquiryNumber",
-      width: 180,
+      width: 150,
+      flex: 0,
       cellClass: ["vertical-middle"],
       headerClass: "header-center",
       sortable: true,
       filter: "agNumberColumnFilter",
-      cellStyle: { padding: "0 12px" },
+      cellStyle: { 
+        padding: "0 12px",
+        display: "flex",
+        alignItems: "center"
+      },
     },
     {
       headerName: "DATE",
       field: "Date",
-      width: 140,
+      width: 120,
+      flex: 0,
       valueFormatter: (params) => dayjs(params.value).format("DD/MM/YYYY"),
       sortable: true,
       filter: "agDateColumnFilter",
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
     },
     {
       headerName: "CUSTOMER NAME",
       field: "Customer.CustomerName",
-      width: 180,
+      width: 200,
+      flex: 1,
       sortable: true,
       filter: "agTextColumnFilter",
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
       cellRenderer: (params) => {
         const customerName = params.data?.Customer?.CustomerName;
         const customerId = params.data?.CustomerId;
@@ -121,8 +137,14 @@ const RegisterEnquiry = () => {
       headerName: "PRODUCT DESCRIPTION",
       field: "ProductDescription",
       width: 250,
+      flex: 1,
       sortable: true,
       filter: "agTextColumnFilter",
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
       cellRenderer: (params) => {
         const value = params.value;
         if (!value) return <Tag color="default">Not specified</Tag>;
@@ -138,16 +160,29 @@ const RegisterEnquiry = () => {
     {
       headerName: "ENQUIRY REFERENCE",
       field: "EnquiryReference",
-      width: 180,
+      width: 160,
+      flex: 0,
       sortable: true,
       filter: "agTextColumnFilter",
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not specified</Tag>,
     },
     {
       headerName: "REVIEW STATUS",
       field: "ReviewId",
-      width: 140,
+      width: 130,
+      flex: 0,
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "0 12px"
+      },
       cellRenderer: (params) => {
         const status = params.value;
         const color =
@@ -161,6 +196,12 @@ const RegisterEnquiry = () => {
       headerName: "QUOTATION REF",
       field: "QuatationReference",
       width: 140,
+      flex: 0,
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not assigned</Tag>,
     },
@@ -168,117 +209,144 @@ const RegisterEnquiry = () => {
       headerName: "CREATED AT",
       field: "CreatedAt",
       width: 180,
+      flex: 0,
       valueFormatter: (params) =>
         dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
       filter: "agDateColumnFilter",
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        padding: "0 12px"
+      },
     },
-    
-     {
-  headerName: "ACTIONS",
-  width: 220,
-  pinned: "right",
-  cellRenderer: (params) => {
-    const isPass = params.data.ReviewId === "Pass";
-    const hasWorkOrder = params.data.HasWorkOrder;
-    
-    return (
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        width: '100%',
-        paddingRight: 8
-      }}>
+    {
+      headerName: "ACTIONS",
+      width: 200,
+      flex: 0,
+      pinned: "right",
+      lockPosition: true,
+      suppressMovable: true,
+      sortable: false,
+      filter: false,
+      suppressHeaderMenuButton: true,
+      cellStyle: { 
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        padding: "0 12px",
+        backgroundColor: "#fafafa"
+      },
+      headerClass: "actions-header",
+      cellRenderer: (params) => {
+        const isPass = params.data.ReviewId === "Pass";
+        const hasWorkOrder = params.data.HasWorkOrder;
         
-        <Space size={8} align="center">
-          {isPass && !hasWorkOrder && (
-            <Tooltip title="Review enquiry">
-              <Button
-                type="primary"
-                shape="round"
-                icon={<CheckCircleOutlined />}
-                size="small"
-                onClick={() => handleReviewClick(params.data)}
-                style={{ 
-                  backgroundColor: "#52c41a", 
-                  borderColor: "#52c41a",
-                  minWidth: 90
-                }}
-              >
-                Review
-              </Button>
-            </Tooltip>
-          )}
-          
-          {isPass && hasWorkOrder && (
-            <Tooltip title="Create Work Order">
-              <Button
-                type="primary"
-                shape="round"
-                icon={<FileAddOutlined />}
-                size="small"
-                onClick={() => handleCreateWorkOrder(params.data)}
-                style={{ 
-                  backgroundColor: "#722ed1", 
-                  borderColor: "#722ed1",
-                  minWidth: 90
-                }}
-              >
-                Work Order
-              </Button>
-            </Tooltip>
-          )}
-        </Space>
+        return (
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: '8px',
+            width: '100%',
+            height: '100%'
+          }}>
+            
+            {/* Review/Work Order Buttons */}
+            {isPass && !hasWorkOrder && (
+              <Tooltip title="Review enquiry">
+                <Button
+                  type="primary"
+                  shape="round"
+                  icon={<CheckCircleOutlined />}
+                  size="small"
+                  onClick={() => handleReviewClick(params.data)}
+                  style={{ 
+                    backgroundColor: "#52c41a", 
+                    borderColor: "#52c41a",
+                    minWidth: 80,
+                    height: 28,
+                    fontSize: "12px"
+                  }}
+                >
+                  Review
+                </Button>
+              </Tooltip>
+            )}
+            
+            {isPass && hasWorkOrder && (
+              <Tooltip title="Create Work Order">
+                <Button
+                  type="primary"
+                  shape="round"
+                  icon={<FileAddOutlined />}
+                  size="small"
+                  onClick={() => handleCreateWorkOrder(params.data)}
+                  style={{ 
+                    backgroundColor: "#722ed1", 
+                    borderColor: "#722ed1",
+                    minWidth: 90,
+                    height: 28,
+                    fontSize: "12px"
+                  }}
+                >
+                  Work Order
+                </Button>
+              </Tooltip>
+            )}
 
-        <Space size={4}>
-          <Tooltip title="Edit enquiry">
-            <Button
-              type="primary"
-              shape="circle"
-              icon={<EditOutlined />}
-              size="small"
-              onClick={() => handleEdit(params.data)}
-              style={{ 
-                backgroundColor: "#1890ff", 
-                borderColor: "#1890ff",
-                flexShrink: 0
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Delete enquiry">
-            <Popconfirm
-              title="Are you sure to delete this enquiry?"
-              onConfirm={() => handleDelete(params.data.EnquiryNumber)}
-              okText={<><CheckOutlined /> Yes</>}
-              cancelText={<><CloseOutlined /> No</>}
-              placement="left"
-              icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
-            >
+            {/* Edit Button */}
+            <Tooltip title="Edit enquiry">
               <Button
                 type="primary"
                 shape="circle"
-                icon={<DeleteOutlined />}
+                icon={<EditOutlined />}
                 size="small"
-                danger
-                style={{ flexShrink: 0 }}
+                onClick={() => handleEdit(params.data)}
+                style={{ 
+                  backgroundColor: "#1890ff", 
+                  borderColor: "#1890ff",
+                  width: 28,
+                  height: 28,
+                  minWidth: 28,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}
               />
-            </Popconfirm>
-          </Tooltip>
-        </Space>
-      </div>
-    );
-  },
-  suppressHeaderMenuButton: true,
-  sortable: false,
-  filter: false,
-  cellStyle: { 
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '0 8px'
-  }
-}
+            </Tooltip>
+
+            {/* Delete Button */}
+            <Tooltip title="Delete enquiry">
+              <Popconfirm
+                title="Are you sure to delete this enquiry?"
+                onConfirm={() => handleDelete(params.data.EnquiryNumber)}
+                okText={<><CheckOutlined /> Yes</>}
+                cancelText={<><CloseOutlined /> No</>}
+                placement="left"
+                icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
+              >
+                <Button
+                  type="primary"
+                  shape="circle"
+                  icon={<DeleteOutlined />}
+                  size="small"
+                  danger
+                  style={{ 
+                    width: 28,
+                    height: 28,
+                    minWidth: 28,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}
+                />
+              </Popconfirm>
+            </Tooltip>
+          </div>
+        );
+      }
+    }
   ];
 
   const fetchEnquiries = async () => {
@@ -390,7 +458,7 @@ const RegisterEnquiry = () => {
     setCurrentEnquiry(enquiry);
     reviewForm.setFieldsValue({
       Remarks: enquiry.Remarks,
-      ApprovalStatus: 'Approved' // Default value
+      ApprovalStatus: 'Approved'
     });
     setIsReviewModalVisible(true);
   };
@@ -401,7 +469,6 @@ const RegisterEnquiry = () => {
       
       setLoading(true);
       
-      // Update the enquiry to mark it as reviewed and approved
       await axios.put(`${API_URL}/${currentEnquiry.EnquiryNumber}`, {
         ...currentEnquiry,
         HasWorkOrder: true, 
@@ -474,95 +541,107 @@ const RegisterEnquiry = () => {
   return (
     <div style={{ padding: "24px" }}>
       <ToastContainer />
-      <ToastContainer />
       
-            {/* ======= Styles to fix filter popup overlap & alignment ======= */}
-            <style>{`
-              /* Ensure popup sits above everything */
-              .custom-ag-theme .ag-popup {
-                z-index: 9999;
-              }
-      
-              /* Filter popup container styling */
-              .custom-ag-theme .ag-filter {
-                min-width: 260px;
-                max-width: 380px;
-                background: #ffffff;
-                border-radius: 8px;
-                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-                padding: 10px;
-                box-sizing: border-box;
-              }
-      
-              /* Layout inside filter: stack the operator select and input nicely */
-              .custom-ag-theme .ag-filter .ag-filter-body {
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-              }
-      
-              /* The text input inside AG filter */
-              .custom-ag-theme .ag-filter input.ag-input-field-input {
-                height: 36px !important;
-                line-height: 1;
-                padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
-                font-size: 14px;
-                border-radius: 6px;
-                border: 1px solid #e6eaf0;
-                box-sizing: border-box;
-              }
-      
-              /* Operator select (Equals / Contains) styling */
-              .custom-ag-theme .ag-filter .ag-filter-type,
-              .custom-ag-theme .ag-filter .ag-filter-params {
-                display:flex;
-                align-items:center;
-                gap:8px;
-              }
-              .custom-ag-theme .ag-filter select.ag-select {
-                height: 36px !important;
-                padding: 6px 10px !important;
-                border-radius: 6px;
-                border: 1px solid #e6eaf0;
-                background: #fff;
-                box-sizing: border-box;
-              }
-      
-              /* Place the small icon to the left inside popup header (if present) */
-              .custom-ag-theme .ag-filter .ag-filter-header {
-                position: relative;
-                padding-left: 36px;
-              }
-              .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
-                position: absolute;
-                left: 10px;
-                top: 50%;
-                transform: translateY(-50%);
-                opacity: 0.55;
-                pointer-events: none;
-              }
-      
-              /* Header cell icons spacing (so header icons don't overlap text) */
-              .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
-                margin-left: 6px;
-                opacity: 0.85;
-              }
-      
-              /* row appearance similar to your design */
-              .custom-ag-theme .ag-header {
-                background: #ffffff;
-                border-bottom: 1px solid #f0f0f0;
-              }
-              .vertical-middle {
-                display:flex;
-                align-items:center;
-              }
-      
-              /* small responsive tweak: ensure tooltip/popups not clipped */
-              .custom-ag-theme .ag-root-wrapper {
-                overflow: visible !important;
-              }
-            `}</style>
+      {/* Enhanced Styles for better alignment and appearance */}
+      <style>{`
+        /* Ensure popup sits above everything */
+        .custom-ag-theme .ag-popup {
+          z-index: 9999;
+        }
+
+        /* Filter popup container styling */
+        .custom-ag-theme .ag-filter {
+          min-width: 260px;
+          max-width: 380px;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        /* Layout inside filter: stack the operator select and input nicely */
+        .custom-ag-theme .ag-filter .ag-filter-body {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        /* The text input inside AG filter */
+        .custom-ag-theme .ag-filter input.ag-input-field-input {
+          height: 36px !important;
+          line-height: 1;
+          padding: 6px 10px 6px 36px !important;
+          font-size: 14px;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          box-sizing: border-box;
+        }
+
+        /* Operator select styling */
+        .custom-ag-theme .ag-filter .ag-filter-type,
+        .custom-ag-theme .ag-filter .ag-filter-params {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        
+        .custom-ag-theme .ag-filter select.ag-select {
+          height: 36px !important;
+          padding: 6px 10px !important;
+          border-radius: 6px;
+          border: 1px solid #e6eaf0;
+          background: #fff;
+          box-sizing: border-box;
+        }
+
+        /* Header styling */
+        .custom-ag-theme .ag-header {
+          background: #fafafa;
+          border-bottom: 2px solid #e8e8e8;
+          font-weight: 600;
+        }
+        
+        .custom-ag-theme .ag-header-cell {
+          border-right: 1px solid #e8e8e8;
+        }
+        
+        .custom-ag-theme .actions-header {
+          background: #f0f0f0 !important;
+          text-align: center;
+        }
+
+        /* Row styling */
+        .custom-ag-theme .ag-row {
+          border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .custom-ag-theme .ag-row:hover {
+          background-color: #f8f9fa !important;
+        }
+
+        /* Cell alignment */
+        .vertical-middle {
+          display: flex;
+          align-items: center;
+        }
+
+        /* Actions column specific styling */
+        .custom-ag-theme .ag-pinned-right-cols-container {
+          border-left: 2px solid #e8e8e8;
+          background: #fafafa;
+        }
+
+        /* Ensure proper scrolling and overflow handling */
+        .custom-ag-theme .ag-root-wrapper {
+          overflow: visible !important;
+        }
+        
+        /* Fix for button alignment in actions */
+        .custom-ag-theme .ag-cell {
+          border-right: 1px solid #f0f0f0;
+        }
+      `}</style>
       
       <Card
         bordered={false}
@@ -603,18 +682,21 @@ const RegisterEnquiry = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: "1px solid #f0f0f0",
+        headStyle={{ 
+          borderBottom: "1px solid #f0f0f0",
           backgroundColor: "#ffffff",
           padding: "16px 24px",
-         }}
-        bodyStyle={{ padding: "16px 0 0 0" ,backgroundColor: "#ffffff" }}
+        }}
+        bodyStyle={{ 
+          padding: "16px 0 0 0",
+          backgroundColor: "#ffffff" 
+        }}
         style={{
           borderRadius: 8,
           boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
           overflow: "hidden",
         }}
       >
-      
         <div
           className="ag-theme-alpine custom-ag-theme"
           style={{
@@ -638,10 +720,12 @@ const RegisterEnquiry = () => {
               resizable: true,
               sortable: true,
               filter: true,
-              minWidth: 170,
-                cellStyle: {
+              minWidth: 100,
+              cellStyle: {
                 lineHeight: "1.5",
                 padding: "8px 12px",
+                display: "flex",
+                alignItems: "center"
               },
             }}
             overlayLoadingTemplate={
@@ -650,10 +734,11 @@ const RegisterEnquiry = () => {
             overlayNoRowsTemplate={
               '<span style="ag-overlay-no-rows-center">No enquiries found</span>'
             }
-            getRowHeight={() => 48}
+            getRowHeight={() => 52}
             suppressRowHoverHighlight={false}
             suppressCellSelection={true}
-           
+            suppressColumnMoveAnimation={true}
+            suppressMovableColumns={false}
           />
         </div>
       </Card>
@@ -715,7 +800,6 @@ const RegisterEnquiry = () => {
         bodyStyle={{ padding: "24px 0" }}
       >
         <Form form={form} layout="vertical" size="large">
-          {/* ... existing form fields ... */}
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item
