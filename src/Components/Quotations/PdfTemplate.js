@@ -41,7 +41,7 @@ const PDFTemplate = () => {
           <h1
             style={{
               display: "flex",
-              alignItems: "center",
+              alignItems: "end",
               justifyContent: "end",
             }}
           >
@@ -61,7 +61,9 @@ const PDFTemplate = () => {
           }}
         >
           <span style={{ borderRight: "1px solid rgb(0,0,0)" }}>
-            <h1>Quotation info</h1>
+            <div style={{ fontSize: "130%", fontWeight: "bold" }}>
+              Quotation info
+            </div>
             Hakjdbjaksbgjkbsjfakasj
             <br />
             Hakjdbjaksbgjkbsjfakasj
@@ -72,7 +74,9 @@ const PDFTemplate = () => {
             <br />
           </span>
           <span style={{ paddingLeft: "15px" }}>
-            <h1>Quotation info</h1>
+            <div style={{ fontSize: "130%", fontWeight: "bold" }}>
+              Quotation info
+            </div>
             Hakjdbjaksbgjkbsjfakasj
             <br />
             Hakjdbjaksbgjkbsjfakasj
@@ -96,7 +100,9 @@ const PDFTemplate = () => {
           }}
         >
           <span style={{ borderRight: "1px solid rgb(0,0,0)" }}>
-            <h1>Supplier info</h1>
+            <div style={{ fontSize: "130%", fontWeight: "bold" }}>
+              Supplier info
+            </div>
             Hakjdbjaksbgjkbsjfakasj
             <br />
             Hakjdbjaksbgjkbsjfakasj
@@ -107,7 +113,9 @@ const PDFTemplate = () => {
             <br />
           </span>
           <span style={{ paddingLeft: "15px" }}>
-            <h1>Customer info</h1>
+            <div style={{ fontSize: "130%", fontWeight: "bold" }}>
+              Customer info
+            </div>
             Hakjdbjaksbgjkbsjfakasj
             <br />
             Hakjdbjaksbgjkbsjfakasj
