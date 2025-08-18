@@ -406,7 +406,7 @@ const Sidebar = () => {
           if (action.label === "Create new BOM") {
             navigate("/BOM/create");
           } else if (action.label === "Create new MBOM") {
-            navigate("/MBOM/create");
+            navigate("/MBOM/Overview");
           }  else if (action.label === "Create new Department") {
             navigate("/department");
           }  else if (action.label === "Create new Employee") {

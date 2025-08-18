@@ -178,7 +178,7 @@ function App() {
       />
 
       <Route
-        path="/BOM/overview"
+        path="/BOM/overviewx"
         element={
           <ProtectedRoute>
             <Layout>
@@ -193,7 +193,7 @@ function App() {
         element={
           <ProtectedRoute>
             <Layout>
-              <MBOMOverview></MBOMOverview>
+              <ExcelParser />
             </Layout>
           </ProtectedRoute>
         }
