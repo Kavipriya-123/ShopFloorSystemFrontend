@@ -1501,10 +1501,17 @@ const NewQuotation = () => {
                 <PDFTemplate
                   selectedCustomer={selectedCustomer}
                   selectedSupplier={selectedSupplier}
+                  selectedEnquiry={selectedEnquiry}
+                  quotationId={quotationId}
+                  quotationDate={quotationDate}
                   tableData={tableData}
                   calculateTotalBeforeTax={calculateTotalBeforeTax}
                   calculateTotalTax={calculateTotalTax}
                   calculateTotalAfterTax={calculateTotalAfterTax}
+                  comments={comments}
+                  emailRecipients={emailRecipients}
+                  attachments={attachments}
+                  signature={signature}
                 />
               </div>
             </div>
