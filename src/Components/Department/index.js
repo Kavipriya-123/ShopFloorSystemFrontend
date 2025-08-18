@@ -69,16 +69,28 @@ const DepartmentManagement = () => {
     { 
       headerName: 'DEPARTMENT NAME', 
       field: 'Name', 
-      width: 180,
-      cellClass: ["vertical-middle"],
+      flex: 1,
+      minWidth: 180,
+      cellClass: "vertical-middle",
       sortable: true,
       filter: 'agTextColumnFilter',
-      cellStyle: { padding: "0 12px" },
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
     },
     { 
       headerName: 'HEAD OF DEPARTMENT', 
       field: 'HOD',
-      width: 180,
+      flex: 1,
+      minWidth: 200,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       cellRenderer: (params) => {
         if (!params.data.HOD) return <Tag color="default">Not assigned</Tag>;
         return (
@@ -96,23 +108,44 @@ const DepartmentManagement = () => {
     { 
       headerName: 'HOD EMAIL', 
       field: 'HOD.Email',
-      width: 220,
+      flex: 1,
+      minWidth: 220,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       cellRenderer: (params) => params.data.HOD?.Email || <Tag color="default">Not assigned</Tag>
     },
     { 
       headerName: 'CREATED AT', 
       field: 'CreatedAt', 
-      width: 200,
+      flex: 1,
+      minWidth: 180,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       valueFormatter: (params) => dayjs(params.value).format('DD/MM/YYYY, hh:mm A'),
       sortable: true,
       filter: 'agDateColumnFilter'
     },
     {
       headerName: 'ACTIONS',
-      width: 400,
-      
+      width: 120,
+      pinned: 'right',
+      cellClass: "actions-cell",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      },
       cellRenderer: (params) => (
-        <Space size="middle">
+        <Space size="small">
           <Tooltip title="Edit department">
             <Button
               type="primary"
@@ -156,7 +189,8 @@ const DepartmentManagement = () => {
       ),
       suppressMenu: true,
       sortable: false,
-      filter: false
+      filter: false,
+      resizable: false
     },
   ];
 
@@ -343,14 +377,43 @@ const DepartmentManagement = () => {
           background: #ffffff;
           border-bottom: 1px solid #f0f0f0;
         }
+
+        /* Ensure vertical alignment for all cells */
         .vertical-middle {
-          display:flex;
-          align-items:center;
+          display: flex !important;
+          align-items: center !important;
+        }
+
+        /* Actions column specific styling */
+        .actions-cell {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+
+        /* Actions header alignment */
+        .custom-ag-theme .ag-header-cell:last-child .ag-header-cell-label {
+          justify-content: center !important;
+        }
+
+        /* Pinned column styling */
+        .custom-ag-theme .ag-pinned-right-header,
+        .custom-ag-theme .ag-pinned-right-cols-container {
+          border-left: 1px solid #e6eaf0;
         }
 
         /* small responsive tweak: ensure tooltip/popups not clipped */
         .custom-ag-theme .ag-root-wrapper {
           overflow: visible !important;
+        }
+
+        /* Row height consistency */
+        .custom-ag-theme .ag-row {
+          border-bottom: 1px solid #f5f5f5;
+        }
+
+        .custom-ag-theme .ag-cell {
+          border-right: none;
         }
       `}</style>
       <Card 
@@ -423,7 +486,6 @@ const DepartmentManagement = () => {
               resizable: true,
               sortable: true,
               filter: true,
-              minWidth: 170,
               cellStyle: {
                 lineHeight: "1.5",
                 padding: "8px 12px",
@@ -441,7 +503,7 @@ const DepartmentManagement = () => {
             overlayNoRowsTemplate={
               '<span style="ag-overlay-no-rows-center">No departments found</span>'
             }
-          getRowHeight={() => 48}
+            getRowHeight={() => 48}
             suppressRowHoverHighlight={false}
             suppressCellSelection={true}
           />

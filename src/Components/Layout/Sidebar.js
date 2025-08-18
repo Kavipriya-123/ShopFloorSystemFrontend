@@ -45,12 +45,38 @@ const Sidebar = () => {
         description: "Manage Users and Employees from here",
         exploreLink: "System Users Management",
         pages: [
-          { icon: Users, label: "Employees Overview", starred: true },
           { icon: Building2, label: "Departments Overview", starred: true },
+          { icon: Users, label: "Employees Overview", starred: true },
+          
         ],
         actions: [
-          { icon: Users, label: "Create new Employee", starred: true },
           { icon: Building2, label: "Create new Department", starred: true },
+          { icon: Users, label: "Create new Employee", starred: true },
+          
+        ],
+      },
+    },
+
+    {
+      id: "cus",
+      icon: HandPlatter,
+      label: "Customers & Suppliers",
+      hasSubmenu: true,
+      submenu: {
+        title: "CUSTOMERS",
+        description: "Manage Customer and Supplier related processes here",
+        exploreLink: "Explore Customers & Suppliers",
+        pages: [
+          { icon: FileText, label: "Customer Overview", starred: true },
+          { icon: FileText, label: "Supplier Overview", starred: true },
+          { icon: FileText, label: "PRF Overview", starred: true },
+          { icon: FileText, label: "Purchase Order Overview", starred: true },
+        ],
+        actions: [
+          { icon: FileText, label: "Create new Customer", starred: true },
+          { icon: FileText, label: "Create new Supplier", starred: true },
+          { icon: FileText, label: "Create new PRF", starred: true },
+          { icon: FileText, label: "Create new Purchase Order", starred: true },
         ],
       },
     },
@@ -105,29 +131,7 @@ const Sidebar = () => {
         ],
       },
     },
-    {
-      id: "cus",
-      icon: HandPlatter,
-      label: "Customers & Suppliers",
-      hasSubmenu: true,
-      submenu: {
-        title: "CUSTOMERS",
-        description: "Manage Customer and Supplier related processes here",
-        exploreLink: "Explore Customers & Suppliers",
-        pages: [
-          { icon: FileText, label: "Customer Overview", starred: true },
-          { icon: FileText, label: "Supplier Overview", starred: true },
-          { icon: FileText, label: "PRF Overview", starred: true },
-          { icon: FileText, label: "Purchase Order Overview", starred: true },
-        ],
-        actions: [
-          { icon: FileText, label: "Create new Customer", starred: true },
-          { icon: FileText, label: "Create new Supplier", starred: true },
-          { icon: FileText, label: "Create new PRF", starred: true },
-          { icon: FileText, label: "Create new Purchase Order", starred: true },
-        ],
-      },
-    },
+    
   ];
 
   const handleMenuClick = (item) => {
@@ -403,6 +407,16 @@ const Sidebar = () => {
             navigate("/BOM/create");
           } else if (action.label === "Create new MBOM") {
             navigate("/MBOM/create");
+          }  else if (action.label === "Create new Department") {
+            navigate("/department");
+          }  else if (action.label === "Create new Employee") {
+            navigate("/employee");
+          }  else if (action.label === "Register an enquiry request") {
+            navigate("/enquiryOverview");
+          } else if (action.label === "Review enquiry request") {
+            navigate("/enquiryOverview");
+          } else if (action.label === "Create Quotation") {
+            navigate("/quotation/overview");
           } else if (action.label === "Create new Customer") {
             navigate("/customer");
           } else if (action.label === "Create new Supplier") {

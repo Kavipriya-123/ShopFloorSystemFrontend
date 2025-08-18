@@ -65,47 +65,85 @@ const CustomerManagement = () => {
     {
       headerName: "CUSTOMER NAME",
       field: "CustomerName",
-      width: 180,
-      cellClass: ["vertical-middle"],
-      headerClass: "header-center",
+      flex: 1.2,
+      minWidth: 180,
+      cellClass: "vertical-middle",
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: "0 12px" },
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
     },
     {
       headerName: "LOCATION",
       field: "CustomerLocation",
-      width: 180,
-      cellClass: ["vertical-middle"],
+      flex: 1,
+      minWidth: 150,
+      cellClass: "vertical-middle",
       sortable: true,
       filter: "agTextColumnFilter",
-      cellStyle: { padding: "0 12px", fontWeight: 500 },
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontWeight: 500 
+      },
     },
     {
       headerName: "WINDOW",
       field: "CustomerWindow",
-      width: 180,
+      flex: 1,
+      minWidth: 140,
+      cellClass: "vertical-middle",
+      filter: "agTextColumnFilter",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not specified</Tag>,
-      filter: "agTextColumnFilter",
     },
     {
       headerName: "CONTACT",
       field: "ContactNumber",
-      width: 180,
-      cellClass: "text-monospace",
+      flex: 1,
+      minWidth: 140,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
     },
     {
       headerName: "EMAIL",
       field: "Email",
-      width: 180,
+      flex: 1.3,
+      minWidth: 200,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not specified</Tag>,
     },
     {
       headerName: "CREATED AT",
       field: "CreatedAt",
-      width: 180,
+      flex: 1,
+      minWidth: 160,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       valueFormatter: (params) =>
         dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
@@ -114,7 +152,14 @@ const CustomerManagement = () => {
     {
       headerName: "UPDATED AT",
       field: "UpdatedAt",
-      width: 180,
+      flex: 1,
+      minWidth: 160,
+      cellClass: "vertical-middle",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center'
+      },
       valueFormatter: (params) =>
         dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
       sortable: true,
@@ -122,10 +167,17 @@ const CustomerManagement = () => {
     },
     {
       headerName: "ACTIONS",
-      width: 180,
+      width: 120,
       pinned: "right",
+      cellClass: "actions-cell",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      },
       cellRenderer: (params) => (
-        <Space size="middle">
+        <Space size="small">
           <Tooltip title="Edit customer">
             <Button
               type="primary"
@@ -167,6 +219,7 @@ const CustomerManagement = () => {
       suppressMenu: true,
       sortable: false,
       filter: false,
+      resizable: false,
     },
   ];
 
@@ -355,14 +408,48 @@ const CustomerManagement = () => {
           background: #ffffff;
           border-bottom: 1px solid #f0f0f0;
         }
+
+        /* Ensure vertical alignment for all cells */
         .vertical-middle {
-          display:flex;
-          align-items:center;
+          display: flex !important;
+          align-items: center !important;
+        }
+
+        /* Actions column specific styling */
+        .actions-cell {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+
+        /* Actions header alignment */
+        .custom-ag-theme .ag-header-cell:last-child .ag-header-cell-label {
+          justify-content: center !important;
+        }
+
+        /* Pinned column styling */
+        .custom-ag-theme .ag-pinned-right-header,
+        .custom-ag-theme .ag-pinned-right-cols-container {
+          border-left: 1px solid #e6eaf0;
         }
 
         /* small responsive tweak: ensure tooltip/popups not clipped */
         .custom-ag-theme .ag-root-wrapper {
           overflow: visible !important;
+        }
+
+        /* Row height consistency */
+        .custom-ag-theme .ag-row {
+          border-bottom: 1px solid #f5f5f5;
+        }
+
+        .custom-ag-theme .ag-cell {
+          border-right: none;
+        }
+
+        /* Monospace styling for contact numbers */
+        .text-monospace {
+          font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
         }
       `}</style>
 
@@ -440,7 +527,6 @@ const CustomerManagement = () => {
               resizable: true,
               sortable: true,
               filter: true,
-              minWidth: 170,
               cellStyle: {
                 lineHeight: "1.5",
                 padding: "8px 12px",
