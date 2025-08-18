@@ -20,6 +20,7 @@ const Card = ({ children, ...props }) => {
         className="card-header"
         style={{
           display: "flex",
+          justifyContent: "space-between",
           alignItems: "center",
           backgroundColor: "rgba(236, 243, 255, 1)",
           fontWeight: "bold",
