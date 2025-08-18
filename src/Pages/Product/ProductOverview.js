@@ -13,12 +13,7 @@ import {
   Row,
   Col,
   Popconfirm,
-  Tooltip,
-  Tag,
-  Select,
-  DatePicker,
-  InputNumber,
-  Avatar
+  Tooltip
 } from "antd";
 import {
   PlusOutlined,
@@ -59,15 +54,11 @@ const ProductOverview = () => {
     });
   };
 
-  // Enhanced column definitions with proper alignment and widths
   const columnDefs = [
     {
       headerName: "PRODUCT ID",
       field: "ProductId",
-      width: 120,
-      flex: 0,
-      cellClass: ["vertical-middle"],
-      headerClass: "header-center",
+      width: 150,
       sortable: true,
       filter: 'agTextColumnFilter',
       cellStyle: { 
@@ -79,11 +70,9 @@ const ProductOverview = () => {
     {
       headerName: "NAME",
       field: "Name",
-      width: 200,
-      flex: 1,
+      width: 150,
       sortable: true,
       filter: "agTextColumnFilter",
-      cellClass: ["vertical-middle"],
       cellStyle: { 
         padding: "0 12px",
         display: "flex",
@@ -94,11 +83,9 @@ const ProductOverview = () => {
     {
       headerName: "CODE",
       field: "Code",
-      width: 140,
-      flex: 0,
+      width: 150,
       sortable: true,
       filter: "agTextColumnFilter",
-      cellClass: ["vertical-middle"],
       cellStyle: { 
         padding: "0 12px",
         display: "flex",
@@ -108,11 +95,9 @@ const ProductOverview = () => {
     {
       headerName: "MODEL",
       field: "Model",
-      width: 180,
-      flex: 1,
+      width: 150,
       sortable: true,
       filter: "agTextColumnFilter",
-      cellClass: ["vertical-middle"],
       cellStyle: { 
         padding: "0 12px",
         display: "flex",
@@ -122,11 +107,9 @@ const ProductOverview = () => {
     {
       headerName: "REVISION NO",
       field: "RevNo",
-      width: 140,
-      flex: 0,
+      width: 200,
       sortable: true,
       filter: "agNumberColumnFilter",
-      cellClass: ["vertical-middle"],
       cellStyle: { 
         padding: "0 12px",
         display: "flex",
@@ -136,30 +119,16 @@ const ProductOverview = () => {
     {
       headerName: "ACTIONS",
       width: 200,
-      flex: 0,
-      pinned: "right",
-      lockPosition: true,
-      suppressMovable: true,
       sortable: false,
       filter: false,
-      suppressHeaderMenuButton: true,
       cellStyle: { 
         display: "flex",
         alignItems: "center",
-        justifyContent: "flex-end",
+        justifyContent: "center",
         padding: "0 12px",
-        backgroundColor: "#fafafa"
       },
-      headerClass: "actions-header",
       cellRenderer: (params) => (
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          gap: '8px',
-          width: '100%',
-          height: '100%'
-        }}>
+        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
           <Tooltip title="Edit Product">
             <Button
               type="primary"
@@ -179,21 +148,12 @@ const ProductOverview = () => {
               }}
             />
           </Tooltip>
-          
           <Tooltip title="Delete Product">
             <Popconfirm
               title="Are you sure to delete this product?"
               onConfirm={() => handleDelete(params.data.ProductId)}
-              okText={
-                <>
-                  <CheckOutlined /> Yes
-                </>
-              }
-              cancelText={
-                <>
-                  <CloseOutlined /> No
-                </>
-              }
+              okText={<><CheckOutlined /> Yes</>}
+              cancelText={<><CloseOutlined /> No</>}
               placement="left"
               icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
             >
@@ -241,11 +201,9 @@ const ProductOverview = () => {
     const filtered = products.filter(
       (product) =>
         product.ProductId.toString().includes(value) ||
-        (product.Name &&
-          product.Name.toLowerCase().includes(value.toLowerCase())) ||
+        (product.Name && product.Name.toLowerCase().includes(value.toLowerCase())) ||
         (product.Code && product.Code.toString().includes(value)) ||
-        (product.Model &&
-          product.Model.toLowerCase().includes(value.toLowerCase()))
+        (product.Model && product.Model.toLowerCase().includes(value.toLowerCase()))
     );
     setFilteredProducts(filtered);
   };
@@ -311,110 +269,25 @@ const ProductOverview = () => {
     <div style={{ padding: "24px" }}>
       <ToastContainer />
       
-      {/* Enhanced Styles for better alignment and appearance */}
       <style>{`
-        /* Ensure popup sits above everything */
-        .custom-ag-theme .ag-popup {
-          z-index: 9999;
-        }
-
-        /* Filter popup container styling */
-        .custom-ag-theme .ag-filter {
-          min-width: 260px;
-          max-width: 380px;
-          background: #ffffff;
-          border-radius: 8px;
-          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-          padding: 10px;
-          box-sizing: border-box;
-        }
-
-        /* Layout inside filter: stack the operator select and input nicely */
-        .custom-ag-theme .ag-filter .ag-filter-body {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-
-        /* The text input inside AG filter */
-        .custom-ag-theme .ag-filter input.ag-input-field-input {
-          height: 36px !important;
-          line-height: 1;
-          padding: 6px 10px 6px 36px !important;
-          font-size: 14px;
-          border-radius: 6px;
-          border: 1px solid #e6eaf0;
-          box-sizing: border-box;
-        }
-
-        /* Operator select styling */
-        .custom-ag-theme .ag-filter .ag-filter-type,
-        .custom-ag-theme .ag-filter .ag-filter-params {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        
-        .custom-ag-theme .ag-filter select.ag-select {
-          height: 36px !important;
-          padding: 6px 10px !important;
-          border-radius: 6px;
-          border: 1px solid #e6eaf0;
-          background: #fff;
-          box-sizing: border-box;
-        }
-
-        /* Header styling */
-        .custom-ag-theme .ag-header {
+        .ag-theme-alpine .ag-header {
           background: #fafafa;
           border-bottom: 2px solid #e8e8e8;
           font-weight: 600;
         }
-        
-        .custom-ag-theme .ag-header-cell {
+        .ag-theme-alpine .ag-header-cell {
           border-right: 1px solid #e8e8e8;
         }
-        
-        .custom-ag-theme .actions-header {
-          background: #f0f0f0 !important;
-          text-align: center;
-        }
-
-        /* Row styling */
-        .custom-ag-theme .ag-row {
+        .ag-theme-alpine .ag-row {
           border-bottom: 1px solid #f0f0f0;
         }
-        
-        .custom-ag-theme .ag-row:hover {
+        .ag-theme-alpine .ag-row:hover {
           background-color: #f8f9fa !important;
         }
-
-        /* Cell alignment */
-        .vertical-middle {
+        .ag-theme-alpine .ag-cell {
           display: flex;
           align-items: center;
-        }
-
-        /* Actions column specific styling */
-        .custom-ag-theme .ag-pinned-right-cols-container {
-          border-left: 2px solid #e8e8e8;
-          background: #fafafa;
-        }
-
-        /* Ensure proper scrolling and overflow handling */
-        .custom-ag-theme .ag-root-wrapper {
-          overflow: visible !important;
-        }
-        
-        /* Fix for button alignment in actions */
-        .custom-ag-theme .ag-cell {
-          border-right: 1px solid #f0f0f0;
-        }
-
-        /* Header cell icons spacing */
-        .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
-          margin-left: 6px;
-          opacity: 0.85;
+          padding: 0 12px;
         }
       `}</style>
 
@@ -488,12 +361,10 @@ const ProductOverview = () => {
         }}
       >
         <div
-          className="ag-theme-alpine custom-ag-theme"
+          className="ag-theme-alpine"
           style={{
             height: "calc(100vh - 220px)",
             width: "100%",
-            borderRadius: 8,
-            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
           }}
         >
           <AgGridReact
@@ -505,36 +376,14 @@ const ProductOverview = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
-            popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
               filter: true,
-              minWidth: 100,
-              cellStyle: {
-                lineHeight: "1.5",
-                padding: "8px 12px",
-                display: "flex",
-                alignItems: "center"
-              },
-              filterParams: {
-                suppressAndOrCondition: true,
-                buttons: [],
-                closeOnApply: true,
-                debounceMs: 200,
-              },
             }}
-            overlayLoadingTemplate={
-              '<span class="ag-overlay-loading-center">Loading Products...</span>'
-            }
-            overlayNoRowsTemplate={
-              '<span style="ag-overlay-no-rows-center">No Products found</span>'
-            }
+            overlayLoadingTemplate="Loading Products..."
+            overlayNoRowsTemplate="No Products found"
             getRowHeight={() => 52}
-            suppressRowHoverHighlight={false}
-            suppressCellSelection={true}
-            suppressColumnMoveAnimation={true}
-            suppressMovableColumns={false}
           />
         </div>
       </Card>
