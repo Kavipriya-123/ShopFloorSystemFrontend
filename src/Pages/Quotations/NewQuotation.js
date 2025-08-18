@@ -310,6 +310,15 @@ const NewQuotation = () => {
 
       console.log("Items saved successfully:", itemResults);
 
+      // Generate next quotation ID for the next quotation
+      const nextQuotationId = await generateNextQuotationId();
+      setQuotationId(nextQuotationId);
+
+      // Show next quotation ID ready message with delay
+      setTimeout(() => {
+        showToast(`Next quotation ID ready: ${nextQuotationId}`, "info");
+      }, 3500);
+
       // Optional: Reset form or redirect
       // You can add navigation logic here if needed
     } catch (error) {
@@ -396,26 +405,70 @@ const NewQuotation = () => {
     }
   }, [location.state]);
 
-  // Initialize quotation details with default values
-  useEffect(() => {
-    // Generate quotation ID (you can modify this logic as needed)
-    const generateQuotationId = () => {
+  // Function to generate next quotation ID based on database entries
+  const generateNextQuotationId = async () => {
+    try {
+      // Fetch all quotations from database to find the latest one
+      const response = await axios.get(`${api}/quotations/all`);
+      const quotations = response.data.data || [];
+
+      const date = new Date();
+      const currentYear = date.getFullYear().toString().slice(-2);
+      const currentMonth = (date.getMonth() + 1).toString().padStart(2, "0");
+      const currentYearMonth = `${currentYear}${currentMonth}`;
+
+      // Filter quotations for current year and month that match the pattern SQ + year + month + number
+      const currentPeriodQuotations = quotations.filter((quotation) => {
+        const qId = quotation.QId;
+        if (!qId || !qId.startsWith("SQ")) return false;
+
+        // Extract year and month from quotation ID (format: SQyymmxxx)
+        const yearMonth = qId.substring(2, 6); // Extract yyMM part
+        return yearMonth === currentYearMonth;
+      });
+
+      let nextNumber = 1; // Default starting number
+
+      if (currentPeriodQuotations.length > 0) {
+        // Find the highest number in current period
+        const numbers = currentPeriodQuotations.map((quotation) => {
+          const qId = quotation.QId;
+          const numberPart = qId.substring(6); // Get last 3 digits
+          return parseInt(numberPart, 10) || 0;
+        });
+
+        const maxNumber = Math.max(...numbers);
+        nextNumber = maxNumber + 1;
+      }
+
+      // Format the next number with leading zeros (3 digits)
+      const formattedNumber = nextNumber.toString().padStart(3, "0");
+      return `SQ${currentYearMonth}${formattedNumber}`;
+    } catch (error) {
+      console.error("Error fetching quotations for ID generation:", error);
+      // Fallback to basic generation if API fails
       const date = new Date();
       const year = date.getFullYear().toString().slice(-2);
       const month = (date.getMonth() + 1).toString().padStart(2, "0");
-      const random = Math.floor(Math.random() * 1000)
-        .toString()
-        .padStart(3, "0");
-      return `QT${year}${month}001`;
-    };
+      return `SQ${year}${month}001`;
+    }
+  };
 
+  // Initialize quotation details with default values
+  useEffect(() => {
     // Set current date in YYYY-MM-DD format
     const getCurrentDate = () => {
       const date = new Date();
       return date.toISOString().split("T")[0];
     };
 
-    setQuotationId(generateQuotationId());
+    // Generate quotation ID from database
+    const initializeQuotationId = async () => {
+      const newQuotationId = await generateNextQuotationId();
+      setQuotationId(newQuotationId);
+    };
+
+    initializeQuotationId();
     setQuotationDate(getCurrentDate());
   }, []);
 
@@ -717,6 +770,7 @@ const NewQuotation = () => {
                   e.target.style.backgroundColor = "#f8f9fa";
                 }}
                 placeholder="Enter quotation ID"
+                readOnly="true"
               />
             </div>
 
