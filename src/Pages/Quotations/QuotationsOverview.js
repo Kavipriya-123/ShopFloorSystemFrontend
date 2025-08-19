@@ -470,15 +470,15 @@ const QuotationOverview = () => {
   const handleDownloadPDF = () => {
     try {
       // Create a temporary div to hold the PDF content
-      const printContent = document.querySelector('.pdf-template-content');
-      
+      const printContent = document.querySelector(".pdf-template-content");
+
       if (!printContent) {
         showToast("PDF content not ready for download", "error");
         return;
       }
 
       // Open print dialog which allows saving as PDF
-      const printWindow = window.open('', '_blank');
+      const printWindow = window.open("", "_blank");
       printWindow.document.write(`
         <!DOCTYPE html>
         <html>
@@ -538,15 +538,15 @@ const QuotationOverview = () => {
           </body>
         </html>
       `);
-      
+
       printWindow.document.close();
       printWindow.focus();
-      
+
       // Wait for content to load then trigger print
       setTimeout(() => {
         printWindow.print();
       }, 250);
-      
+
       showToast("PDF download initiated", "success");
     } catch (error) {
       console.error("Error downloading PDF:", error);
@@ -686,7 +686,6 @@ const QuotationOverview = () => {
           }}
         >
           <AgGridReact
-            
             ref={gridRef}
             rowData={filteredQuotations}
             columnDefs={columnDefs}
@@ -786,10 +785,10 @@ const QuotationOverview = () => {
             icon={<DownloadOutlined />}
             onClick={handleDownloadPDF}
             disabled={loadingItems || !selectedQuotationForPreview}
-            style={{ 
-              backgroundColor: "#52c41a", 
+            style={{
+              backgroundColor: "#52c41a",
               borderColor: "#52c41a",
-              marginRight: 8 
+              marginRight: 8,
             }}
           >
             Download PDF
@@ -830,7 +829,9 @@ const QuotationOverview = () => {
                 calculateTotalTax={calculateTotalTax}
                 calculateTotalAfterTax={calculateTotalAfterTax}
                 comments={selectedQuotationForPreview.Comments || ""}
-                emailRecipients={selectedQuotationForPreview.EmailRecipient || ""}
+                emailRecipients={
+                  selectedQuotationForPreview.EmailRecipient || ""
+                }
                 attachments={selectedQuotationForPreview.Attachments || ""}
                 signature={selectedQuotationForPreview.Signature || ""}
               />
