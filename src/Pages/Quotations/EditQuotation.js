@@ -305,13 +305,13 @@ const EditQuotation = () => {
         console.log("Deleting items:", tableChanges.deleted);
         for (const deletedItem of tableChanges.deleted) {
           try {
-            if (deletedItem.ItemId) {
-              await axios.delete(`${api}/items/${deletedItem.ItemId}`);
-              console.log(`Deleted item with ID: ${deletedItem.ItemId}`);
+            if (deletedItem.dbId) {
+              await axios.delete(`${api}/items/${deletedItem.dbId}`);
+              console.log(`Deleted item with ID: ${deletedItem.dbId}`);
             }
           } catch (deleteError) {
             console.error(
-              `Failed to delete item ${deletedItem.ItemId}:`,
+              `Failed to delete item ${deletedItem.dbId}:`,
               deleteError
             );
           }
