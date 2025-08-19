@@ -1,0 +1,300 @@
+/* Enhanced theme.css - Add this to your Styles/Theme.css file */
+
+/* Light Theme Variables */
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-tertiary: #e9ecef;
+  --bg-sidebar: #343a40;
+  --bg-content: #ffffff;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-muted: #adb5bd;
+  --text-sidebar: #ffffff;
+  --border-color: #dee2e6;
+  --shadow: rgba(0, 0, 0, 0.1);
+  --navbar-bg: #ffffff;
+  --card-bg: #ffffff;
+  --modal-bg: #ffffff;
+  --table-bg: #ffffff;
+  --table-stripe: #f8f9fa;
+}
+
+/* Dark Theme Variables */
+[data-theme="dark"] {
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-tertiary: #2d2d2d;
+  --bg-sidebar: #0d1117;
+  --bg-content: #161b22;
+  --text-primary: #e6edf3;
+  --text-secondary: #7d8590;
+  --text-muted: #656d76;
+  --text-sidebar: #e6edf3;
+  --border-color: #30363d;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --navbar-bg: #0d1117;
+  --card-bg: #21262d;
+  --modal-bg: #21262d;
+  --table-bg: #21262d;
+  --table-stripe: #161b22;
+}
+
+/* Apply theme variables globally */
+html, body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Main wrapper/container */
+.wrapper, .content-wrapper, .main-content {
+  background-color: var(--bg-content) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Sidebar theming */
+.main-sidebar, .sidebar, .nav-sidebar {
+  background-color: var(--bg-sidebar) !important;
+  color: var(--text-sidebar) !important;
+}
+
+.sidebar .nav-link, .nav-sidebar .nav-link {
+  color: var(--text-sidebar) !important;
+}
+
+.sidebar .nav-link:hover, .nav-sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: var(--text-sidebar) !important;
+}
+
+.sidebar .nav-link.active, .nav-sidebar .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: var(--text-sidebar) !important;
+}
+
+/* Dark theme specific styles */
+.dark-theme {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Navbar theming */
+.dark-theme .navbar-light, .navbar-light[data-theme="dark"] {
+  background-color: var(--navbar-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .navbar-light .navbar-nav .nav-link {
+  color: var(--text-primary) !important;
+}
+
+/* Content area theming */
+.dark-theme .content-wrapper, 
+.dark-theme .main-content,
+.dark-theme .container-fluid {
+  background-color: var(--bg-content) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Card theming */
+.dark-theme .card, .card[data-theme="dark"] {
+  background-color: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .card-header {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .card-body {
+  background-color: var(--card-bg) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Table theming */
+.dark-theme .table, .table[data-theme="dark"] {
+  background-color: var(--table-bg) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .table th {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-theme .table td {
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-theme .table-striped > tbody > tr:nth-of-type(odd) > td,
+.dark-theme .table-striped > tbody > tr:nth-of-type(odd) > th {
+  background-color: var(--table-stripe) !important;
+}
+
+/* Dropdown theming */
+.dark-theme .dropdown-menu {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .dropdown-item {
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .dropdown-item:hover,
+.dark-theme .dropdown-item:focus {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Form controls theming */
+.dark-theme .form-control {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .form-control:focus {
+  background-color: var(--bg-tertiary) !important;
+  border-color: #0d6efd !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+}
+
+.dark-theme .form-label {
+  color: var(--text-primary) !important;
+}
+
+/* Modal theming */
+.dark-theme .modal-content {
+  background-color: var(--modal-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .modal-header {
+  border-color: var(--border-color) !important;
+}
+
+.dark-theme .modal-footer {
+  border-color: var(--border-color) !important;
+}
+
+.dark-theme .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Button theming */
+.dark-theme .btn-secondary {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .btn-outline-secondary {
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Search input theming */
+.dark-theme .form-control.search-input {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .form-control.search-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Pagination theming */
+.dark-theme .pagination .page-link {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .pagination .page-item.active .page-link {
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
+}
+
+/* Alert theming */
+.dark-theme .alert {
+  color: var(--text-primary) !important;
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Text utilities override */
+.dark-theme .text-dark {
+  color: var(--text-primary) !important;
+}
+
+.dark-theme .text-muted {
+  color: var(--text-muted) !important;
+}
+
+.dark-theme .text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+/* Border utilities */
+.dark-theme .border {
+  border-color: var(--border-color) !important;
+}
+
+.dark-theme .border-top,
+.dark-theme .border-bottom,
+.dark-theme .border-left,
+.dark-theme .border-right {
+  border-color: var(--border-color) !important;
+}
+
+/* Background utilities */
+.dark-theme .bg-white {
+  background-color: var(--bg-content) !important;
+}
+
+.dark-theme .bg-light {
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Smooth transitions for theme switching */
+*, *::before, *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+}
+
+/* Theme toggle button styling */
+.theme-toggle-btn {
+  background: none !important;
+  border: none !important;
+  color: var(--text-secondary) !important;
+  padding: 8px !important;
+  border-radius: 50% !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  transform: scale(1.1) !important;
+}
+
+.theme-toggle-btn:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--border-color) !important;
+}

@@ -225,9 +225,11 @@ const PurchaseRequestManagement = () => {
                 shape="circle"
                 icon={<DeleteOutlined />}
                 size="small"
+                
                 danger
                 style={{
                   boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                  
                 }}
               />
             </Popconfirm>
@@ -407,8 +409,9 @@ const PurchaseRequestManagement = () => {
                   onClick={handleAddNew}
                   size="large"
                   style={{
-                    backgroundColor: "#05a66b",
-                    borderColor: "#05a66b",
+                  
+                    color: "#ffffff",
+                    backgroundColor:"#13c2c2",
                     fontWeight: 500,
                     borderRadius: 6,
                     boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
