@@ -11,6 +11,7 @@ import PDFTemplate from "../../Components/Quotations/PdfTemplate";
 import { useAuth } from "../../Auth/AuthforJWT";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useNavigate } from "react-router-dom";
 const html2canvas = require("html2canvas");
 
 // Customer List Component for the modal
@@ -122,6 +123,7 @@ const NewQuotation = () => {
   const api = "http://localhost:8090";
   const location = useLocation();
   const { user } = useAuth(); // Get authenticated user
+  const nav = useNavigate();
 
   // Toast helper function
   const showToast = (message, type = "success") => {
@@ -315,10 +317,10 @@ const NewQuotation = () => {
       setQuotationId(nextQuotationId);
 
       // Show next quotation ID ready message with delay
-      setTimeout(() => {
-        showToast(`Next quotation ID ready: ${nextQuotationId}`, "info");
-      }, 3500);
-
+      // setTimeout(() => {
+      //   showToast(`Next quotation ID ready: ${nextQuotationId}`, "info");
+      // }, 3500);
+      nav("/quotation/overview");
       // Optional: Reset form or redirect
       // You can add navigation logic here if needed
     } catch (error) {

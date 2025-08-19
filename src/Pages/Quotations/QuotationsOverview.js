@@ -30,6 +30,8 @@ import {
   DollarOutlined,
   CalendarOutlined,
   UserOutlined,
+  EyeOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -37,6 +39,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../Auth/AuthforJWT";
 import { useNavigate } from "react-router-dom";
+import PDFTemplate from "../../Components/Quotations/PdfTemplate";
 
 import { ModuleRegistry, AllCommunityModule } from "ag-grid-community";
 
@@ -59,6 +62,11 @@ const QuotationOverview = () => {
   const [editingId, setEditingId] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [filteredQuotations, setFilteredQuotations] = useState([]);
+  const [isPDFModalVisible, setIsPDFModalVisible] = useState(false);
+  const [selectedQuotationForPreview, setSelectedQuotationForPreview] =
+    useState(null);
+  const [quotationItems, setQuotationItems] = useState([]);
+  const [loadingItems, setLoadingItems] = useState(false);
   const gridRef = useRef();
 
   // Toast configuration
@@ -140,7 +148,7 @@ const QuotationOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const enquiryNo = params.data?.Enquiry?.EnquiryNo;
-        const enquiryId = params.data?.EnquiryId;
+        const enquiryId = params.data?.Enquiry.EnquiryNumber;
         return enquiryNo ? (
           <div>
             <div style={{ fontWeight: 500 }}>{enquiryNo}</div>
@@ -149,7 +157,7 @@ const QuotationOverview = () => {
             </div>
           </div>
         ) : (
-          <Tag color="orange">Enquiry ID: {enquiryId}</Tag>
+          <Tag color="orange">{enquiryId}</Tag>
         );
       },
     },
@@ -205,7 +213,7 @@ const QuotationOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.DealOwnerEmployee?.EmployeeName;
-        const dealOwner = params.data?.DealOwner;
+        const dealOwner = params.data?.DealOwnerEmployee.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#666" }} />
@@ -217,7 +225,7 @@ const QuotationOverview = () => {
             </div>
           </div>
         ) : (
-          <Tag color="default">Employee ID: {dealOwner}</Tag>
+          <Tag color="default">{dealOwner}</Tag>
         );
       },
     },
@@ -229,7 +237,7 @@ const QuotationOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.Creator?.EmployeeName;
-        const createdBy = params.data?.CreatedBy;
+        const createdBy = params.data?.Creator.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#666" }} />
@@ -241,7 +249,7 @@ const QuotationOverview = () => {
             </div>
           </div>
         ) : (
-          <Tag color="default">Employee ID: {createdBy}</Tag>
+          <Tag color="default">{createdBy}</Tag>
         );
       },
     },
@@ -256,10 +264,24 @@ const QuotationOverview = () => {
     },
     {
       headerName: "ACTIONS",
-      width: 180,
+      width: 220,
       pinned: "right",
       cellRenderer: (params) => (
         <Space size="middle">
+          <Tooltip title="Preview Quotation">
+            <Button
+              type="default"
+              shape="circle"
+              icon={<EyeOutlined />}
+              size="small"
+              onClick={() => handlePreview(params.data)}
+              style={{
+                backgroundColor: "white",
+                borderColor: "white",
+                color: "black",
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Edit Quotation">
             <Button
               type="primary"
@@ -332,6 +354,24 @@ const QuotationOverview = () => {
     }
   };
 
+  // Fetch quotation items for preview
+  const fetchQuotationItems = async (quotationId) => {
+    setLoadingItems(true);
+    try {
+      const response = await axios.get(
+        `http://localhost:8090/items/quotation/${quotationId}`
+      );
+      const items = response.data.data || response.data || [];
+      console.log("Fetched quotation items:", items);
+      setQuotationItems(items);
+    } catch (error) {
+      console.error("Error fetching quotation items:", error);
+      showToast("Failed to fetch quotation items", "error");
+      setQuotationItems([]);
+    }
+    setLoadingItems(false);
+  };
+
   // Search functionality
   const handleSearch = (value) => {
     setSearchText(value);
@@ -363,13 +403,155 @@ const QuotationOverview = () => {
     }
   };
 
-  // Handle edit
+  // Handle edit - Navigate to EditQuotation page
   const handleEdit = (quotation) => {
-    setEditingId(quotation.QId);
-    form.setFieldsValue({
-      ...quotation,
+    console.log("Navigating to edit page with quotation:", quotation);
+    navigate("/quotation/edit", {
+      state: {
+        quotationData: quotation,
+        editMode: true,
+      },
     });
-    setIsModalVisible(true);
+  };
+
+  // Handle PDF preview
+  const handlePreview = async (quotation) => {
+    console.log("Opening PDF preview for quotation:", quotation);
+    setSelectedQuotationForPreview(quotation);
+    setIsPDFModalVisible(true);
+    // Fetch items for this quotation
+    await fetchQuotationItems(quotation.QId);
+  };
+
+  // Helper functions for PDF template calculations
+  const calculateTotalBeforeTax = () => {
+    return quotationItems
+      .reduce((total, item) => {
+        const qty = parseFloat(item.Quantity) || 0;
+        const price = parseFloat(item.Price) || 0;
+        return total + qty * price;
+      }, 0)
+      .toFixed(2);
+  };
+
+  const calculateTotalTax = () => {
+    return quotationItems
+      .reduce((totalTax, item) => {
+        const qty = parseFloat(item.Quantity) || 0;
+        const price = parseFloat(item.Price) || 0;
+        const taxPercentage = parseFloat(item.Tax?.replace("%", "")) || 0;
+        const rowTotal = qty * price;
+        const rowTax = (rowTotal * taxPercentage) / 100;
+        return totalTax + rowTax;
+      }, 0)
+      .toFixed(2);
+  };
+
+  const calculateTotalAfterTax = () => {
+    const beforeTax = parseFloat(calculateTotalBeforeTax());
+    const tax = parseFloat(calculateTotalTax());
+    return (beforeTax + tax).toFixed(2);
+  };
+
+  // Transform items for PDF template
+  const getTableDataForPDF = () => {
+    return quotationItems.map((item) => ({
+      itemName: item.ItemName || "",
+      itemDescription: item.ItemDescription || "",
+      code: item.Code || "",
+      qty: item.Quantity || 0,
+      units: item.Units || "pcs",
+      price: item.Price || 0,
+      tax: item.Tax || "0%",
+    }));
+  };
+
+  // Handle PDF download
+  const handleDownloadPDF = () => {
+    try {
+      // Create a temporary div to hold the PDF content
+      const printContent = document.querySelector('.pdf-template-content');
+      
+      if (!printContent) {
+        showToast("PDF content not ready for download", "error");
+        return;
+      }
+
+      // Open print dialog which allows saving as PDF
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Quotation QT-${selectedQuotationForPreview?.QId}</title>
+            <style>
+              @media print {
+                body { margin: 0; }
+                .no-print { display: none !important; }
+              }
+              body {
+                font-family: Arial, sans-serif;
+                line-height: 1.4;
+                color: #333;
+              }
+              .pdf-container {
+                max-width: 210mm;
+                margin: 0 auto;
+                padding: 20px;
+                background: white;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+              }
+              th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+              }
+              th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+              }
+              .header-section {
+                margin-bottom: 20px;
+                padding: 15px;
+                border: 1px solid #ddd;
+              }
+              .totals-section {
+                margin-top: 20px;
+                text-align: right;
+              }
+              .company-header {
+                text-align: center;
+                margin-bottom: 30px;
+                border-bottom: 2px solid #1890ff;
+                padding-bottom: 15px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="pdf-container">
+              ${printContent.innerHTML}
+            </div>
+          </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+      printWindow.focus();
+      
+      // Wait for content to load then trigger print
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+      
+      showToast("PDF download initiated", "success");
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+      showToast("Failed to download PDF", "error");
+    }
   };
 
   // Handle delete
@@ -504,6 +686,7 @@ const QuotationOverview = () => {
           }}
         >
           <AgGridReact
+            
             ref={gridRef}
             rowData={filteredQuotations}
             columnDefs={columnDefs}
@@ -578,6 +761,82 @@ const QuotationOverview = () => {
             </Select>
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/* PDF Preview Modal */}
+      <Modal
+        title={
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <EyeOutlined style={{ marginRight: 8, color: "#1890ff" }} />
+            <span>Quotation Preview - {selectedQuotationForPreview?.QId}</span>
+          </div>
+        }
+        open={isPDFModalVisible}
+        onCancel={() => {
+          setIsPDFModalVisible(false);
+          setSelectedQuotationForPreview(null);
+          setQuotationItems([]);
+        }}
+        width="90vw"
+        style={{ top: 20 }}
+        footer={[
+          <Button
+            key="download"
+            type="primary"
+            icon={<DownloadOutlined />}
+            onClick={handleDownloadPDF}
+            disabled={loadingItems || !selectedQuotationForPreview}
+            style={{ 
+              backgroundColor: "#52c41a", 
+              borderColor: "#52c41a",
+              marginRight: 8 
+            }}
+          >
+            Download PDF
+          </Button>,
+          <Button
+            key="close"
+            onClick={() => {
+              setIsPDFModalVisible(false);
+              setSelectedQuotationForPreview(null);
+              setQuotationItems([]);
+            }}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        {loadingItems ? (
+          <div style={{ textAlign: "center", padding: "40px" }}>
+            <div>Loading quotation details...</div>
+          </div>
+        ) : selectedQuotationForPreview ? (
+          <div style={{ maxHeight: "80vh", overflow: "auto" }}>
+            <div className="pdf-template-content">
+              <PDFTemplate
+                selectedCustomer={selectedQuotationForPreview.Customer}
+                selectedSupplier={selectedQuotationForPreview.Supplier}
+                selectedEnquiry={selectedQuotationForPreview.Enquiry}
+                quotationId={selectedQuotationForPreview.QId}
+                quotationDate={
+                  selectedQuotationForPreview.CreatedAt
+                    ? new Date(selectedQuotationForPreview.CreatedAt)
+                        .toISOString()
+                        .split("T")[0]
+                    : ""
+                }
+                tableData={getTableDataForPDF()}
+                calculateTotalBeforeTax={calculateTotalBeforeTax}
+                calculateTotalTax={calculateTotalTax}
+                calculateTotalAfterTax={calculateTotalAfterTax}
+                comments={selectedQuotationForPreview.Comments || ""}
+                emailRecipients={selectedQuotationForPreview.EmailRecipient || ""}
+                attachments={selectedQuotationForPreview.Attachments || ""}
+                signature={selectedQuotationForPreview.Signature || ""}
+              />
+            </div>
+          </div>
+        ) : null}
       </Modal>
     </div>
   );
