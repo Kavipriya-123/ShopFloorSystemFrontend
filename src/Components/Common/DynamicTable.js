@@ -1,7 +1,9 @@
 import { Cross, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
-const DynamicTable = ({ onDataChange }) => {
+const DynamicTable = ({ onDataChange, initialData = [] }) => {
+  const hasInitialized = useRef(false);
+  const originalItems = useRef([]); // Store original items from database
   const [rows, setRows] = useState([
     {
       id: 1,
@@ -13,15 +15,68 @@ const DynamicTable = ({ onDataChange }) => {
       price: "",
       tax: "",
       preTaxPrice: "",
+      isNew: true, // Track if this is a new item
+      originalIndex: null, // Track original database ID/index
+      isModified: false, // Track if existing item was modified
     },
   ]);
 
-  // Notify parent component whenever rows change
+  // Initialize with data when initialData prop changes
+  useEffect(() => {
+    if (initialData && initialData.length > 0 && !hasInitialized.current) {
+      // Store original items for tracking changes
+      originalItems.current = initialData.map((item, index) => ({
+        ...item,
+        originalIndex: index,
+      }));
+
+      // Only initialize once when we first receive initial data
+      const initializedRows = initialData.map((item, index) => ({
+        id: index + 1,
+        itemName: item.itemName || "",
+        itemDescription: item.itemDescription || "",
+        code: item.code || "",
+        qty: item.qty || "",
+        units: item.units || "",
+        price: item.price || "",
+        tax: item.tax || "",
+        preTaxPrice: "",
+        isNew: false, // These are existing items from database
+        originalIndex: index, // Track original position/ID
+        isModified: false,
+        dbId: item.ItemId || item.id || item.dbId, // Store database ID if available
+      }));
+      setRows(initializedRows);
+      hasInitialized.current = true;
+    }
+  }, [initialData]);
+
+  // Notify parent component whenever rows change with change tracking
   useEffect(() => {
     if (onDataChange) {
-      onDataChange(rows);
+      // Separate items by their change type
+      const newItems = rows.filter(
+        (row) => row.isNew && row.itemName && row.itemName.trim()
+      );
+      const modifiedItems = rows.filter((row) => !row.isNew && row.isModified);
+      const deletedItems = originalItems.current.filter(
+        (originalItem) =>
+          !rows.some((row) => row.originalIndex === originalItem.originalIndex)
+      );
+
+      // Send both the current rows and change tracking info
+      const changeData = {
+        allRows: rows,
+        changes: {
+          new: newItems,
+          modified: modifiedItems,
+          deleted: deletedItems,
+        },
+      };
+
+      onDataChange(rows, changeData);
     }
-  }, [rows, onDataChange]);
+  }, [rows]); // Removed onDataChange from dependencies to prevent infinite loop
 
   // Check if all existing rows have item names
   const canAddNewRow = () => {
@@ -49,6 +104,10 @@ const DynamicTable = ({ onDataChange }) => {
       price: "",
       tax: "",
       preTaxPrice: "",
+      isNew: true, // Mark as new item
+      originalIndex: null, // No original index for new items
+      isModified: false,
+      dbId: null, // No database ID yet
     };
     setRows([...rows, newRow]);
   };
@@ -56,13 +115,25 @@ const DynamicTable = ({ onDataChange }) => {
   const removeRow = (indexToRemove) => {
     if (rows.length > 1) {
       const updatedRows = rows.filter((_, index) => index !== indexToRemove);
-      setRows(updatedRows);
+      // Re-assign IDs to maintain sequential order
+      const reindexedRows = updatedRows.map((row, index) => ({
+        ...row,
+        id: index + 1,
+      }));
+      setRows(reindexedRows);
     }
   };
 
   const handleChange = (index, field, value) => {
     const updatedRows = [...rows];
+    const oldValue = updatedRows[index][field];
     updatedRows[index][field] = value;
+
+    // Mark as modified if it's an existing item and the value actually changed
+    if (!updatedRows[index].isNew && oldValue !== value) {
+      updatedRows[index].isModified = true;
+    }
+
     setRows(updatedRows);
   };
 

@@ -35,6 +35,7 @@ import QuotationOverview from "./Pages/Quotations/QuotationsOverview";
 import NewQuotation from "./Pages/Quotations/NewQuotation";
 import ExcelParser from "./Pages/Excel/ExcelParser";
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
+import EditQuotation from "./Pages/Quotations/EditQuotation";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -250,6 +251,17 @@ function App() {
             <Layout>
               <NewQuotation></NewQuotation>
               {/* <PDFTemplate></PDFTemplate> */}
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/quotation/edit"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <EditQuotation></EditQuotation>
             </Layout>
           </ProtectedRoute>
         }
