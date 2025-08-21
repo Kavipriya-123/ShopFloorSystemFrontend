@@ -47,12 +47,10 @@ const Sidebar = () => {
         pages: [
           { icon: Building2, label: "Departments Overview", starred: true },
           { icon: Users, label: "Employees Overview", starred: true },
-          
         ],
         actions: [
           { icon: Building2, label: "Create new Department", starred: true },
           { icon: Users, label: "Create new Employee", starred: true },
-          
         ],
       },
     },
@@ -132,7 +130,6 @@ const Sidebar = () => {
         ],
       },
     },
-    
   ];
 
   const handleMenuClick = (item) => {
@@ -328,7 +325,7 @@ const Sidebar = () => {
           } else if (page.label === "PRF Overview") {
             navigate("/purchase-request");
           } else if (page.label === "Purchase Order Overview") {
-            navigate("/purchase-order");
+            navigate("/purchase-from-customer/overview");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -408,11 +405,11 @@ const Sidebar = () => {
             navigate("/BOM/create");
           } else if (action.label === "Create new MBOM") {
             navigate("/MBOM/Overview");
-          }  else if (action.label === "Create new Department") {
+          } else if (action.label === "Create new Department") {
             navigate("/department");
-          }  else if (action.label === "Create new Employee") {
+          } else if (action.label === "Create new Employee") {
             navigate("/employee");
-          }  else if (action.label === "Register an enquiry request") {
+          } else if (action.label === "Register an enquiry request") {
             navigate("/enquiryOverview");
           } else if (action.label === "Review enquiry request") {
             navigate("/enquiryOverview");
@@ -426,7 +423,7 @@ const Sidebar = () => {
             navigate("/purchase-request");
           } else if (action.label === "Create new Purchase Order") {
             navigate("/purchase-order");
-          }else if (action.label === "Create new Product") {
+          } else if (action.label === "Create new Product") {
             navigate("/product");
           } else if (action.onClick) {
             action.onClick();

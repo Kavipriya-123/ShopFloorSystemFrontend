@@ -36,6 +36,8 @@ import NewQuotation from "./Pages/Quotations/NewQuotation";
 import ExcelParser from "./Pages/Excel/ExcelParser";
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
+import PurchaseOrderOverview from "./Pages/PurchaseOrderFromCustomer/Overview";
+import NewPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/New";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -263,6 +265,35 @@ function App() {
             <Layout>
               <EditQuotation></EditQuotation>
             </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purchase-from-customer/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <PurchaseOrderOverview></PurchaseOrderOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/purchase-from-customer/create"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <NewPurchaseOrder></NewPurchaseOrder>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/purchase-from-customer/edit"
+        element={
+          <ProtectedRoute>
+            <Layout></Layout>
           </ProtectedRoute>
         }
       />
