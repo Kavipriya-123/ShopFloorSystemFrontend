@@ -43,7 +43,7 @@
 //   const { isAuthenticated } = useAuth();
 
 //   return (
-     
+
 //     <Routes>
 //       {/* Default route → redirect based on authentication */}
 //       <Route
@@ -280,8 +280,6 @@
 
 // export default App;
 
-
-
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -293,7 +291,6 @@ import Dashboard from "./Pages/Dashboard/Dashboard";
 import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
-
 
 import EmployeeManagement from "./Components/Employee";
 
@@ -319,16 +316,16 @@ import NewQuotation from "./Pages/Quotations/NewQuotation";
 import ExcelParser from "./Pages/Excel/ExcelParser";
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
-
+import PurchaseOrderOverview from "./Pages/PurchaseOrderFromCustomer/Overview";
+import NewPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/New";
 
 import ServiceWorkOrder from "./Components/ServiceWorkOrder";
 import ProductWorkOrder from "./Components/ProductWorkOrder";
 
-import { ThemeProvider } from './Contexts/ThemeContext';
-import './Styles/Theme.css';
+import { ThemeProvider } from "./Contexts/ThemeContext";
+import "./Styles/Theme.css";
 
 const AppRoutes = () => {
-
   const { isAuthenticated } = useAuth();
 
   return (
@@ -548,7 +545,7 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/service-work-order"    
+        path="/service-work-order"
         element={
           <ProtectedRoute>
             <Layout>
@@ -559,12 +556,41 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/product-work-order"    
+        path="/product-work-order"
         element={
           <ProtectedRoute>
             <Layout>
               <ProductWorkOrder />
             </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purchase-from-customer/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <PurchaseOrderOverview></PurchaseOrderOverview>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/purchase-from-customer/create"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <NewPurchaseOrder></NewPurchaseOrder>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/purchase-from-customer/edit"
+        element={
+          <ProtectedRoute>
+            <Layout></Layout>
           </ProtectedRoute>
         }
       />
