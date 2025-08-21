@@ -294,7 +294,6 @@ import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
 
-import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid";
 
 import EmployeeManagement from "./Components/Employee";
 
@@ -321,11 +320,15 @@ import ExcelParser from "./Pages/Excel/ExcelParser";
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
 
+
+import ServiceWorkOrder from "./Components/ServiceWorkOrder";
+import ProductWorkOrder from "./Components/ProductWorkOrder";
+
 import { ThemeProvider } from './Contexts/ThemeContext';
 import './Styles/Theme.css';
 
-// Create a separate component for routes to use useAuth hook inside ThemeProvider
 const AppRoutes = () => {
+
   const { isAuthenticated } = useAuth();
 
   return (
@@ -429,17 +432,6 @@ const AppRoutes = () => {
           <ProtectedRoute>
             <Layout>
               <RegisterOverview></RegisterOverview>
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/work-order"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <WorkOrderGrid />
             </Layout>
           </ProtectedRoute>
         }
@@ -550,6 +542,28 @@ const AppRoutes = () => {
           <ProtectedRoute>
             <Layout>
               <EditQuotation></EditQuotation>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/service-work-order"    
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ServiceWorkOrder />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/product-work-order"    
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ProductWorkOrder />
             </Layout>
           </ProtectedRoute>
         }
