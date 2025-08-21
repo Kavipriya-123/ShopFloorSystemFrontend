@@ -16,8 +16,9 @@ import {
   Tooltip,
   Select,
   Tag,
-  DatePicker,
-  InputNumber,
+  AutoComplete,
+  Spin,
+  message,
 } from "antd";
 import {
   PlusOutlined,
@@ -37,14 +38,19 @@ const { Option } = Select;
 const { TextArea } = Input;
 
 const API_URL = "http://localhost:8090/customers";
+const PINCODE_API_URL = "http://localhost:8090/customers/pincodes";
 
 const CustomerManagement = () => {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [pincodeLoading, setPincodeLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [form] = Form.useForm();
   const [editingId, setEditingId] = useState(null);
   const [filteredCustomers, setFilteredCustomers] = useState([]);
+  const [pincodeOptions, setPincodeOptions] = useState([]);
+  const [stateOptions, setStateOptions] = useState([]);
+  const [pincodeData, setPincodeData] = useState({}); // Store pincode data for validation
   const gridRef = useRef();
 
   // Toast configuration
@@ -58,6 +64,80 @@ const CustomerManagement = () => {
       draggable: true,
       progress: undefined,
     });
+  };
+
+  // Fetch pincodes from API
+  const fetchPincodes = useCallback(async (searchText = "") => {
+    setPincodeLoading(true);
+    try {
+      const response = await axios.get(
+        `${PINCODE_API_URL}${searchText ? `?search=${searchText}` : ""}`
+      );
+      const options = response.data.data.map((pincode) => ({
+        value: pincode.Pincode,
+        label: `${pincode.Pincode} - ${pincode.Location}`,
+        pincode: pincode.Pincode,
+        location: pincode.Location,
+        state: pincode.State,
+      }));
+      setPincodeOptions(options);
+      
+      // Create a mapping of pincodes to their data for validation
+      const pincodeMap = {};
+      response.data.data.forEach(pincode => {
+        pincodeMap[pincode.Pincode] = {
+          location: pincode.Location,
+          state: pincode.State
+        };
+      });
+      setPincodeData(pincodeMap);
+      
+      // Extract unique states for the dropdown
+      const uniqueStates = [...new Set(response.data.data.map(item => item.State))];
+      setStateOptions(uniqueStates.map(state => ({
+        value: state,
+        label: state
+      })));
+    } catch (error) {
+      console.error("Error fetching pincodes:", error);
+    } finally {
+      setPincodeLoading(false);
+    }
+  }, []);
+
+  // Handle pincode search
+  const handlePincodeSearch = (value) => {
+    if (value) {
+      fetchPincodes(value);
+    } else {
+      fetchPincodes();
+    }
+  };
+
+  // Handle pincode selection
+  const handlePincodeSelect = (value, option) => {
+    // Extract location and state from the selected pincode option
+    if (option) {
+      form.setFieldsValue({
+        CustomerLocation: option.location,
+        State: option.state,
+        Pincode: option.pincode,
+      });
+    }
+  };
+
+  // Custom validator for pincode
+  const validatePincode = (_, value) => {
+    if (!value) {
+      return Promise.reject(new Error('Please select a pincode!'));
+    }
+    
+    // Check if the pincode exists in our pincode data
+    if (!pincodeData[value]) {
+      return Promise.reject(new Error('Please select a valid pincode from the list!'));
+    }
+    
+    return Promise.resolve();
   };
 
   // Enhanced column definitions for AG-Grid
@@ -109,6 +189,45 @@ const CustomerManagement = () => {
     {
       headerName: "CONTACT",
       field: "ContactNumber",
+      flex: 1,
+      minWidth: 140,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+    },
+    {
+      headerName: "STATE",
+      field: "State",
+      flex: 1,
+      minWidth: 140,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+    },
+    {
+      headerName: "PINCODE",
+      field: "Pincode",
+      flex: 1,
+      minWidth: 140,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+    },
+    {
+      headerName: "BILLING ADDRESS",
+      field: "BillingAddress",
       flex: 1,
       minWidth: 140,
       cellClass: "vertical-middle text-monospace",
@@ -252,7 +371,9 @@ const CustomerManagement = () => {
         (customer.CustomerLocation || "")
           .toLowerCase()
           .includes(value.toLowerCase()) ||
-        (customer.ContactNumber || "").includes(value)
+        (customer.ContactNumber || "").includes(value) ||
+        (customer.State || "").toLowerCase().includes(value.toLowerCase()) ||
+        (customer.Pincode || "").includes(value)
     );
     setFilteredCustomers(filtered);
   };
@@ -261,6 +382,12 @@ const CustomerManagement = () => {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+
+      // Additional validation to ensure pincode is from the list
+      if (!pincodeData[values.Pincode]) {
+        message.error('Please select a valid pincode from the list!');
+        return;
+      }
 
       setLoading(true);
       if (editingId) {
@@ -296,6 +423,9 @@ const CustomerManagement = () => {
       ContactNumber: customer.ContactNumber,
       Email: customer.Email,
       Remarks: customer.Remarks,
+      BillingAddress: customer.BillingAddress,
+      State: customer.State,
+      Pincode: customer.Pincode,
     });
     setIsModalVisible(true);
   };
@@ -320,6 +450,12 @@ const CustomerManagement = () => {
     setIsModalVisible(false);
     form.resetFields();
     setEditingId(null);
+  };
+
+  // Handle modal open
+  const handleModalOpen = () => {
+    setIsModalVisible(true);
+    fetchPincodes(); // Fetch pincodes when modal opens
   };
 
   // Initial data fetch
@@ -374,7 +510,7 @@ const CustomerManagement = () => {
           align-items:center;
           gap:8px;
         }
-        .custom-ag-theme .ag-filter select.ag-select {
+                .custom-ag-theme .ag-filter select.ag-select {
           height: 36px !important;
           padding: 6px 10px !important;
           border-radius: 6px;
@@ -476,7 +612,7 @@ const CustomerManagement = () => {
                 <Button
                   type="primary"
                   icon={<PlusOutlined />}
-                  onClick={() => setIsModalVisible(true)}
+                  onClick={handleModalOpen}
                   size="large"
                   style={{
                     backgroundColor: "#13c2c2",
@@ -493,7 +629,7 @@ const CustomerManagement = () => {
           </Row>
         }
         headStyle={{
-          borderBottom: "1px solid #f0f0f0",
+          borderBottom: "1px solid ",
           backgroundColor: "#ffffff",
           padding: "16px 24px",
         }}
@@ -635,6 +771,46 @@ const CustomerManagement = () => {
             </Col>
           </Row>
 
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item
+                name="State"
+                label={<span style={{ fontWeight: 500 }}>State</span>}
+                rules={[{ required: true, message: "Please select state!" }]}
+              >
+                <Select
+                  placeholder="Select state"
+                  style={{ width: "100%" }}
+                  allowClear
+                  options={stateOptions}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="Pincode"
+                label={<span style={{ fontWeight: 500 }}>Pincode</span>}
+                rules={[
+                  { required: true, message: "Please select a valid pincode!" },
+                  { validator: validatePincode }
+                ]}
+              >
+                <AutoComplete
+                  options={pincodeOptions}
+                  placeholder="Search and select pincode"
+                  onSearch={handlePincodeSearch}
+                  onSelect={handlePincodeSelect}
+                  filterOption={(inputValue, option) =>
+                    option.label.toLowerCase().includes(inputValue.toLowerCase())
+                  }
+                  notFoundContent={pincodeLoading ? <Spin size="small" /> : "No pincodes found"}
+                  style={{ width: "100%" }}
+                  allowClear
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
           <Form.Item
             name="Email"
             label={<span style={{ fontWeight: 500 }}>Email (Optional)</span>}
@@ -643,8 +819,16 @@ const CustomerManagement = () => {
             <Input placeholder="e.g. contact@abccorp.com" style={{ borderRadius: 4 }} />
           </Form.Item>
 
+          <Form.Item
+            name="BillingAddress"
+            label={<span style={{ fontWeight: 500 }}>Billing Address</span>}
+            rules={[{ required: true, message: "Please input billing address!" }]}
+          >
+            <TextArea rows={3} placeholder="Complete billing address" style={{ borderRadius: 4 }} />
+          </Form.Item>
+
           <Form.Item name="Remarks" label={<span style={{ fontWeight: 500 }}>Remarks (Optional)</span>}>
-            <TextArea rows={4} placeholder="Any additional notes about this customer" style={{ borderRadius: 4 }} />
+            <TextArea rows={3} placeholder="Any additional notes about this customer" style={{ borderRadius: 4 }} />
           </Form.Item>
         </Form>
       </Modal>

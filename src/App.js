@@ -10,7 +10,6 @@ import { Layout } from "./Components/Layout";
 import { useAuth } from "./Auth/AuthforJWT";
 import CustomerManagement from "./Components/Customer";
 
-import WorkOrderGrid from "./Components/Workorder/WorkOrderGrid";
 
 import EmployeeManagement from "./Components/Employee";
 
@@ -37,6 +36,8 @@ import ExcelParser from "./Pages/Excel/ExcelParser";
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
 
+import ServiceWorkOrder from "./Components/ServiceWorkOrder";
+import ProductWorkOrder from "./Components/ProductWorkOrder";
 function App() {
   const { isAuthenticated } = useAuth();
 
@@ -147,17 +148,6 @@ function App() {
       />
 
       <Route
-        path="/work-order"
-        element={
-          <ProtectedRoute>
-            <Layout>
-              <WorkOrderGrid />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
         path="/employee"
         element={
           <ProtectedRoute>
@@ -262,6 +252,28 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <EditQuotation></EditQuotation>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/service-work-order"    
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ServiceWorkOrder />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/product-work-order"    
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ProductWorkOrder />
             </Layout>
           </ProtectedRoute>
         }
