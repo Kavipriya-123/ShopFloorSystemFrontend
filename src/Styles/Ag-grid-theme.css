@@ -1,0 +1,29 @@
+/* Light Theme Variables */
+.ag-theme-alpine[data-theme='light'] {
+  --ag-background-color: #ffffff;
+  --ag-foreground-color: #181d1f;
+  --ag-border-color: #e2e8f0;
+  --ag-header-background-color: #f8fafc;
+  --ag-odd-row-background-color: #fafafa;
+  --ag-row-border-color: #e2e8f0;
+  --ag-header-foreground-color: #334155;
+  --ag-cell-horizontal-padding: 1rem;
+  --ag-selected-row-background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Dark Theme Variables */
+.ag-theme-alpine[data-theme='dark'] {
+  --ag-background-color: #1a1d1e;
+  --ag-foreground-color: #e2e8f0;
+  --ag-border-color: #2d3748;
+  --ag-header-background-color: #1f2937;
+  --ag-odd-row-background-color: #1f2937;
+  --ag-row-border-color: #2d3748;
+  --ag-header-foreground-color: #e2e8f0;
+  --ag-cell-horizontal-padding: 1rem;
+  --ag-selected-row-background-color: rgba(255, 255, 255, 0.1);
+  
+  /* Additional dark theme customizations */
+  --ag-header-column-separator-color: #2d3748;
+  --ag-row-hover-color: rgba(255, 255, 255, 0.1);
+} 

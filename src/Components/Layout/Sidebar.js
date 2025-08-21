@@ -122,11 +122,31 @@ const Sidebar = () => {
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
           { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: FileText, label: "Product Overview", starred: true },
+          {
+            icon: FileText,
+            label: "Product Work Order Overview",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Service Work Order Overview",
+            starred: true,
+          },
         ],
         actions: [
           { icon: FileText, label: "Create new BOM", starred: true },
           { icon: FileText, label: "Create new MBOM", starred: true },
           { icon: FileText, label: "Create new Product", starred: true },
+          {
+            icon: FileText,
+            label: "Create new ProductWorkOrder",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Create new ServiceWorkOrder",
+            starred: true,
+          },
         ],
       },
     },
@@ -326,6 +346,10 @@ const Sidebar = () => {
             navigate("/purchase-request");
           } else if (page.label === "Purchase Order Overview") {
             navigate("/purchase-from-customer/overview");
+          } else if (page.label === "Product Work Order Overview") {
+            navigate("/product-work-order");
+          } else if (page.label === "Service Work Order Overview") {
+            navigate("/service-work-order");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -425,6 +449,10 @@ const Sidebar = () => {
             navigate("/purchase-order");
           } else if (action.label === "Create new Product") {
             navigate("/product");
+          } else if (action.label === "Create new ProductWorkOrder") {
+            navigate("/product-work-order");
+          } else if (action.label === "Create new ServiceWorkOrder") {
+            navigate("/service-work-order");
           } else if (action.onClick) {
             action.onClick();
           }
