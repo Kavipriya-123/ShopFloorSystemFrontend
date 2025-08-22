@@ -22,6 +22,8 @@ const ServiceWorkOrderPDF = ({workOrderData}) => {
   const workOrderRef = useRef(null);
   const [librariesLoaded, setLibrariesLoaded] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [signatureName, setSignatureName] = useState(workOrderData.approval.name || "");
+  const [fontFamily, setFontFamily] = useState("Arial");
 
   // --- Dynamically load external libraries & CSS ---
   useEffect(() => {
@@ -101,7 +103,7 @@ const ServiceWorkOrderPDF = ({workOrderData}) => {
             pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
             heightLeft -= pdf.internal.pageSize.getHeight();
         }
-        pdf.save(`WorkOrder-${workOrderData.workOrder.poNo.split('/').pop()}.pdf`);
+        pdf.save(`ServiceWorkOrder-${workOrderData.workOrder.woNo}.pdf`);
     }).catch(err => {
         console.error("Error generating PDF:", err);
         setNotification({ type: 'danger', message: 'An error occurred while generating the PDF.' });
@@ -155,9 +157,10 @@ const ServiceWorkOrderPDF = ({workOrderData}) => {
             </header>
             <section className="row mb-4">
                 <div className="col-md-6">
-                    <p className="mb-1"><strong>PO No:</strong> {workOrderData.workOrder.poNo}</p>
+                    <p className="mb-1"><strong>Work Order#:</strong> {workOrderData.workOrder.woNo}</p>
                     <p className="mb-1"><strong>Date:</strong> {workOrderData.workOrder.date}</p>
-                    <p className="mb-1"><strong>Reference:</strong> {workOrderData.workOrder.reference}</p>
+                    <p className="mb-1"><strong>Reference#:</strong> {workOrderData.workOrder.reference}</p>
+                    <p className="mb-1"><strong>Terms:</strong> 100% Advance</p>
                     <p className="mb-1"><strong>HSN/SAC:</strong> {workOrderData.workOrder.hsnSac}</p>
                 </div>
                 <div className="col-md-6">
@@ -228,23 +231,53 @@ const ServiceWorkOrderPDF = ({workOrderData}) => {
                 </div>
             </section>
             <footer className="row mt-4 pt-4 border-top">
-                <div className="col-md-6">
-                    <h4 className="fw-bold fs-6 mb-2">Bank Details:</h4>
-                    {workOrderData.otherInfo.bankDetails.map((detail, i) => <p key={i} className="mb-1">{detail}</p>)}
-                    <h4 className="fw-bold fs-6 mt-3 mb-2">Terms & Conditions:</h4>
-                    <ul className="list-unstyled ps-3">
-                      {workOrderData.otherInfo.termsAndConditions.map((term, i) => <li key={i}>- {term}</li>)}
-                    </ul>
+            <div className="col-md-6">
+                <h4 className="fw-bold fs-6 mb-2">Bank Details:</h4>
+                {workOrderData.otherInfo.bankDetails.map((detail, i) => <p key={i} className="mb-1">{detail}</p>)}
+                <h4 className="fw-bold fs-6 mt-3 mb-2">Terms & Conditions:</h4>
+                <ul className="list-unstyled ps-3">
+                {workOrderData.otherInfo.termsAndConditions.map((term, i) => <li key={i}>- {term}</li>)}
+                </ul>
+            </div>
+
+            <div className="col-md-6 d-flex flex-column justify-content-between align-items-end">
+                <p className="fw-bold">For {workOrderData.company.name}</p>
+                <div className="text-center">
+
+                {/* Input + Font Selector */}
+                <div className="no-print" data-html2canvas-ignore="true">
+                <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="Type your signature name"
+                    value={signatureName}
+                    onChange={(e) => setSignatureName(e.target.value)}
+                />
+                <select
+                    className="form-select mb-3"
+                    value={fontFamily}
+                    onChange={(e) => setFontFamily(e.target.value)}
+                >
+                    <option value="Arial">Arial</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Cursive">Cursive</option>
+                    <option value="Fantasy">Fantasy</option>
+                </select>
                 </div>
-                <div className="col-md-6 d-flex flex-column justify-content-between align-items-end">
-                    <p className="fw-bold">For {workOrderData.company.name}</p>
-                    <div className="text-center">
-                        <img src={workOrderData.approval.signatureUrl} alt="Signature" />
-                        <p className="fw-bold mt-2 mb-0">{workOrderData.approval.name}</p>
-                        <p className="text-muted small">{workOrderData.approval.title}</p>
-                        <p className="mt-3 text-muted fst-italic">{workOrderData.approval.whatsappApproval}</p>
-                    </div>
+                {/* Preview */}
+                <p
+                    className="fw-bold mt-2 mb-0"
+                    style={{ fontFamily, fontSize: "1.2rem", minHeight: "2rem" }}
+                >
+                    {signatureName || "Your Signature"}
+                </p>
+                <p className="text-muted small">{workOrderData.approval.title}</p>
+                <p className="mt-3 text-muted fst-italic">{workOrderData.approval.whatsappApproval}</p>
                 </div>
+            </div>
             </footer>
         </div>
       </div>

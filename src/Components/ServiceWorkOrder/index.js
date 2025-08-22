@@ -183,12 +183,12 @@ const ServiceWorkOrder = () => {
       company: { name: 'Velankani Information Systems Private Limited - Projects', logoUrl: logo, address: ['#43, Electronic City,', 'Hosur Road, Bangalore - 560100', 'Karnataka, India'], gstin: '29AAACV3263F1ZF' },
       workOrder: { 
           title: 'Work Order', 
-          poNo: purchaseOrder.PurchaseOrderNo ? `VISPL/Projects/PO/2024-25/${String(purchaseOrder.PurchaseOrderNo).padStart(4, '0')}` : 'N/A', 
+          woNo: workOrder.WorkOrderNo ? `WO/VISPLP/${String(workOrder.WorkOrderNo).padStart(4, '0')}` : 'N/A', 
           date: dayjs(workOrder.CreatedAt).format('DD/MM/YYYY'), 
           reference: `VISPL/RFQ/2024-25/AIESPL/${workOrder.QuotationId || 'N/A'}`, 
           hsnSac: workOrder.Hsn_SacCode, 
-          placeOfSupply: 'Karnataka (29)', 
-          contactPerson: 'Deepak Kumar', // Default value
+          placeOfSupply: customer.CustomerLocation || 'N/A', 
+          contactPerson: customer.CustomerName || 'N/A',
           costCenterCode: workOrder.CostCenterCode, 
           currency: workOrder.Currency 
       },
