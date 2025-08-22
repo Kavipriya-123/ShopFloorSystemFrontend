@@ -67,14 +67,16 @@ const Sidebar = () => {
         pages: [
           { icon: FileText, label: "Customer Overview", starred: true },
           { icon: FileText, label: "Supplier Overview", starred: true },
-          { icon: FileText, label: "PRF Overview", starred: true },
-          { icon: FileText, label: "Purchase Order Overview", starred: true },
+          { icon: FileText, label: "External PRF Overview", starred: true },
+          { icon: FileText, label: "Internal Purchase Order Overview", starred: true },
+          { icon: FileText, label: "External Purchase Order Overview", starred: true },
         ],
         actions: [
           { icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
-          { icon: FileText, label: "Create new PRF", starred: true },
-          { icon: FileText, label: "Create new Purchase Order", starred: true },
+          { icon: FileText, label: "Create new External PRF", starred: true },
+          { icon: FileText, label: "Create new Internal Purchase Order", starred: true },
+          { icon: FileText, label: "Create new External Purchase Order", starred: true },
         ],
       },
     },
@@ -342,9 +344,11 @@ const Sidebar = () => {
             navigate("/customer");
           } else if (page.label === "Supplier Overview") {
             navigate("/supplier");
-          } else if (page.label === "PRF Overview") {
-            navigate("/purchase-request");
-          } else if (page.label === "Purchase Order Overview") {
+          } else if (page.label === "External PRF Overview") {
+            navigate("/external-purchase-request");
+          } else if (page.label === "External Purchase Order Overview") {
+            navigate("/external-purchase-order");
+          } else if (page.label === "Internal Purchase Order Overview") {
             navigate("/purchase-from-customer/overview");
           } else if (page.label === "Product Work Order Overview") {
             navigate("/product-work-order");
@@ -445,9 +449,11 @@ const Sidebar = () => {
             navigate("/supplier");
           } else if (action.label === "Create new PRF") {
             navigate("/purchase-request");
-          } else if (action.label === "Create new Purchase Order") {
-            navigate("/purchase-order");
-          } else if (action.label === "Create new Product") {
+          } else if (action.label === "Create new Internal Purchase Order") {
+            navigate("/purchase-from-customer/overview");
+          }else if (action.label === "Create new External Purchase Order") {
+            navigate("/external-purchase-order");
+          }  else if (action.label === "Create new Product") {
             navigate("/product");
           } else if (action.label === "Create new ProductWorkOrder") {
             navigate("/product-work-order");
