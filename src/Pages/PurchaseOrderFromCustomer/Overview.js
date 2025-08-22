@@ -35,6 +35,10 @@ import dayjs from "dayjs";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useNavigate } from "react-router-dom";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import { Files, Download } from "lucide-react";
+import PurchaseOrderPDFTemplate from "../../Components/PurchaseOrderFromCustomer/PurchaseOrderPDFTemplate";
 
 import { ModuleRegistry, AllCommunityModule } from "ag-grid-community";
 
@@ -57,6 +61,9 @@ const PurchaseOrderOverview = () => {
   const [quotations, setQuotations] = useState([]);
   const [loadingQuotations, setLoadingQuotations] = useState(false);
   const gridRef = useRef();
+  const [isPDFModalVisible, setIsPDFModalVisible] = useState(false);
+  const [pdfData, setPdfData] = useState({ purchaseOrder: null, items: [] });
+  const [loadingPDF, setLoadingPDF] = useState(false);
 
   // Toast configuration
   const showToast = (message, type = "success") => {
@@ -272,7 +279,7 @@ const PurchaseOrderOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.Creator?.EmployeeName;
-        const createdBy = params.data?.CreatedBy;
+        const createdBy = params.data?.Creator.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#666" }} />
@@ -296,7 +303,7 @@ const PurchaseOrderOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.DealOwnerEmployee?.EmployeeName;
-        const dealOwner = params.data?.DealOwner;
+        const dealOwner = params.data?.DealOwnerEmployee.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#162c53ff" }} />
@@ -414,9 +421,100 @@ const PurchaseOrderOverview = () => {
   };
 
   // Handle preview
-  const handlePreview = (purchaseOrder) => {
+  const handlePreview = async (purchaseOrder) => {
     console.log("Preview purchase order:", purchaseOrder);
-    showToast(`Preview functionality for PO ${purchaseOrder.PoId}`, "info");
+    setLoadingPDF(true);
+
+    try {
+      // Fetch items associated with this purchase order using the correct endpoint
+      const itemsResponse = await axios.get(
+        `http://localhost:8090/items/purchaseorder/${purchaseOrder.PoId}`
+      );
+
+      console.log("Raw items response:", itemsResponse);
+      console.log("Items response data:", itemsResponse.data);
+
+      // Handle different possible response structures
+      let items = [];
+      if (Array.isArray(itemsResponse.data)) {
+        items = itemsResponse.data;
+      } else if (
+        itemsResponse.data?.data &&
+        Array.isArray(itemsResponse.data.data)
+      ) {
+        items = itemsResponse.data.data;
+      } else if (
+        itemsResponse.data?.items &&
+        Array.isArray(itemsResponse.data.items)
+      ) {
+        items = itemsResponse.data.items;
+      } else {
+        console.warn(
+          "Unexpected items response structure:",
+          itemsResponse.data
+        );
+        items = [];
+      }
+
+      console.log("Processed items for PO:", items);
+
+      // Set PDF data and show modal
+      setPdfData({
+        purchaseOrder: purchaseOrder,
+        items: items,
+      });
+      setIsPDFModalVisible(true);
+    } catch (error) {
+      console.error("Error fetching purchase order items:", error);
+      showToast("Failed to load purchase order details", "error");
+    } finally {
+      setLoadingPDF(false);
+    }
+  };
+
+  // Function to download PDF
+  const handleDownloadPDF = async () => {
+    const pdfElement = document.getElementById("pdf-template-content");
+    if (!pdfElement) {
+      alert("PDF template not found. Please try again.");
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(pdfElement, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+        height: pdfElement.scrollHeight,
+        width: pdfElement.scrollWidth,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+
+      const pdfWidth = 210;
+      const pdfHeight = 297;
+
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      pdf.addImage(imgData, "PNG", 0, 0, imgWidth * ratio, imgHeight * ratio);
+
+      const fileName = `purchase-order-${
+        pdfData.purchaseOrder?.PoId || "unknown"
+      }.pdf`;
+      pdf.save(fileName);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      alert("Error generating PDF. Please try again.");
+    }
   };
 
   // Handle delete
@@ -431,21 +529,15 @@ const PurchaseOrderOverview = () => {
     }
   };
 
-  // Handle modal OK
+  // Handle modal OK (only for creating new purchase orders)
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       console.log("Form values:", values);
 
-      if (editingId) {
-        // Update existing purchase order
-        await updatePurchaseOrder(editingId, values);
-        showToast("Purchase order updated successfully");
-      } else {
-        // Add new purchase order
-        await createPurchaseOrder(values);
-        showToast("Purchase order created successfully");
-      }
+      // Add new purchase order
+      await createPurchaseOrder(values);
+      showToast("Purchase order created successfully");
 
       // Close modal and reset form
       setIsModalVisible(false);
@@ -500,26 +592,15 @@ const PurchaseOrderOverview = () => {
     });
   };
 
-  // Handle edit
+  // Handle edit - Navigate to Edit page (similar to quotation overview)
   const handleEditModal = (purchaseOrder) => {
-    console.log("Edit purchase order:", purchaseOrder);
-    setEditingId(purchaseOrder.PoId);
-    form.setFieldsValue({
-      PoId: purchaseOrder.PoId,
-      CustomerId: purchaseOrder.CustomerId,
-      SupplierId: purchaseOrder.SupplierId,
-      QuotationId: purchaseOrder.QuotationId,
-      GrandTotal: purchaseOrder.GrandTotal,
-      TaxAmount: purchaseOrder.TaxAmount,
-      OrderConfirmation: purchaseOrder.OrderConfirmation,
-      DealStatus: purchaseOrder.DealStatus,
-      Comments: purchaseOrder.Comments,
-      TermsAndConditions: purchaseOrder.TermsAndConditions,
-      DealOwner: purchaseOrder.DealOwner,
+    console.log("Navigating to edit page with purchase order:", purchaseOrder);
+    navigate("/purchase-from-customer/edit", {
+      state: {
+        purchaseOrderData: purchaseOrder,
+        editMode: true,
+      },
     });
-    setIsModalVisible(true);
-    // Fetch quotations when opening the modal for editing
-    fetchQuotations();
   };
 
   // Fetch data on component mount
@@ -614,9 +695,7 @@ const PurchaseOrderOverview = () => {
             <ShoppingCartOutlined
               style={{ marginRight: 8, color: "#162c53ff" }}
             />
-            <span>
-              {editingId ? "Edit Purchase Order" : "Add New Purchase Order"}
-            </span>
+            <span>Add New Purchase Order</span>
           </div>
         }
         open={isModalVisible}
@@ -626,36 +705,23 @@ const PurchaseOrderOverview = () => {
           <Button key="cancel" onClick={handleCancel}>
             Cancel
           </Button>,
-          editingId ? (
-            <Button
-              key="update"
-              type="primary"
-              onClick={handleOk}
-              style={{ backgroundColor: "#162c53ff", borderColor: "#162c53ff" }}
-            >
-              Update Purchase Order
-            </Button>
-          ) : (
-            <>
-              <Button
-                key="fullCreate"
-                type="default"
-                onClick={() => {
-                  const quotationId = form.getFieldValue("QuotationId");
-                  if (quotationId) {
-                    handleAddNewWithQuotation(quotationId);
-                    setIsModalVisible(false);
-                    form.resetFields();
-                  } else {
-                    showToast("Please select a quotation first", "error");
-                  }
-                }}
-                style={{ borderColor: "#162c53ff", color: "#162c53ff" }}
-              >
-                Create Purchase Order
-              </Button>
-            </>
-          ),
+          <Button
+            key="fullCreate"
+            type="default"
+            onClick={() => {
+              const quotationId = form.getFieldValue("QuotationId");
+              if (quotationId) {
+                handleAddNewWithQuotation(quotationId);
+                setIsModalVisible(false);
+                form.resetFields();
+              } else {
+                showToast("Please select a quotation first", "error");
+              }
+            }}
+            style={{ borderColor: "#162c53ff", color: "#162c53ff" }}
+          >
+            Create Purchase Order
+          </Button>,
         ]}
       >
         <Form
@@ -695,6 +761,98 @@ const PurchaseOrderOverview = () => {
           </Row>
         </Form>
       </Modal>
+
+      {/* PDF Template Modal */}
+      {isPDFModalVisible && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1050,
+          }}
+          onClick={() => setIsPDFModalVisible(false)}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "8px",
+              width: "90vw",
+              height: "90vh",
+              overflow: "auto",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                padding: "16px 24px",
+                borderBottom: "1px solid #e0e0e0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                position: "sticky",
+                top: 0,
+                backgroundColor: "white",
+                zIndex: 1,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <Files size={20} style={{ marginRight: 8, color: "#1890ff" }} />
+                <span style={{ fontSize: "18px", fontWeight: "500" }}>
+                  Purchase Order PDF Preview - PO#{pdfData.purchaseOrder?.PoId}
+                </span>
+                <div style={{ paddingLeft: "10px" }}>
+                  <button
+                    onClick={handleDownloadPDF}
+                    style={{
+                      background: "#1890ff",
+                      border: "none",
+                      borderRadius: "4px",
+                      padding: "8px 12px",
+                      color: "white",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <Download size={15} />
+                    Download PDF
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setIsPDFModalVisible(false)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "24px",
+                  cursor: "pointer",
+                  color: "#666",
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div style={{ padding: "16px 24px" }} id="pdf-template-content">
+              <div>
+                <PurchaseOrderPDFTemplate
+                  purchaseOrder={pdfData.purchaseOrder}
+                  items={pdfData.items}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -318,6 +318,7 @@ import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
 import PurchaseOrderOverview from "./Pages/PurchaseOrderFromCustomer/Overview";
 import NewPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/New";
+import EditPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/Edit";
 
 import ServiceWorkOrder from "./Components/ServiceWorkOrder";
 import ProductWorkOrder from "./Components/ProductWorkOrder";
@@ -590,7 +591,9 @@ const AppRoutes = () => {
         path="/purchase-from-customer/edit"
         element={
           <ProtectedRoute>
-            <Layout></Layout>
+            <Layout>
+              <EditPurchaseOrder />
+            </Layout>
           </ProtectedRoute>
         }
       />
