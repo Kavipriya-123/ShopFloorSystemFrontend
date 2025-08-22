@@ -183,12 +183,12 @@ const ServiceWorkOrder = () => {
       company: { name: 'Velankani Information Systems Private Limited - Projects', logoUrl: logo, address: ['#43, Electronic City,', 'Hosur Road, Bangalore - 560100', 'Karnataka, India'], gstin: '29AAACV3263F1ZF' },
       workOrder: { 
           title: 'Work Order', 
-          poNo: purchaseOrder.PurchaseOrderNo ? `VISPL/Projects/PO/2024-25/${String(purchaseOrder.PurchaseOrderNo).padStart(4, '0')}` : 'N/A', 
+          woNo: workOrder.WorkOrderNo ? `WO/VISPLP/${String(workOrder.WorkOrderNo).padStart(4, '0')}` : 'N/A', 
           date: dayjs(workOrder.CreatedAt).format('DD/MM/YYYY'), 
           reference: `VISPL/RFQ/2024-25/AIESPL/${workOrder.QuotationId || 'N/A'}`, 
           hsnSac: workOrder.Hsn_SacCode, 
-          placeOfSupply: 'Karnataka (29)', 
-          contactPerson: 'Deepak Kumar', // Default value
+          placeOfSupply: customer.CustomerLocation || 'N/A', 
+          contactPerson: customer.CustomerName || 'N/A',
           costCenterCode: workOrder.CostCenterCode, 
           currency: workOrder.Currency 
       },
@@ -290,7 +290,7 @@ const ServiceWorkOrder = () => {
             <Col span={8}><Form.Item name="Currency" label="Currency" initialValue="INR" rules={[{ required: true }]}><Select placeholder="Select currency">{currencyOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PurchaseOrderNo} value={po.PurchaseOrderNo}>{`PO-${po.PurchaseOrderNo}`}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="QuotationId" label="Quotation ID"><Select placeholder="Select a Quotation" onChange={handleQuotationChange} allowClear>{quotations.map(q => <Option key={q.QId} value={q.QId}>{q.QId}</Option>)}</Select></Form.Item></Col>
-            <Col span={8}><Form.Item name="Hsn_SacCode" label="HSN/SAC Code"><Input placeholder="Auto-filled from Quotation" readOnly /></Form.Item></Col>
+            <Col span={8}><Form.Item name="Hsn_SacCode" label="HSN/SAC Code"><Input placeholder="Type HSN/SAC" /></Form.Item></Col>
             <Col span={8}><Form.Item name="CostCenterCode" label="Cost Center Code"><Input placeholder="e.g. CC-01" /></Form.Item></Col>
           </Row>
 
