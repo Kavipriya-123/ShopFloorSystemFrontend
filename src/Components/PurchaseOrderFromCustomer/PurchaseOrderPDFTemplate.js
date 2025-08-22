@@ -24,20 +24,33 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
     return quantity * price;
   };
 
-  const calculateSubtotal = () => {
-    // Ensure items is an array before using reduce
+  const getSubtotal = () => {
     if (!Array.isArray(items) || items.length === 0) {
       return 0;
     }
-    return items.reduce((total, item) => total + calculateItemTotal(item), 0);
+    return items.reduce((total, item) => {
+      const qty = parseFloat(item.Quantity) || 0;
+      const price = parseFloat(item.Price) || 0;
+      return total + qty * price;
+    }, 0);
   };
 
   const getTaxAmount = () => {
-    return parseFloat(purchaseOrder?.TaxAmount || 0);
+    if (!Array.isArray(items) || items.length === 0) {
+      return 0;
+    }
+    return items.reduce((total, item) => {
+      const qty = parseFloat(item.Quantity) || 0;
+      const price = parseFloat(item.Price) || 0;
+      const taxStr = (item.Tax || "0").toString().replace("%", "");
+      const taxPercent = parseFloat(taxStr) || 0;
+      const itemTotal = qty * price;
+      return total + (itemTotal * taxPercent) / 100;
+    }, 0);
   };
 
   const getGrandTotal = () => {
-    return parseFloat(purchaseOrder?.GrandTotal || 0);
+    return getSubtotal() + getTaxAmount();
   };
 
   return (
@@ -262,7 +275,7 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
               paddingBottom: "8px",
             }}
           >
-            Order Items ({items.length} items)
+            Items Details
           </h3>
           <table
             style={{
@@ -279,19 +292,19 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
                     border: "1px solid #ddd",
                     padding: "10px 8px",
                     textAlign: "left",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "5%",
                   }}
                 >
-                  #
+                  S.No
                 </th>
                 <th
                   style={{
                     border: "1px solid #ddd",
                     padding: "10px 8px",
                     textAlign: "left",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "30%",
                   }}
                 >
                   Item Name
@@ -301,8 +314,8 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
                     border: "1px solid #ddd",
                     padding: "10px 8px",
                     textAlign: "left",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "25%",
                   }}
                 >
                   Description
@@ -312,8 +325,19 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
                     border: "1px solid #ddd",
                     padding: "10px 8px",
                     textAlign: "center",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "10%",
+                  }}
+                >
+                  Code
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #ddd",
+                    padding: "10px 8px",
+                    textAlign: "center",
+                    fontSize: "11px",
+                    fontWeight: "bold",
                   }}
                 >
                   Qty
@@ -322,92 +346,158 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
                   style={{
                     border: "1px solid #ddd",
                     padding: "10px 8px",
-                    textAlign: "right",
+                    textAlign: "center",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "15%",
                   }}
                 >
-                  Unit Price
+                  Units
                 </th>
                 <th
                   style={{
                     border: "1px solid #ddd",
                     padding: "10px 8px",
                     textAlign: "right",
+                    fontSize: "11px",
                     fontWeight: "bold",
-                    width: "15%",
                   }}
                 >
-                  Total
+                  Price (₹)
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #ddd",
+                    padding: "10px 8px",
+                    textAlign: "center",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Tax
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #ddd",
+                    padding: "10px 8px",
+                    textAlign: "right",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Total (₹)
                 </th>
               </tr>
             </thead>
             <tbody>
-              {items.map((item, index) => (
-                <tr
-                  key={index}
-                  style={{
-                    backgroundColor: index % 2 === 0 ? "#f9f9f9" : "white",
-                  }}
-                >
-                  <td
+              {items.map((item, index) => {
+                const qty = parseFloat(item.Quantity) || 0;
+                const price = parseFloat(item.Price) || 0;
+                const total = (qty * price).toFixed(2);
+
+                return (
+                  <tr
+                    key={index}
                     style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      textAlign: "center",
+                      backgroundColor: index % 2 === 0 ? "#f9f9f9" : "white",
                     }}
                   >
-                    {index + 1}
-                  </td>
-                  <td
-                    style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      fontWeight: "500",
-                    }}
-                  >
-                    {item.ItemName || "N/A"}
-                  </td>
-                  <td
-                    style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      fontSize: "10px",
-                      color: "#666",
-                    }}
-                  >
-                    {item.Description || "No description"}
-                  </td>
-                  <td
-                    style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      textAlign: "center",
-                    }}
-                  >
-                    {item.Quantity || 0}
-                  </td>
-                  <td
-                    style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      textAlign: "right",
-                    }}
-                  >
-                    {formatCurrency(item.Price)}
-                  </td>
-                  <td
-                    style={{
-                      border: "1px solid #ddd",
-                      padding: "8px",
-                      textAlign: "right",
-                      fontWeight: "500",
-                    }}
-                  >
-                    {formatCurrency(calculateItemTotal(item))}
-                  </td>
-                </tr>
-              ))}
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {index + 1}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        fontSize: "11px",
+                        fontWeight: "500",
+                      }}
+                    >
+                      {item.ItemName || ""}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        fontSize: "10px",
+                        color: "#666",
+                      }}
+                    >
+                      {item.Description || "-"}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {item.Code || "-"}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                        fontWeight: "500",
+                      }}
+                    >
+                      {qty}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {item.Units || "pcs"}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "right",
+                        fontSize: "11px",
+                        fontWeight: "500",
+                      }}
+                    >
+                      {price.toFixed(2)}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {item.Tax || "0%"}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "right",
+                        fontSize: "11px",
+                        fontWeight: "600",
+                        color: "#162c53ff",
+                      }}
+                    >
+                      {total}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -426,7 +516,7 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
               paddingBottom: "8px",
             }}
           >
-            Order Items
+            Items Details
           </h3>
           <div
             style={{
@@ -471,7 +561,7 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
               paddingBottom: "8px",
             }}
           >
-            Order Summary
+            Purchase Summary
           </h3>
           <div
             style={{
@@ -485,7 +575,7 @@ const PurchaseOrderPDFTemplate = ({ purchaseOrder, items = [] }) => {
               Subtotal:
             </span>
             <span style={{ fontSize: "12px", fontWeight: "600" }}>
-              {formatCurrency(calculateSubtotal())}
+              {formatCurrency(getSubtotal())}
             </span>
           </div>
           <div

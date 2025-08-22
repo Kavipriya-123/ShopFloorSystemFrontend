@@ -529,21 +529,15 @@ const PurchaseOrderOverview = () => {
     }
   };
 
-  // Handle modal OK
+  // Handle modal OK (only for creating new purchase orders)
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       console.log("Form values:", values);
 
-      if (editingId) {
-        // Update existing purchase order
-        await updatePurchaseOrder(editingId, values);
-        showToast("Purchase order updated successfully");
-      } else {
-        // Add new purchase order
-        await createPurchaseOrder(values);
-        showToast("Purchase order created successfully");
-      }
+      // Add new purchase order
+      await createPurchaseOrder(values);
+      showToast("Purchase order created successfully");
 
       // Close modal and reset form
       setIsModalVisible(false);
@@ -598,26 +592,15 @@ const PurchaseOrderOverview = () => {
     });
   };
 
-  // Handle edit
+  // Handle edit - Navigate to Edit page (similar to quotation overview)
   const handleEditModal = (purchaseOrder) => {
-    console.log("Edit purchase order:", purchaseOrder);
-    setEditingId(purchaseOrder.PoId);
-    form.setFieldsValue({
-      PoId: purchaseOrder.PoId,
-      CustomerId: purchaseOrder.CustomerId,
-      SupplierId: purchaseOrder.SupplierId,
-      QuotationId: purchaseOrder.QuotationId,
-      GrandTotal: purchaseOrder.GrandTotal,
-      TaxAmount: purchaseOrder.TaxAmount,
-      OrderConfirmation: purchaseOrder.OrderConfirmation,
-      DealStatus: purchaseOrder.DealStatus,
-      Comments: purchaseOrder.Comments,
-      TermsAndConditions: purchaseOrder.TermsAndConditions,
-      DealOwner: purchaseOrder.DealOwner,
+    console.log("Navigating to edit page with purchase order:", purchaseOrder);
+    navigate("/purchase-from-customer/edit", {
+      state: {
+        purchaseOrderData: purchaseOrder,
+        editMode: true,
+      },
     });
-    setIsModalVisible(true);
-    // Fetch quotations when opening the modal for editing
-    fetchQuotations();
   };
 
   // Fetch data on component mount
@@ -712,9 +695,7 @@ const PurchaseOrderOverview = () => {
             <ShoppingCartOutlined
               style={{ marginRight: 8, color: "#162c53ff" }}
             />
-            <span>
-              {editingId ? "Edit Purchase Order" : "Add New Purchase Order"}
-            </span>
+            <span>Add New Purchase Order</span>
           </div>
         }
         open={isModalVisible}
@@ -724,36 +705,23 @@ const PurchaseOrderOverview = () => {
           <Button key="cancel" onClick={handleCancel}>
             Cancel
           </Button>,
-          editingId ? (
-            <Button
-              key="update"
-              type="primary"
-              onClick={handleOk}
-              style={{ backgroundColor: "#162c53ff", borderColor: "#162c53ff" }}
-            >
-              Update Purchase Order
-            </Button>
-          ) : (
-            <>
-              <Button
-                key="fullCreate"
-                type="default"
-                onClick={() => {
-                  const quotationId = form.getFieldValue("QuotationId");
-                  if (quotationId) {
-                    handleAddNewWithQuotation(quotationId);
-                    setIsModalVisible(false);
-                    form.resetFields();
-                  } else {
-                    showToast("Please select a quotation first", "error");
-                  }
-                }}
-                style={{ borderColor: "#162c53ff", color: "#162c53ff" }}
-              >
-                Create Purchase Order
-              </Button>
-            </>
-          ),
+          <Button
+            key="fullCreate"
+            type="default"
+            onClick={() => {
+              const quotationId = form.getFieldValue("QuotationId");
+              if (quotationId) {
+                handleAddNewWithQuotation(quotationId);
+                setIsModalVisible(false);
+                form.resetFields();
+              } else {
+                showToast("Please select a quotation first", "error");
+              }
+            }}
+            style={{ borderColor: "#162c53ff", color: "#162c53ff" }}
+          >
+            Create Purchase Order
+          </Button>,
         ]}
       >
         <Form
