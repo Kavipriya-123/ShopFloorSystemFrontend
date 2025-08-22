@@ -413,7 +413,7 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/purchase-order"
+        path="/external-purchase-order"
         element={
           <ProtectedRoute>
             <Layout>
