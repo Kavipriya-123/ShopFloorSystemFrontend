@@ -193,9 +193,10 @@ const NewPurchaseOrder = () => {
       .reduce((totalCGST, row) => {
         const qty = parseFloat(row.qty) || 0;
         const price = parseFloat(row.price) || 0;
-        const cgstPercentage = parseFloat(row.cgst?.replace("%", "")) || 0;
+        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
         const rowTotal = qty * price;
-        const rowCGST = (rowTotal * cgstPercentage) / 100;
+        // Split tax equally between CGST and SGST for display purposes
+        const rowCGST = (rowTotal * (taxPercentage / 2)) / 100;
         return totalCGST + rowCGST;
       }, 0)
       .toFixed(2);
@@ -207,19 +208,27 @@ const NewPurchaseOrder = () => {
       .reduce((totalSGST, row) => {
         const qty = parseFloat(row.qty) || 0;
         const price = parseFloat(row.price) || 0;
-        const sgstPercentage = parseFloat(row.sgst?.replace("%", "")) || 0;
+        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
         const rowTotal = qty * price;
-        const rowSGST = (rowTotal * sgstPercentage) / 100;
+        // Split tax equally between CGST and SGST for display purposes
+        const rowSGST = (rowTotal * (taxPercentage / 2)) / 100;
         return totalSGST + rowSGST;
       }, 0)
       .toFixed(2);
   };
 
-  // Function to calculate total tax (CGST + SGST)
+  // Function to calculate total tax (using single tax field)
   const calculateTotalTax = () => {
-    const cgst = parseFloat(calculateTotalCGST());
-    const sgst = parseFloat(calculateTotalSGST());
-    return (cgst + sgst).toFixed(2);
+    return tableData
+      .reduce((totalTax, row) => {
+        const qty = parseFloat(row.qty) || 0;
+        const price = parseFloat(row.price) || 0;
+        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
+        const rowTotal = qty * price;
+        const rowTax = (rowTotal * taxPercentage) / 100;
+        return totalTax + rowTax;
+      }, 0)
+      .toFixed(2);
   };
 
   // Function to calculate total after tax
@@ -239,18 +248,33 @@ const NewPurchaseOrder = () => {
       );
       const items = itemsResponse.data.data || itemsResponse.data || [];
 
+      console.log("Raw items from API:", items); // Debug log to see actual structure
+
       // Transform items to table format
-      const transformedItems = items.map((item) => ({
-        itemName: item.ItemName || "",
-        itemDescription: item.ItemDescription || "",
-        code: item.Code?.toString() || "",
-        qty: item.Quantity?.toString() || "",
-        units: item.Units || "pcs",
-        price: item.Price?.toString() || "",
-        cgst: item.CGST ? `${item.CGST}%` : "9%", // Use CGST from item or default
-        sgst: item.SGST ? `${item.SGST}%` : "9%", // Use SGST from item or default
-        ItemId: item.ItemId || null, // Store the original item ID
-      }));
+      const transformedItems = items.map((item) => {
+        // Handle tax data - use the tax value exactly as stored in database
+        let taxValue = "18%"; // default tax value with percentage
+
+        if (item.TaxAmount !== undefined && item.TaxAmount !== null) {
+          taxValue = item.TaxAmount; // Use as-is from database (already a string)
+        } else if (item.Tax !== undefined && item.Tax !== null) {
+          // Fallback to Tax field if TaxAmount doesn't exist
+          taxValue = item.Tax; // Use as-is from database (already a string)
+        }
+
+        return {
+          itemName: item.ItemName || "",
+          itemDescription: item.ItemDescription || "",
+          code: item.Code?.toString() || "",
+          qty: item.Quantity?.toString() || "",
+          units: item.Units || "pcs",
+          price: item.Price?.toString() || "",
+          tax: taxValue, // Use tax value exactly as stored in database
+          ItemId: item.ItemId || null, // Store the original item ID
+        };
+      });
+
+      console.log("Transformed items for table:", transformedItems); // Debug log
 
       setQuotationItems(items);
       setTableData(transformedItems);
@@ -261,7 +285,23 @@ const NewPurchaseOrder = () => {
       );
     } catch (error) {
       console.error("Error fetching quotation details:", error);
-      showToast("Failed to fetch quotation details", "error");
+
+      // Handle specific database schema errors
+      if (error.response?.data?.error?.code === "ER_BAD_FIELD_ERROR") {
+        showToast(
+          "Database schema issue detected. Items may not load correctly. Please contact support.",
+          "warning"
+        );
+        console.warn(
+          "Backend trying to access non-existent field in Items table"
+        );
+      } else {
+        showToast("Failed to fetch quotation details", "error");
+      }
+
+      // Set empty table data on error
+      setTableData([]);
+      setQuotationItems([]);
     } finally {
       setIsLoadingItems(false);
     }
@@ -569,7 +609,7 @@ const NewPurchaseOrder = () => {
           display: "flex",
           justifyContent: "start",
           alignItems: "center",
-          backgroundColor: "#52c41a", // Green color for purchase orders
+          backgroundColor: "#162c53ff", // Green color for purchase orders
           height: "50px",
         }}
       >
@@ -599,7 +639,7 @@ const NewPurchaseOrder = () => {
             {selectedCustomer ? (
               <div>
                 <div style={{ marginBottom: "1px" }}>
-                  <strong style={{ color: "#52c41a" }}>
+                  <strong style={{ color: "#162c53ff" }}>
                     {selectedCustomer.CustomerName}
                   </strong>
                 </div>
@@ -669,7 +709,7 @@ const NewPurchaseOrder = () => {
                     style={{
                       marginBottom: "8px",
                       fontSize: "15px",
-                      color: "#52c41a",
+                      color: "#162c53ff",
                     }}
                   >
                     <strong>{selectedCustomer.CustomerName}</strong>
@@ -726,7 +766,7 @@ const NewPurchaseOrder = () => {
                       outline: "none",
                       fontFamily: "inherit",
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = "#52c41a")}
+                    onFocus={(e) => (e.target.style.borderColor = "#162c53ff")}
                     onBlur={(e) => (e.target.style.borderColor = "#ced4da")}
                   />
                 </div>
@@ -791,7 +831,7 @@ const NewPurchaseOrder = () => {
                   color: "#495057",
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#52c41a";
+                  e.target.style.borderColor = "#162c53ff";
                   e.target.style.backgroundColor = "#ffffff";
                 }}
                 onBlur={(e) => {
@@ -832,7 +872,7 @@ const NewPurchaseOrder = () => {
                   color: "#495057",
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#52c41a";
+                  e.target.style.borderColor = "#162c53ff";
                   e.target.style.backgroundColor = "#ffffff";
                 }}
                 onBlur={(e) => {
@@ -873,10 +913,10 @@ const NewPurchaseOrder = () => {
                         marginLeft: "8px",
                         padding: "2px 6px",
                         fontSize: "11px",
-                        border: "1px solid #52c41a",
+                        border: "1px solid #162c53ff",
                         borderRadius: "3px",
                         backgroundColor: "transparent",
-                        color: "#52c41a",
+                        color: "#162c53ff",
                         cursor: "pointer",
                         fontWeight: "500",
                       }}
@@ -915,7 +955,7 @@ const NewPurchaseOrder = () => {
                 }}
                 onFocus={(e) => {
                   if (!isQuotationReadOnly) {
-                    e.target.style.borderColor = "#52c41a";
+                    e.target.style.borderColor = "#162c53ff";
                     e.target.style.backgroundColor = "#ffffff";
                   }
                 }}
@@ -960,7 +1000,7 @@ const NewPurchaseOrder = () => {
                   {isQuotationReadOnly && (
                     <span
                       style={{
-                        color: "#52c41a",
+                        color: "#162c53ff",
                         fontWeight: "500",
                         marginLeft: "8px",
                       }}
@@ -985,7 +1025,7 @@ const NewPurchaseOrder = () => {
             {selectedSupplier ? (
               <div>
                 <div style={{ marginBottom: "1px" }}>
-                  <strong style={{ color: "#52c41a" }}>
+                  <strong style={{ color: "#162c53ff" }}>
                     {selectedSupplier.SupplierName}
                   </strong>
                 </div>
@@ -1037,7 +1077,7 @@ const NewPurchaseOrder = () => {
               border: "1px solid #e9ecef",
             }}
           >
-            <div style={{ marginBottom: "16px", color: "#52c41a" }}>
+            <div style={{ marginBottom: "16px", color: "#162c53ff" }}>
               Loading quotation items...
             </div>
             <div
@@ -1045,7 +1085,7 @@ const NewPurchaseOrder = () => {
                 width: "40px",
                 height: "40px",
                 border: "3px solid #f3f3f3",
-                borderTop: "3px solid #52c41a",
+                borderTop: "3px solid #162c53ff",
                 borderRadius: "50%",
                 animation: "spin 1s linear infinite",
                 margin: "0 auto",
@@ -1162,13 +1202,13 @@ const NewPurchaseOrder = () => {
               width: "95%",
               padding: "24px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-              minHeight: "400px",
+              minHeight: "300px",
             }}
           >
             <h4
               style={{
                 margin: "0 0 20px 0",
-                color: "#52c41a",
+                color: "#162c53ff",
                 fontSize: "18px",
                 fontWeight: "600",
                 borderBottom: "2px solid #f8f9fa",
@@ -1230,64 +1270,6 @@ const NewPurchaseOrder = () => {
                     fontWeight: "500",
                   }}
                 >
-                  Total CGST:
-                </span>
-                <span
-                  style={{
-                    fontSize: "16px",
-                    color: "#495057",
-                    fontWeight: "600",
-                  }}
-                >
-                  ₹ {calculateTotalCGST()}
-                </span>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "10px 0",
-                  borderBottom: "1px solid #f1f3f4",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "16px",
-                    color: "#6c757d",
-                    fontWeight: "500",
-                  }}
-                >
-                  Total SGST:
-                </span>
-                <span
-                  style={{
-                    fontSize: "16px",
-                    color: "#495057",
-                    fontWeight: "600",
-                  }}
-                >
-                  ₹ {calculateTotalSGST()}
-                </span>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "10px 0",
-                  borderBottom: "1px solid #f1f3f4",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "16px",
-                    color: "#6c757d",
-                    fontWeight: "500",
-                  }}
-                >
                   Total Tax:
                 </span>
                 <span
@@ -1307,14 +1289,14 @@ const NewPurchaseOrder = () => {
                   justifyContent: "space-between",
                   alignItems: "center",
                   padding: "15px 0 10px 0",
-                  borderTop: "2px solid #52c41a",
+                  borderTop: "2px solid #162c53ff",
                   marginTop: "8px",
                 }}
               >
                 <span
                   style={{
                     fontSize: "20px",
-                    color: "#52c41a",
+                    color: "#162c53ff",
                     fontWeight: "700",
                   }}
                 >
@@ -1323,7 +1305,7 @@ const NewPurchaseOrder = () => {
                 <span
                   style={{
                     fontSize: "24px",
-                    color: "#52c41a",
+                    color: "#162c53ff",
                     fontWeight: "700",
                   }}
                 >
@@ -1373,8 +1355,8 @@ k. Order to be placed on Velankani information systems private limited 01, 138 A
           style={{
             padding: "10px",
             width: "75px",
-            backgroundColor: "#52c41a",
-            borderColor: "#52c41a",
+            backgroundColor: "#162c53ff",
+            borderColor: "#162c53ff",
           }}
           onClick={savePurchaseOrderToDatabase}
           disabled={isSaving}
@@ -1429,7 +1411,10 @@ k. Order to be placed on Velankani information systems private limited 01, 138 A
               }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>
-                <Users size={20} style={{ marginRight: 8, color: "#52c41a" }} />
+                <Users
+                  size={20}
+                  style={{ marginRight: 8, color: "#162c53ff" }}
+                />
                 <span style={{ fontSize: "18px", fontWeight: "500" }}>
                   Select Customer
                 </span>
@@ -1494,7 +1479,10 @@ k. Order to be placed on Velankani information systems private limited 01, 138 A
               }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>
-                <Truck size={20} style={{ marginRight: 8, color: "#52c41a" }} />
+                <Truck
+                  size={20}
+                  style={{ marginRight: 8, color: "#162c53ff" }}
+                />
                 <span style={{ fontSize: "18px", fontWeight: "500" }}>
                   Select Supplier
                 </span>

@@ -147,7 +147,9 @@ const PurchaseOrderOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
-          <ShoppingCartOutlined style={{ marginRight: 8, color: "#52c41a" }} />
+          <ShoppingCartOutlined
+            style={{ marginRight: 8, color: "#162c53ff" }}
+          />
           <span style={{ fontWeight: 600 }}>{params.value}</span>
         </div>
       ),
@@ -223,7 +225,7 @@ const PurchaseOrderOverview = () => {
           style={{
             display: "flex",
             alignItems: "center",
-            color: "#52c41a",
+            color: "#162c53ff",
             fontWeight: 600,
           }}
         >
@@ -297,7 +299,7 @@ const PurchaseOrderOverview = () => {
         const dealOwner = params.data?.DealOwner;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
-            <UserOutlined style={{ marginRight: 4, color: "#52c41a" }} />
+            <UserOutlined style={{ marginRight: 4, color: "#162c53ff" }} />
             <div>
               <div style={{ fontWeight: 500 }}>{employeeName}</div>
               <div style={{ fontSize: "12px", color: "#666" }}>
@@ -346,7 +348,7 @@ const PurchaseOrderOverview = () => {
               icon={<EditOutlined />}
               size="small"
               onClick={() => handleEditModal(params.data)}
-              style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
+              style={{ backgroundColor: "#162c53ff", borderColor: "#162c53ff" }}
             />
           </Tooltip>
           <Tooltip title="Delete Purchase Order">
@@ -556,8 +558,8 @@ const PurchaseOrderOverview = () => {
                   onClick={handleAddNew}
                   size="large"
                   style={{
-                    borderColor: "#52c41a",
-                    color: "#52c41a",
+                    borderColor: "#162c53ff",
+                    color: "#162c53ff",
                     fontWeight: 500,
                   }}
                 >
@@ -610,7 +612,7 @@ const PurchaseOrderOverview = () => {
         title={
           <div style={{ display: "flex", alignItems: "center" }}>
             <ShoppingCartOutlined
-              style={{ marginRight: 8, color: "#52c41a" }}
+              style={{ marginRight: 8, color: "#162c53ff" }}
             />
             <span>
               {editingId ? "Edit Purchase Order" : "Add New Purchase Order"}
@@ -629,7 +631,7 @@ const PurchaseOrderOverview = () => {
               key="update"
               type="primary"
               onClick={handleOk}
-              style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
+              style={{ backgroundColor: "#162c53ff", borderColor: "#162c53ff" }}
             >
               Update Purchase Order
             </Button>
@@ -648,7 +650,7 @@ const PurchaseOrderOverview = () => {
                     showToast("Please select a quotation first", "error");
                   }
                 }}
-                style={{ borderColor: "#52c41a", color: "#52c41a" }}
+                style={{ borderColor: "#162c53ff", color: "#162c53ff" }}
               >
                 Create Purchase Order
               </Button>

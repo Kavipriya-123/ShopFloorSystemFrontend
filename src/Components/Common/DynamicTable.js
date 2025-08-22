@@ -306,7 +306,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
                       minWidth: "80px",
                     }}
                   >
-                    {index > 0 && (
+                    {rows.length > 1 && (
                       <button
                         style={buttonStyle}
                         onClick={() => removeRow(index)}

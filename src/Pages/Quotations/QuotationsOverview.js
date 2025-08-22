@@ -786,8 +786,8 @@ const QuotationOverview = () => {
             onClick={handleDownloadPDF}
             disabled={loadingItems || !selectedQuotationForPreview}
             style={{
-              backgroundColor: "#52c41a",
-              borderColor: "#52c41a",
+              backgroundColor: "#162c53ff",
+              borderColor: "#162c53ff",
               marginRight: 8,
             }}
           >
