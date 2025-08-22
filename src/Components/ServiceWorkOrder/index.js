@@ -65,7 +65,7 @@ const ServiceWorkOrder = () => {
         axios.get(`${API_BASE_URL}/customers/all`),
         axios.get(`${API_BASE_URL}/supplier/all`),
         axios.get(`${API_BASE_URL}/quotations/all`),
-        axios.get(`${API_BASE_URL}/purchaseorders`).catch(() => ({ data: { data: [] } })),
+        axios.get(`${API_BASE_URL}/purchaseordersfromcustomer/all`).catch(() => ({ data: { data: [] } })),
       ]);
 
       const allWorkOrders = woRes.data.data || [];
@@ -288,7 +288,7 @@ const ServiceWorkOrder = () => {
             <Col span={8}><Form.Item name="Status" label="Status" initialValue="Active" rules={[{ required: true }]}><Select placeholder="Select status">{statusOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Priority" label="Priority" initialValue={2} rules={[{ required: true }]}><Select placeholder="Select priority">{priorityOptions.map(opt => <Option key={opt.value} value={opt.value}>{opt.label}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Currency" label="Currency" initialValue="INR" rules={[{ required: true }]}><Select placeholder="Select currency">{currencyOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
-            <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PurchaseOrderNo} value={po.PurchaseOrderNo}>{`PO-${po.PurchaseOrderNo}`}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PoId} value={po.PoId}>{`PO-${po.PoId}`}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="QuotationId" label="Quotation ID"><Select placeholder="Select a Quotation" onChange={handleQuotationChange} allowClear>{quotations.map(q => <Option key={q.QId} value={q.QId}>{q.QId}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Hsn_SacCode" label="HSN/SAC Code"><Input placeholder="Type HSN/SAC" /></Form.Item></Col>
             <Col span={8}><Form.Item name="CostCenterCode" label="Cost Center Code"><Input placeholder="e.g. CC-01" /></Form.Item></Col>
