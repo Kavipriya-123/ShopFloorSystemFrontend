@@ -551,19 +551,6 @@ const PurchaseOrderOverview = () => {
                   size="large"
                 />
                 <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={handleAddNewFullPage}
-                  size="large"
-                  style={{
-                    backgroundColor: "#52c41a",
-                    borderColor: "#52c41a",
-                    fontWeight: 500,
-                  }}
-                >
-                  Create New Purchase Order
-                </Button>
-                <Button
                   type="default"
                   icon={<PlusOutlined />}
                   onClick={handleAddNew}

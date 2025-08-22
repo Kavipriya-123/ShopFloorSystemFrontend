@@ -165,6 +165,7 @@ const NewPurchaseOrder = () => {
   const [tableData, setTableData] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
+  const [isQuotationReadOnly, setIsQuotationReadOnly] = useState(false);
   const [purchaseOrderId, setPurchaseOrderId] = useState("");
   const [purchaseOrderDate, setPurchaseOrderDate] = useState("");
 
@@ -468,9 +469,12 @@ const NewPurchaseOrder = () => {
     fetchCustomers();
     fetchSuppliers();
     fetchQuotations();
+  }, []);
 
-    // Check if data was passed from overview
-    if (location.state) {
+  // Separate useEffect to handle location state after quotations are loaded
+  useEffect(() => {
+    // Check if data was passed from overview and quotations are loaded
+    if (location.state && quotations.length > 0) {
       if (location.state.customerData) {
         console.log(
           "Received customer data from overview:",
@@ -483,10 +487,12 @@ const NewPurchaseOrder = () => {
           "Received quotation ID from overview:",
           location.state.quotationId
         );
+        // Mark quotation as read-only since it was pre-selected from overview
+        setIsQuotationReadOnly(true);
         handleQuotationSelect(location.state.quotationId);
       }
     }
-  }, [location.state]);
+  }, [location.state, quotations]);
 
   // Function to generate next purchase order ID
   const generateNextPurchaseOrderId = async () => {
@@ -848,17 +854,52 @@ const NewPurchaseOrder = () => {
                 }}
               >
                 Quotation Reference <span style={{ color: "#dc3545" }}>*</span>
+                {isQuotationReadOnly && (
+                  <>
+                    <span
+                      style={{
+                        fontSize: "12px",
+                        color: "#6c757d",
+                        fontWeight: "normal",
+                        marginLeft: "8px",
+                      }}
+                    >
+                      (Pre-selected from overview)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsQuotationReadOnly(false)}
+                      style={{
+                        marginLeft: "8px",
+                        padding: "2px 6px",
+                        fontSize: "11px",
+                        border: "1px solid #52c41a",
+                        borderRadius: "3px",
+                        backgroundColor: "transparent",
+                        color: "#52c41a",
+                        cursor: "pointer",
+                        fontWeight: "500",
+                      }}
+                      title="Click to allow quotation change"
+                    >
+                      🔓 Unlock
+                    </button>
+                  </>
+                )}
               </label>
               <select
                 required={true}
+                disabled={isQuotationReadOnly}
                 value={
                   selectedQuotation
                     ? selectedQuotation.QuotationId || selectedQuotation.QId
                     : ""
                 }
                 onChange={(e) => {
-                  const quotationId = e.target.value;
-                  handleQuotationSelect(quotationId);
+                  if (!isQuotationReadOnly) {
+                    const quotationId = e.target.value;
+                    handleQuotationSelect(quotationId);
+                  }
                 }}
                 style={{
                   width: "100%",
@@ -868,16 +909,21 @@ const NewPurchaseOrder = () => {
                   fontSize: "14px",
                   outline: "none",
                   fontFamily: "inherit",
-                  backgroundColor: "#f8f9fa",
-                  color: "#495057",
+                  backgroundColor: isQuotationReadOnly ? "#e9ecef" : "#f8f9fa",
+                  color: isQuotationReadOnly ? "#6c757d" : "#495057",
+                  cursor: isQuotationReadOnly ? "not-allowed" : "pointer",
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#52c41a";
-                  e.target.style.backgroundColor = "#ffffff";
+                  if (!isQuotationReadOnly) {
+                    e.target.style.borderColor = "#52c41a";
+                    e.target.style.backgroundColor = "#ffffff";
+                  }
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#ced4da";
-                  e.target.style.backgroundColor = "#f8f9fa";
+                  if (!isQuotationReadOnly) {
+                    e.target.style.borderColor = "#ced4da";
+                    e.target.style.backgroundColor = "#f8f9fa";
+                  }
                 }}
               >
                 <option value="">Select a quotation</option>
@@ -911,6 +957,17 @@ const NewPurchaseOrder = () => {
                   {selectedQuotation.Customer &&
                     selectedQuotation.Customer.CustomerName &&
                     ` - ${selectedQuotation.Customer.CustomerName}`}
+                  {isQuotationReadOnly && (
+                    <span
+                      style={{
+                        color: "#52c41a",
+                        fontWeight: "500",
+                        marginLeft: "8px",
+                      }}
+                    >
+                      ✓ Locked
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -1105,7 +1162,7 @@ const NewPurchaseOrder = () => {
               width: "95%",
               padding: "24px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-              minHeight: "350px",
+              minHeight: "400px",
             }}
           >
             <h4
