@@ -302,6 +302,7 @@ import SupplierManagement from "./Components/Supplier";
 import PurchaseRequestManagement from "./Components/PurchaseRequest";
 import PurchaseOrderManagement from "./Components/PurchaseOrder";
 
+
 // Import Layout CSS
 import "./Styles/Layout.css";
 import RegisterOverview from "./Pages/RegisterEnquiry/EnquiryOverview";
@@ -318,11 +319,15 @@ import ProductOverview from "./Pages/Product/ProductOverview";
 import QuotationOverview from "./Pages/Quotations/QuotationsOverview";
 import NewQuotation from "./Pages/Quotations/NewQuotation";
 import ExcelParser from "./Pages/Excel/ExcelParser";
+
 import PDFTemplate from "./Components/Quotations/PdfTemplate";
 import EditQuotation from "./Pages/Quotations/EditQuotation";
 
 import { ThemeProvider } from './Contexts/ThemeContext';
+import ProductWorkOrder from './Components/ProductWorkOrder';
 import './Styles/Theme.css';
+import AssemblyBOMManagement from "./Pages/Excel/AssemblyBOMManagment";
+
 
 // Create a separate component for routes to use useAuth hook inside ThemeProvider
 const AppRoutes = () => {
@@ -468,11 +473,11 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/BOM/overviewx"
+        path="/BOM/overview"
         element={
           <ProtectedRoute>
             <Layout>
-              <BOMOverView></BOMOverView>
+              <AssemblyBOMManagement />
             </Layout>
           </ProtectedRoute>
         }
@@ -550,6 +555,17 @@ const AppRoutes = () => {
           <ProtectedRoute>
             <Layout>
               <EditQuotation></EditQuotation>
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/product-work-order"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ProductWorkOrder />
             </Layout>
           </ProtectedRoute>
         }

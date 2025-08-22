@@ -107,7 +107,7 @@ const Sidebar = () => {
             starred: true,
           },
           { icon: FileText, label: "Review enquiry request", starred: true },
-          { icon: FileText, label: "Create  Quotation", starred: true },
+          { icon: FileText, label: "Create Quotation", starred: true },
         ],
       },
     },
@@ -124,11 +124,13 @@ const Sidebar = () => {
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
           { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: FileText, label: "Product Overview", starred: true },
+          { icon : FileText, label: "Product WorkOrder", starred: true },
         ],
         actions: [
           { icon: FileText, label: "Create new BOM", starred: true },
           { icon: FileText, label: "Create new MBOM", starred: true },
           { icon: FileText, label: "Create new Product", starred: true },
+          { icon: FileText, label: "Create new Product WorkOrder", starred: true },
         ],
       },
     },
@@ -321,7 +323,9 @@ const Sidebar = () => {
             navigate("/quotation/overview");
           } else if (page.label === "Product Overview") {
             navigate("/product");
-          } else if (page.label === "Customer Overview") {
+          } else if (page.label === "Product WorkOrder") {
+            navigate("/work-order");
+          }else if (page.label === "Customer Overview") {
             navigate("/customer");
           } else if (page.label === "Supplier Overview") {
             navigate("/supplier");
@@ -405,12 +409,12 @@ const Sidebar = () => {
         role="button"
         onClick={() => {
           if (action.label === "Create new BOM") {
-            navigate("/BOM/create");
+            navigate("/BOM/Overview");
           } else if (action.label === "Create new MBOM") {
             navigate("/MBOM/Overview");
           }  else if (action.label === "Create new Department") {
             navigate("/department");
-          }  else if (action.label === "Create new Employee") {
+          }else if (action.label === "Create new Employee") {
             navigate("/employee");
           }  else if (action.label === "Register an enquiry request") {
             navigate("/enquiryOverview");
@@ -428,7 +432,9 @@ const Sidebar = () => {
             navigate("/purchase-order");
           }else if (action.label === "Create new Product") {
             navigate("/product");
-          } else if (action.onClick) {
+          }else if (action.label === "Create new Product WorkOrder") {
+            navigate("/work-order");
+          }else if (action.onClick) {
             action.onClick();
           }
         }}
@@ -558,7 +564,7 @@ const Sidebar = () => {
                 className="fw-bold text-lg text-white ms-3 animate-fade-in"
                 style={{ fontSize: "25px" }}
               >
-                SFCS
+                SFCS - Jigani
               </span>
             )}
           </div>
