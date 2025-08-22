@@ -401,11 +401,95 @@ const NewPurchaseOrder = () => {
         purchaseOrderResponse.data
       );
 
-      // Success message with toast
-      showToast(
-        `Purchase order created successfully! ID: ${purchaseOrderId}, Items: ${validItems.length}, Total: ₹${grandTotal}`,
-        "success"
-      );
+      // Step 2: Update all items from the selected quotation with the POId
+      if (selectedQuotation && quotationItems.length > 0) {
+        try {
+          console.log(
+            `Updating ${quotationItems.length} items with POId: ${purchaseOrderId}`
+          );
+          console.log(
+            "Items to update:",
+            quotationItems.map((item) => ({
+              ItemId: item.ItemId,
+              ItemName: item.ItemName,
+            }))
+          );
+
+          // Update each item with the POId
+          const updatePromises = quotationItems.map(async (item) => {
+            console.log(
+              `Updating item ${item.ItemId} with POId: ${purchaseOrderId}`
+            );
+            console.log("Item data:", item);
+            console.log("API URL:", `${api}/items/${item.ItemId}`);
+            console.log("Request body:", { POId: purchaseOrderId });
+
+            try {
+              const response = await axios.put(
+                `${api}/items/${item.ItemId}`,
+                {
+                  POId: purchaseOrderId,
+                  ItemName: item.ItemName, // Include existing fields to satisfy validation
+                  ItemDescription: item.ItemDescription,
+                  Code: item.Code,
+                  Quantity: item.Quantity,
+                  Units: item.Units,
+                  Price: item.Price,
+                  Tax: item.Tax,
+                  PriceBeforeTax: item.PriceBeforeTax,
+                  QuotationId: item.QuotationId,
+                },
+                {
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                }
+              );
+              console.log(
+                `Successfully updated item ${item.ItemId}:`,
+                response.data
+              );
+              return response;
+            } catch (error) {
+              console.error(
+                `Failed to update item ${item.ItemId}:`,
+                error.response?.data || error.message
+              );
+              console.error("Full error object:", error);
+              throw error;
+            }
+          });
+
+          // Wait for all updates to complete
+          const updateResults = await Promise.all(updatePromises);
+          console.log(
+            "All update results:",
+            updateResults.map((result) => result.data)
+          );
+
+          console.log("All items updated successfully with POId");
+          showToast(
+            `Purchase order created and ${quotationItems.length} items linked successfully!`,
+            "success"
+          );
+        } catch (itemUpdateError) {
+          console.error("Error updating items with POId:", itemUpdateError);
+          console.error("Full error details:", {
+            message: itemUpdateError.message,
+            response: itemUpdateError.response?.data,
+            status: itemUpdateError.response?.status,
+          });
+          showToast(
+            "Purchase order created but failed to link some items. Please check manually.",
+            "warning"
+          );
+        }
+      } else {
+        showToast(
+          `Purchase order created successfully! ID: ${purchaseOrderId}, Items: ${validItems.length}, Total: ₹${grandTotal}`,
+          "success"
+        );
+      }
 
       // Navigate back to overview
       navigate("/purchase-from-customer/overview");
