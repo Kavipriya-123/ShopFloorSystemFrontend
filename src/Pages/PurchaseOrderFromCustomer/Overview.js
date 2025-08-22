@@ -279,7 +279,7 @@ const PurchaseOrderOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.Creator?.EmployeeName;
-        const createdBy = params.data?.CreatedBy;
+        const createdBy = params.data?.Creator.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#666" }} />
@@ -303,7 +303,7 @@ const PurchaseOrderOverview = () => {
       filter: "agTextColumnFilter",
       cellRenderer: (params) => {
         const employeeName = params.data?.DealOwnerEmployee?.EmployeeName;
-        const dealOwner = params.data?.DealOwner;
+        const dealOwner = params.data?.DealOwnerEmployee.Name;
         return employeeName ? (
           <div style={{ display: "flex", alignItems: "center" }}>
             <UserOutlined style={{ marginRight: 4, color: "#162c53ff" }} />
