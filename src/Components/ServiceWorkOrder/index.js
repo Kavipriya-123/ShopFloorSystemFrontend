@@ -149,9 +149,23 @@ const ServiceWorkOrder = () => {
     }
   };
 
-  const handleEdit = (workOrder) => {
+const handleEdit = (workOrder) => {
     setEditingId(workOrder.WorkOrderNo);
-    form.setFieldsValue({ ...workOrder, StartDate: dayjs(workOrder.StartDate), EndDate: dayjs(workOrder.EndDate) });
+    
+    // Create a mutable copy of the work order data for the form
+    const formValues = {
+      ...workOrder,
+      StartDate: dayjs(workOrder.StartDate),
+      EndDate: dayjs(workOrder.EndDate),
+    };
+
+    // If the work order has a PurchaseOrderFromCustomerId, it means it's a 
+    // service order. We need to populate the PurchaseOrderId form field with this value.
+    if (workOrder.PurchaseOrderFromCustomerId) {
+      formValues.PurchaseOrderId = workOrder.PurchaseOrderFromCustomerId;
+    }
+    
+    form.setFieldsValue(formValues);
     setIsModalVisible(true);
   };
   
@@ -288,7 +302,7 @@ const ServiceWorkOrder = () => {
             <Col span={8}><Form.Item name="Status" label="Status" initialValue="Active" rules={[{ required: true }]}><Select placeholder="Select status">{statusOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Priority" label="Priority" initialValue={2} rules={[{ required: true }]}><Select placeholder="Select priority">{priorityOptions.map(opt => <Option key={opt.value} value={opt.value}>{opt.label}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Currency" label="Currency" initialValue="INR" rules={[{ required: true }]}><Select placeholder="Select currency">{currencyOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
-            <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PoId} value={po.PoId}>{`PO-${po.PoId}`}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PoId} value={po.PoId}>{`${po.PoId}`}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="QuotationId" label="Quotation ID"><Select placeholder="Select a Quotation" onChange={handleQuotationChange} allowClear>{quotations.map(q => <Option key={q.QId} value={q.QId}>{q.QId}</Option>)}</Select></Form.Item></Col>
             <Col span={8}><Form.Item name="Hsn_SacCode" label="HSN/SAC Code"><Input placeholder="Type HSN/SAC" /></Form.Item></Col>
             <Col span={8}><Form.Item name="CostCenterCode" label="Cost Center Code"><Input placeholder="e.g. CC-01" /></Form.Item></Col>
