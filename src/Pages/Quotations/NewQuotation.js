@@ -159,6 +159,7 @@ const NewQuotation = () => {
   const [emailRecipients, setEmailRecipients] = useState("");
   const [attachments, setAttachments] = useState("");
   const [signature, setSignature] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
 
   // Function to calculate total before tax from table data
   const calculateTotalBeforeTax = () => {
@@ -256,6 +257,7 @@ const NewQuotation = () => {
         Attachments: attachments || null,
         EmailRecipient: emailRecipients || null,
         Signature: signature || null,
+        ShippingAddress: shippingAddress || null,
         TermsAndConditions: "Default terms and conditions", // You can make this dynamic
         GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
         TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
@@ -957,12 +959,15 @@ const NewQuotation = () => {
           gridRow="2 / 2"
         >
           <textarea
+            value={shippingAddress}
+            onChange={e => setShippingAddress(e.target.value)}
             style={{
               resize: "none",
               height: "100%",
               width: "100%",
             }}
-          ></textarea>
+            placeholder="Enter shipping address..."
+          />
         </Card>
       </div>
 
@@ -1533,6 +1538,6 @@ const NewQuotation = () => {
       )}
     </div>
   );
-};
+}
 
 export default NewQuotation;
