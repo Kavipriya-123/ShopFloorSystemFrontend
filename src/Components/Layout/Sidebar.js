@@ -449,8 +449,8 @@ const Sidebar = () => {
             navigate("/customer");
           } else if (action.label === "Create new Supplier") {
             navigate("/supplier");
-          } else if (action.label === "Create new PRF") {
-            navigate("/purchase-request");
+          } else if (action.label === "Create new External PRF") {
+            navigate("/external-purchase-request");
           } else if (action.label === "Create new Internal Purchase Order") {
             navigate("/purchase-from-customer/overview");
           }else if (action.label === "Create new External Purchase Order") {
