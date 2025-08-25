@@ -222,7 +222,7 @@ const RegisterEnquiry = () => {
     },
     {
       headerName: "ACTIONS",
-      width: 200,
+      width: 140,
       flex: 0,
       pinned: "right",
       lockPosition: true,
@@ -233,7 +233,7 @@ const RegisterEnquiry = () => {
       cellStyle: { 
         display: "flex",
         alignItems: "center",
-        justifyContent: "flex-end",
+        justifyContent: "flex-start",
         padding: "0 12px",
         backgroundColor: "#fafafa"
       },
@@ -252,48 +252,7 @@ const RegisterEnquiry = () => {
             height: '100%'
           }}>
             
-            {/* Review/Work Order Buttons */}
-            {isPass && !hasWorkOrder && (
-              <Tooltip title="Review enquiry">
-                <Button
-                  type="primary"
-                  shape="round"
-                  icon={<CheckCircleOutlined />}
-                  size="small"
-                  onClick={() => handleReviewClick(params.data)}
-                  style={{ 
-                    backgroundColor: "#52c41a", 
-                    borderColor: "#52c41a",
-                    minWidth: 80,
-                    height: 28,
-                    fontSize: "12px"
-                  }}
-                >
-                  Review
-                </Button>
-              </Tooltip>
-            )}
-            
-            {isPass && hasWorkOrder && (
-              <Tooltip title="Create Work Order">
-                <Button
-                  type="primary"
-                  shape="round"
-                  icon={<FileAddOutlined />}
-                  size="small"
-                  onClick={() => handleCreateWorkOrder(params.data)}
-                  style={{ 
-                    backgroundColor: "#722ed1", 
-                    borderColor: "#722ed1",
-                    minWidth: 90,
-                    height: 28,
-                    fontSize: "12px"
-                  }}
-                >
-                  Work Order
-                </Button>
-              </Tooltip>
-            )}
+           
 
             {/* Edit Button */}
             <Tooltip title="Edit enquiry">
@@ -454,39 +413,9 @@ const RegisterEnquiry = () => {
     }
   };
 
-  const handleReviewClick = (enquiry) => {
-    setCurrentEnquiry(enquiry);
-    reviewForm.setFieldsValue({
-      Remarks: enquiry.Remarks,
-      ApprovalStatus: 'Approved'
-    });
-    setIsReviewModalVisible(true);
-  };
 
-  const handleReviewSubmit = async () => {
-    try {
-      const values = await reviewForm.validateFields();
-      
-      setLoading(true);
-      
-      await axios.put(`${API_URL}/${currentEnquiry.EnquiryNumber}`, {
-        ...currentEnquiry,
-        HasWorkOrder: true, 
-        Remarks: values.Remarks,
-        UpdatedBy: user?.EmployeesId || user?.id
-      });
-      
-      showToast("Enquiry reviewed and approved successfully");
-      setIsReviewModalVisible(false);
-      fetchEnquiries();
-    } catch (error) {
-      showToast("Failed to submit review", "error");
-      console.error("Error submitting review:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
+  
   const handleCreateWorkOrder = (enquiry) => {
     showToast(`Creating work order for enquiry ${enquiry.EnquiryNumber}`);
     console.log("Creating work order for:", enquiry);
@@ -528,10 +457,7 @@ const RegisterEnquiry = () => {
     setEditingId(null);
   };
 
-  const handleReviewCancel = () => {
-    setIsReviewModalVisible(false);
-    reviewForm.resetFields();
-  };
+ 
 
   useEffect(() => {
     fetchEnquiries();
@@ -942,85 +868,7 @@ const RegisterEnquiry = () => {
       </Modal>
 
       {/* Review Modal */}
-      <Modal
-        title={
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <CheckCircleOutlined
-              style={{ color: "#52c41a", fontSize: 20, marginRight: 8 }}
-            />
-            <span style={{ fontSize: 18, fontWeight: 500 }}>
-              Review Enquiry
-            </span>
-          </div>
-        }
-        visible={isReviewModalVisible}
-        onOk={handleReviewSubmit}
-        onCancel={handleReviewCancel}
-        confirmLoading={loading}
-        width={600}
-        footer={[
-          <Button
-            key="back"
-            onClick={handleReviewCancel}
-            size="large"
-            style={{ padding: "0 24px" }}
-          >
-            Cancel
-          </Button>,
-          <Button
-            key="submit"
-            type="primary"
-            loading={loading}
-            onClick={handleReviewSubmit}
-            size="large"
-            style={{
-              padding: "0 24px",
-              backgroundColor: "#52c41a",
-              borderColor: "#52c41a",
-            }}
-          >
-            Approve
-          </Button>,
-        ]}
-        bodyStyle={{ padding: "24px 0" }}
-      >
-        {currentEnquiry && (
-          <div style={{ marginBottom: 16 }}>
-            <Text strong>Enquiry Number:</Text> {currentEnquiry.EnquiryNumber}
-            <br />
-            <Text strong>Customer:</Text> {currentEnquiry.Customer?.CustomerName || currentEnquiry.CustomerId}
-            <br />
-            <Text strong>Product:</Text> {currentEnquiry.ProductDescription || 'Not specified'}
-          </div>
-        )}
-        
-        <Form form={reviewForm} layout="vertical" size="large">
-          <Form.Item
-            name="ApprovalStatus"
-            label={<span style={{ fontWeight: 500 }}>Approval Status</span>}
-            initialValue="Approved"
-          >
-            <Select disabled style={{ borderRadius: 4 }}>
-              <Option value="Approved" >Approved</Option>
-              <Option value="Rejected">Rejected</Option>
-            </Select>
-          </Form.Item>
-          
-          <Form.Item
-            name="Remarks"
-            label={<span style={{ fontWeight: 500 }}>Review Notes</span>}
-            rules={[
-              { required: true, message: "Please enter your review notes!" },
-            ]}
-          >
-            <TextArea
-              rows={4}
-              placeholder="Enter your review comments or notes"
-              style={{ borderRadius: 4 }}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
+      
     </div>
   );
 };
