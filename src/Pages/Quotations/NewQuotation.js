@@ -620,8 +620,8 @@ const NewQuotation = () => {
         </EditCard>
 
         <EditCard
-          height={410}
-          header="Delivery Location"
+          height={200}
+          header="Billing Address"
           gridColumn="2 / 2"
           gridRow="1 / 1"
           onEditClick={() => setIsCustomerModalVisible(true)}
@@ -675,7 +675,7 @@ const NewQuotation = () => {
                   )}
                 </div>
 
-                <div style={{ marginBottom: "8px" }}>
+                {/* <div style={{ marginBottom: "8px" }}>
                   <label
                     style={{
                       fontSize: "14px",
@@ -703,7 +703,7 @@ const NewQuotation = () => {
                     onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                     onBlur={(e) => (e.target.style.borderColor = "#ced4da")}
                   />
-                </div>
+                </div> */}
               </div>
             ) : (
               <div style={{ textAlign: "center", padding: "40px 20px" }}>
@@ -949,13 +949,23 @@ const NewQuotation = () => {
             )}
           </div>
         </EditCard>
-        {/* <EditCard
+
+        <Card
           height={200}
-          header="Place Of Supply"
+          header="Shipping Address"
           gridColumn="2 / 2"
           gridRow="2 / 2"
-        ></EditCard> */}
+        >
+          <textarea
+            style={{
+              resize: "none",
+              height: "100%",
+              width: "100%",
+            }}
+          ></textarea>
+        </Card>
       </div>
+
       <div style={{}}>
         <Table onDataChange={setTableData}></Table>
       </div>
