@@ -18,6 +18,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       isNew: true, // Track if this is a new item
       originalIndex: null, // Track original database ID/index
       isModified: false, // Track if existing item was modified
+      ItemId: null, // No ItemId for new items initially
     },
   ]);
 
@@ -45,6 +46,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
         originalIndex: index, // Track original position/ID
         isModified: false,
         dbId: item.ItemId || item.id || item.dbId, // Store database ID if available
+        ItemId: item.ItemId || item.id || item.dbId, // Store ItemId for compatibility
       }));
       setRows(initializedRows);
       hasInitialized.current = true;
@@ -108,6 +110,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       originalIndex: null, // No original index for new items
       isModified: false,
       dbId: null, // No database ID yet
+      ItemId: null, // No ItemId yet for new items
     };
     setRows([...rows, newRow]);
   };
@@ -306,7 +309,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
                       minWidth: "80px",
                     }}
                   >
-                    {index > 0 && (
+                    {rows.length > 1 && (
                       <button
                         style={buttonStyle}
                         onClick={() => removeRow(index)}

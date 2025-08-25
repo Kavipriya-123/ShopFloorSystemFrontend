@@ -826,9 +826,10 @@ const NewQuotation = () => {
                   marginBottom: "6px",
                 }}
               >
-                Enquiry Reference
+                Enquiry Reference <span style={{ color: "#dc3545" }}>*</span>
               </label>
               <select
+                required="true"
                 value={selectedEnquiry ? selectedEnquiry.EnquiryNumber : ""}
                 onChange={(e) => {
                   const enquiryNumber = e.target.value;
@@ -859,7 +860,7 @@ const NewQuotation = () => {
                   e.target.style.backgroundColor = "#f8f9fa";
                 }}
               >
-                <option value="">Select an enquiry (optional)</option>
+                <option value="">Select an enquiry</option>
                 {enquiries.length > 0 ? (
                   enquiries.map((enquiry) => (
                     <option

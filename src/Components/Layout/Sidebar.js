@@ -47,12 +47,10 @@ const Sidebar = () => {
         pages: [
           { icon: Building2, label: "Departments Overview", starred: true },
           { icon: Users, label: "Employees Overview", starred: true },
-          
         ],
         actions: [
           { icon: Building2, label: "Create new Department", starred: true },
           { icon: Users, label: "Create new Employee", starred: true },
-          
         ],
       },
     },
@@ -69,14 +67,16 @@ const Sidebar = () => {
         pages: [
           { icon: FileText, label: "Customer Overview", starred: true },
           { icon: FileText, label: "Supplier Overview", starred: true },
-          { icon: FileText, label: "PRF Overview", starred: true },
-          { icon: FileText, label: "Purchase Order Overview", starred: true },
+          { icon: FileText, label: "External PRF Overview", starred: true },
+          { icon: FileText, label: "Internal Purchase Order Overview", starred: true },
+          { icon: FileText, label: "External Purchase Order Overview", starred: true },
         ],
         actions: [
           { icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
-          { icon: FileText, label: "Create new PRF", starred: true },
-          { icon: FileText, label: "Create new Purchase Order", starred: true },
+          { icon: FileText, label: "Create new External PRF", starred: true },
+          { icon: FileText, label: "Create new Internal Purchase Order", starred: true },
+          { icon: FileText, label: "Create new External Purchase Order", starred: true },
         ],
       },
     },
@@ -124,17 +124,40 @@ const Sidebar = () => {
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
           { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: FileText, label: "Product Overview", starred: true },
-          { icon : FileText, label: "Product WorkOrder", starred: true },
+
+          { icon: FileText, label: "Product Work Order Overview", starred: true },
+
+          {
+            icon: FileText,
+            label: "Product Work Order Overview",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Service Work Order Overview",
+            starred: true,
+          },
         ],
         actions: [
           { icon: FileText, label: "Create new BOM", starred: true },
           { icon: FileText, label: "Create new MBOM", starred: true },
           { icon: FileText, label: "Create new Product", starred: true },
+
           { icon: FileText, label: "Create new Product WorkOrder", starred: true },
+
+          {
+            icon: FileText,
+            label: "Create new ProductWorkOrder",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Create new ServiceWorkOrder",
+            starred: true,
+          },
         ],
       },
     },
-    
   ];
 
   const handleMenuClick = (item) => {
@@ -329,10 +352,16 @@ const Sidebar = () => {
             navigate("/customer");
           } else if (page.label === "Supplier Overview") {
             navigate("/supplier");
-          } else if (page.label === "PRF Overview") {
-            navigate("/purchase-request");
-          } else if (page.label === "Purchase Order Overview") {
-            navigate("/purchase-order");
+          } else if (page.label === "External PRF Overview") {
+            navigate("/external-purchase-request");
+          } else if (page.label === "External Purchase Order Overview") {
+            navigate("/external-purchase-order");
+          } else if (page.label === "Internal Purchase Order Overview") {
+            navigate("/purchase-from-customer/overview");
+          } else if (page.label === "Product Work Order Overview") {
+            navigate("/product-work-order");
+          } else if (page.label === "Service Work Order Overview") {
+            navigate("/service-work-order");
           } else if (page.onClick) {
             page.onClick();
           }
@@ -412,11 +441,12 @@ const Sidebar = () => {
             navigate("/BOM/Overview");
           } else if (action.label === "Create new MBOM") {
             navigate("/MBOM/Overview");
-          }  else if (action.label === "Create new Department") {
+          } else if (action.label === "Create new Department") {
             navigate("/department");
-          }else if (action.label === "Create new Employee") {
+
+          } else if (action.label === "Create new Employee") {
             navigate("/employee");
-          }  else if (action.label === "Register an enquiry request") {
+          } else if (action.label === "Register an enquiry request") {
             navigate("/enquiryOverview");
           } else if (action.label === "Review enquiry request") {
             navigate("/enquiryOverview");
@@ -428,13 +458,17 @@ const Sidebar = () => {
             navigate("/supplier");
           } else if (action.label === "Create new PRF") {
             navigate("/purchase-request");
-          } else if (action.label === "Create new Purchase Order") {
-            navigate("/purchase-order");
-          }else if (action.label === "Create new Product") {
+          } else if (action.label === "Create new Internal Purchase Order") {
+            navigate("/purchase-from-customer/overview");
+          }else if (action.label === "Create new External Purchase Order") {
+            navigate("/external-purchase-order");
+          }  else if (action.label === "Create new Product") {
             navigate("/product");
-          }else if (action.label === "Create new Product WorkOrder") {
-            navigate("/work-order");
-          }else if (action.onClick) {
+          } else if (action.label === "Create new ProductWorkOrder") {
+            navigate("/product-work-order");
+          } else if (action.label === "Create new ServiceWorkOrder") {
+            navigate("/service-work-order");
+          } else if (action.onClick) {
             action.onClick();
           }
         }}
