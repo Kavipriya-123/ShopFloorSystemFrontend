@@ -124,9 +124,6 @@ const Sidebar = () => {
           { icon: FileText, label: "Assembly BOM Overview", starred: true },
           { icon: FileText, label: "MBOM Overview", starred: true },
           { icon: FileText, label: "Product Overview", starred: true },
-
-          { icon: FileText, label: "Product Work Order Overview", starred: true },
-
           {
             icon: FileText,
             label: "Product Work Order Overview",
@@ -142,9 +139,6 @@ const Sidebar = () => {
           { icon: FileText, label: "Create new BOM", starred: true },
           { icon: FileText, label: "Create new MBOM", starred: true },
           { icon: FileText, label: "Create new Product", starred: true },
-
-          { icon: FileText, label: "Create new Product WorkOrder", starred: true },
-
           {
             icon: FileText,
             label: "Create new ProductWorkOrder",
@@ -443,7 +437,6 @@ const Sidebar = () => {
             navigate("/MBOM/Overview");
           } else if (action.label === "Create new Department") {
             navigate("/department");
-
           } else if (action.label === "Create new Employee") {
             navigate("/employee");
           } else if (action.label === "Register an enquiry request") {

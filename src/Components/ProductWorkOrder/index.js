@@ -1,742 +1,342 @@
+import React, { useState, useEffect, useRef } from "react";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import {
+  Button,
+  Modal,
+  Form,
+  Input,
+  Space,
+  Typography,
+  Card,
+  Row,
+  Col,
+  Popconfirm,
+  Tooltip,
+  Select,
+  Tag,
+  DatePicker,
+  InputNumber,
+  message,
+  Divider,
+} from "antd";
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  SearchOutlined,
+  MinusCircleOutlined,
+  EyeOutlined,
+} from "@ant-design/icons";
+import dayjs from "dayjs";
+import axios from "axios";
+import ProductWorkOrderPDF from "./WorkOrderPDF"; 
+import logo from '../../Assets/logo.png';
 
+const { Title } = Typography;
+const { Option } = Select;
 
-import React, { useState, useEffect } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+const API_BASE_URL = "http://localhost:8090";
 
-// Main App component
-export default function App() {
-  const [suppliers, setSuppliers] = useState([]);
+const ProductWorkOrder = () => {
+  const [workOrders, setWorkOrders] = useState([]);
+  const [filteredWorkOrders, setFilteredWorkOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
+  const [previewData, setPreviewData] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [form] = Form.useForm();
+  const gridRef = useRef();
+
+  const [products, setProducts] = useState([]);
   const [customers, setCustomers] = useState([]);
-  const [woNumber, setWoNumber] = useState('Loading...');
-  const [date, setDate] = useState('');
-  const [validUntil, setValidUntil] = useState('');
-  const [selectedVendorId, setSelectedVendorId] = useState('');
-  const [selectedCustomerId, setSelectedCustomerId] = useState('');
-  const [items, setItems] = useState([
-    { hsn: '8541', description: 'Server design and setup', qty: 1, rate: 10000, amount: 10000 },
-    { hsn: '8541', description: 'Server design and hosting', qty: 1, rate: 47344, amount: 47344 },
-    { hsn: '109221', description: 'VMS License', qty: 1, rate: 14000, amount: 14000 }
-  ]);
-  const [statusMessage, setStatusMessage] = useState({ text: '', type: '' });
-  const [isLoading, setIsLoading] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [terms, setTerms] = useState(`TERMS & CONDITIONS\n1. For Adroitec Engineering Solutions Private Limited\n2. Payment 100% Advance\n3. GSTIN 29AAS...C3Z\n4. For Velankani Information Systems Private Limited\n5. This Work Order covers Provision of VMC Subscription only for the below products (Model-Respective) supplied\n6. By Adroitec Engineering Solutions Private Limited to Velankani Information Systems Private Limited\n7. VMC_License`);
+  const [suppliers, setSuppliers] = useState([]);
+  const [quotations, setQuotations] = useState([]);
+  const [purchaseOrders, setPurchaseOrders] = useState([]);
 
-  const TAX_RATE = 0.18;
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [woRes, prodRes, custRes, suppRes, quoRes, poRes] = await Promise.all([
+        axios.get(`${API_BASE_URL}/workorders/all`).catch(() => ({ data: { data: [] } })),
+        axios.get(`${API_BASE_URL}/products/all`),
+        axios.get(`${API_BASE_URL}/customers/all`),
+        axios.get(`${API_BASE_URL}/supplier/all`),
+        axios.get(`${API_BASE_URL}/quotations/all`),
+        axios.get(`${API_BASE_URL}/purchaseorders`).catch(() => ({ data: { data: [] } })),
+      ]);
 
-  // Calculate totals whenever items change
-  const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax;
+      const allWorkOrders = woRes.data.data || [];
+      const productWorkOrders = allWorkOrders.filter(wo => wo.ProductId != null);
 
-  // Fetch initial data for suppliers and customers
-  useEffect(() => {
-    async function initializeForm() {
-      try {
-        const [suppliersResponse, customersResponse] = await Promise.all([
-          fetch('http://localhost:3000/api/suppliers/all'),
-          fetch('http://localhost:3000/api/customers/all')
-        ]);
+      setWorkOrders(productWorkOrders);
+      setFilteredWorkOrders(productWorkOrders);
 
-        if (!suppliersResponse.ok || !customersResponse.ok) {
-          throw new Error('Failed to fetch suppliers or customers data');
-        }
+      setProducts(prodRes.data.data || []);
+      setCustomers(custRes.data.data || []);
+      setSuppliers(suppRes.data.data || []);
+      setQuotations(quoRes.data.data || []);
+      setPurchaseOrders(poRes.data.data || []);
 
-        const suppliersData = await suppliersResponse.json();
-        const customersData = await customersResponse.json();
-
-        setSuppliers(suppliersData.data);
-        setCustomers(customersData.data);
-        setWoNumber('WO' + new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, '0') + Math.floor(Math.random() * 10000).toString().padStart(4, '0'));
-
-      } catch (error) {
-        console.error('Initialization error:', error);
-        setStatusMessage({ text: 'Failed to load data. Please ensure the backend is running.', type: 'error' });
-      }
+    } catch (error) {
+      message.error("Failed to fetch initial data. Please ensure the backend is running.");
+      console.error("Data fetch error:", error);
+    } finally {
+      setLoading(false);
     }
-    initializeForm();
+  };
+
+  useEffect(() => {
+    fetchData();
   }, []);
 
-  const handleAddItem = () => {
-    setItems([...items, { hsn: '', description: '', qty: 0, rate: 0, amount: 0 }]);
-  };
+  const statusOptions = ["Active", "Inactive", "Completed"];
+  const priorityOptions = [
+    { label: "High", value: 1 },
+    { label: "Medium", value: 2 },
+    { label: "Low", value: 3 },
+  ];
+  const typeOfWorkOrderOptions = ["Manufacturing", "Service"];
+  const currencyOptions = ["INR", "USD", "EUR", "GBP"];
 
-  const handleRemoveItem = (indexToRemove) => {
-    setItems(items.filter((_, index) => index !== indexToRemove));
-  };
-
-  const handleItemChange = (e, index, field) => {
-    const newItems = [...items];
-    const value = e.target.value;
-    newItems[index][field] = value;
-    if (field === 'qty' || field === 'rate') {
-      const qty = parseFloat(newItems[index].qty) || 0;
-      const rate = parseFloat(newItems[index].rate) || 0;
-      newItems[index].amount = qty * rate;
-    }
-    setItems(newItems);
-  };
-
-  const validateForm = () => {
-    if (!date || !validUntil || !selectedVendorId || !selectedCustomerId || items.length === 0) {
-      return false;
-    }
-    return true;
-  };
+  const columnDefs = [
+    { headerName: "WO NO", field: "WorkOrderNo", flex: 1, sortable: true, filter: true },
+    { headerName: "PRODUCT", field: "Product.Name", flex: 1, sortable: true, filter: true },
+    { headerName: "CUSTOMER", field: "Customer.CustomerName", flex: 1, sortable: true, filter: true },
+    { headerName: "STATUS", field: "Status", flex: 1, sortable: true, filter: true },
+    { headerName: "PRIORITY", field: "Priority", flex: 1, sortable: true, cellRenderer: (params) => {
+        const priority = priorityOptions.find(p => p.value === params.value);
+        return priority ? <Tag>{priority.label}</Tag> : '';
+      }
+    },
+    { headerName: "START DATE", field: "StartDate", flex: 1, sortable: true, valueFormatter: (p) => dayjs(p.value).format("DD/MM/YYYY") },
+    { headerName: "END DATE", field: "EndDate", flex: 1, sortable: true, valueFormatter: (p) => dayjs(p.value).format("DD/MM/YYYY") },
+    {
+      headerName: "ACTIONS", width: 120, pinned: "right",
+      cellRenderer: (params) => (
+        <Space size="small">
+          <Tooltip title="Preview"><Button shape="circle" icon={<EyeOutlined />} size="small" onClick={() => handlePreview(params.data)} /></Tooltip>
+          <Tooltip title="Edit"><Button type="primary" shape="circle" icon={<EditOutlined />} size="small" onClick={() => handleEdit(params.data)} /></Tooltip>
+          <Tooltip title="Delete"><Popconfirm title="Are you sure?" onConfirm={() => handleDelete(params.data.WorkOrderNo)}><Button type="primary" shape="circle" icon={<DeleteOutlined />} size="small" danger /></Popconfirm></Tooltip>
+        </Space>
+      ),
+    },
+  ];
 
   const handleSubmit = async () => {
-    if (!validateForm()) {
-      setStatusMessage({ text: 'Please fill out all required fields and add at least one item.', type: 'error' });
-      return;
-    }
-
-    setIsLoading(true);
-
-    const formData = {
-      date,
-      validUntil,
-      vendorId: selectedVendorId,
-      deliverToId: selectedCustomerId,
-      items,
-      subtotal,
-      tax,
-      total,
-      notes,
-      terms,
-    };
-
     try {
-      const response = await fetch('http://localhost:3000/api/workorders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
+      const values = await form.validateFields();
+      setLoading(true);
+      const payload = { ...values, StartDate: values.StartDate.toISOString(), EndDate: values.EndDate.toISOString(), CreatedBy: 1, items: values.items || [], };
 
-      if (response.ok) {
-        const result = await response.json();
-        setStatusMessage({ text: `Work Order saved successfully! WO Number: ${result.woNumber}`, type: 'success' });
-        setWoNumber(result.woNumber);
+      if (editingId) {
+        await axios.put(`${API_BASE_URL}/workorders/${editingId}`, payload);
+        message.success("Work order updated successfully");
       } else {
-        const error = await response.json();
-        setStatusMessage({ text: `Failed to save Work Order: ${error.message}`, type: 'error' });
+        await axios.post(`${API_BASE_URL}/workorders/create`, payload);
+        message.success("Work order created successfully");
       }
+
+      setIsModalVisible(false);
+      form.resetFields();
+      setEditingId(null);
+      fetchData();
     } catch (error) {
-      console.error('Submission failed:', error);
-      setStatusMessage({ text: 'An error occurred. Please ensure the backend server is running.', type: 'error' });
+      const errorMsg = error.response?.data?.message || "Failed to submit work order.";
+      message.error(errorMsg);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const handleGeneratePDF = () => {
-    const input = document.getElementById('work-order-container');
-    const pdfOptions = {
-        margin: [10, 10, 10, 10],
-        filename: `WorkOrder_${woNumber}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-
-    html2canvas(input, {
-      scale: 2, // Increase scale for higher resolution
-      useCORS: true,
-      scrollY: -window.scrollY // Capture from the top
-    }).then((canvas) => {
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-      // Add a header for the work order
-      pdf.setFontSize(20);
-      pdf.setTextColor(55, 65, 81);
-      pdf.text('Work Order', pdfWidth / 2, 20, { align: 'center' });
-
-      pdf.addImage(imgData, 'JPEG', 0, 30, pdfWidth, pdfHeight);
-      pdf.save(`WorkOrder_${woNumber}.pdf`);
-    });
+  const handleEdit = (workOrder) => {
+    setEditingId(workOrder.WorkOrderNo);
+    form.setFieldsValue({ ...workOrder, StartDate: dayjs(workOrder.StartDate), EndDate: dayjs(workOrder.EndDate) });
+    setIsModalVisible(true);
+  };
+  
+  const handleDelete = async (id) => { 
+    try {
+        await axios.delete(`${API_BASE_URL}/workorders/${id}`);
+        message.success(`Work Order ${id} deleted successfully.`);
+        fetchData();
+    } catch (error) {
+        message.error("Failed to delete work order.");
+    }
   };
 
-  const vendorDetails = suppliers.find(s => s.SupplierId == selectedVendorId);
-  const customerDetails = customers.find(c => c.CustomerId == selectedCustomerId);
+  // *** THIS FUNCTION IS UPDATED TO BUILD THE DETAILED PDF DATA ***
+  const handlePreview = (workOrder) => {
+    // Find related data from the fetched lists
+    const supplier = suppliers.find(s => s.SupplierId === workOrder.SupplierId) || {};
+    const customer = customers.find(c => c.CustomerId === workOrder.CustomerId) || {};
+    const purchaseOrder = purchaseOrders.find(po => po.PurchaseOrderNo === workOrder.PurchaseOrderId) || {};
+
+    // Calculate summary totals
+    const subTotal = workOrder.items.reduce((sum, item) => sum + parseFloat(item.Amount || 0), 0);
+    const cgst = subTotal * 0.09; // Assuming 9% CGST
+    const sgst = subTotal * 0.09; // Assuming 9% SGST
+    const total = subTotal + cgst + sgst;
+
+    // Construct the data object in the exact format required by ServiceWorkOrderPDF
+    const formattedData = {
+      company: { name: 'Velankani Information Systems Private Limited - Projects', logoUrl: logo, address: ['#43, Electronic City,', 'Hosur Road, Bangalore - 560100', 'Karnataka, India'], gstin: '29AAACV3263F1ZF' },
+      workOrder: { 
+          title: 'Work Order', 
+          woNo: workOrder.WorkOrderNo ? `WO/VISPLP/${String(workOrder.WorkOrderNo).padStart(4, '0')}` : 'N/A', 
+          date: dayjs(workOrder.CreatedAt).format('DD/MM/YYYY'), 
+          reference: `VISPL/RFQ/2025-26/AIESPL/${workOrder.QuotationId || 'N/A'}`, 
+          hsnSac: workOrder.Hsn_SacCode, 
+          placeOfSupply: customer.CustomerLocation || 'N/A', 
+          contactPerson: customer.CustomerName || 'N/A',
+          costCenterCode: workOrder.CostCenterCode, 
+          currency: workOrder.Currency 
+      },
+      vendor: { 
+          name: supplier.SupplierName || 'N/A', 
+          address: supplier.SupplierLocation ? [supplier.SupplierLocation] : ['N/A'], 
+          gstin: supplier.gstin || 'N/A', // Assuming gstin exists on supplier object
+          contact: supplier.ContactNumber || 'N/A', 
+          email: supplier.Email || 'N/A' 
+      },
+      deliverTo: { 
+          name: customer.CustomerName || 'N/A', 
+          address: customer.BillingAddress ? [customer.BillingAddress, `${customer.CustomerLocation} - ${customer.Pincode}`, customer.State] : ['N/A'], 
+          gstin: customer.gstin || 'N/A' // Assuming gstin exists on customer object
+      },
+      items: workOrder.items.map((item, index) => ({
+        sno: index + 1,
+        description: item.Description,
+        hsnSac: workOrder.Hsn_SacCode, // Using main HSN for all items
+        qty: parseFloat(item.Quantity),
+        rate: parseFloat(item.Rate),
+        amount: parseFloat(item.Amount)
+      })),
+      summary: { subTotal, cgst, sgst, igst: 0.00, total },
+      notes: ['Mode of Pmt:- TR Credit against Subscription Licenses.', `User : ${workOrder.CreatedByEmployee?.Name || 'N/A'}`], // Default value
+      paymentTerms: '100% Advance', // Default value
+      deliveryTerms: 'Immediate', // Default value
+      otherInfo: { 
+          bankDetails: ['Bank Name: HDFC BANK', 'Branch: ADROitec engineering solutions (p) limited', 'A/C No.: 19942020002781', 'IFSC Code: HDFC0001994', 'SWIFT Code: HDFCINBBXXX'], 
+          termsAndConditions: ['Delivery has to be effected with the Invoice.', 'PO No. and Date to be quoted in Invoice.', 'TDS @ 2%', 'VAT#: License'] 
+      },
+      approval: { 
+          signatureUrl: 'https://placehold.co/150x50/ffffff/333?text=Signature', 
+          name: 'Mayank', 
+          title: 'Authorized Signatore', 
+          whatsappApproval: 'WhatsApp approved by Kiran sir on 06-05-2025' 
+      }
+    };
+
+    setPreviewData(formattedData);
+    setIsPreviewModalVisible(true);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+    form.resetFields();
+    setEditingId(null);
+  };
+
+  const handlePreviewCancel = () => {
+    setIsPreviewModalVisible(false);
+    setPreviewData(null);
+  };
+  
+  const handleFormValuesChange = (changedValues, allValues) => {
+    if (changedValues.items) {
+      const items = form.getFieldValue('items');
+      const updatedItems = items.map((item, index) => {
+        const changedItem = changedValues.items[index];
+        if (changedItem && (changedItem.Quantity !== undefined || changedItem.Rate !== undefined)) {
+          return { ...item, Amount: (item.Quantity || 0) * (item.Rate || 0) };
+        }
+        return item;
+      });
+      form.setFieldsValue({ items: updatedItems });
+    }
+  };
+  
+  const handleQuotationChange = (value) => {
+    const selectedQuotation = quotations.find(q => q.QId === value);
+    form.setFieldsValue({ Hsn_SacCode: selectedQuotation?.HsnSacCode || null });
+    const currentItems = form.getFieldValue('items') || [];
+    const updatedItems = currentItems.map(item => ({ ...item, QuotationId: value }));
+    form.setFieldsValue({ items: updatedItems });
+  };
+
 
   return (
-    <>
-      <style>
-        {`
-          body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f9fafb; /* bg-gray-50 */
-            color: #1f2937; /* text-gray-800 */
-            padding: 1.5rem; /* p-6 */
-            min-height: 100vh; /* min-h-screen */
-            display: flex; /* flex */
-            align-items: center; /* items-center */
-            justify-content: center; /* justify-center */
-          }
-          @media (min-width: 640px) { /* sm breakpoint */
-            body {
-              padding: 2.5rem; /* sm:p-10 */
-            }
-          }
-          .work-order-container {
-            background-color: #fff;
-            padding: 2.5rem;
-            border-radius: 1rem; /* rounded-2xl */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-xl */
-            width: 100%; /* w-full */
-            max-width: 80rem; /* max-w-5xl */
-            border: 1px solid #e5e7eb; /* border border-gray-200 */
-          }
-          .header {
-            display: flex;
-            flex-direction: column; /* flex-col */
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 1.5rem; /* pb-6 */
-            margin-bottom: 2rem; /* mb-8 */
-            border-bottom: 2px solid #4f46e5; /* border-b-2 border-indigo-600 */
-          }
-          @media (min-width: 640px) {
-            .header {
-              flex-direction: row; /* sm:flex-row */
-            }
-          }
-          .header-left {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1rem; /* mb-4 */
-            gap: 1rem; /* space-x-4 */
-          }
-          @media (min-width: 640px) {
-            .header-left {
-              margin-bottom: 0; /* sm:mb-0 */
-            }
-          }
-          .logo {
-            border-radius: 0.5rem; /* rounded-lg */
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-            border: 1px solid #e5e7eb; /* border border-gray-200 */
-          }
-          .header-text h1 {
-            font-size: 1.25rem; /* text-xl */
-            font-weight: 700; /* font-bold */
-            color: #111827; /* text-gray-900 */
-          }
-          .header-text h2 {
-            font-size: 1.125rem; /* text-lg */
-            font-weight: 500; /* font-medium */
-            color: #4b5563; /* text-gray-600 */
-          }
-          .header-right {
-            text-align: right; /* text-right */
-          }
-          .header-right h1 {
-            font-size: 1.875rem; /* text-3xl */
-            font-weight: 800; /* font-extrabold */
-            color: #3730a3; /* text-indigo-800 */
-            letter-spacing: 0.05em; /* tracking-wide */
-          }
-          .form-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem; /* gap-6 */
-            margin-bottom: 2rem; /* mb-8 */
-          }
-          @media (min-width: 768px) {
-            .form-section {
-              grid-template-columns: repeat(3, 1fr); /* md:grid-cols-3 */
-            }
-          }
-          .form-field label {
-            display: block;
-            font-size: 0.875rem; /* text-sm */
-            font-weight: 500; /* font-medium */
-            color: #374151; /* text-gray-700 */
-          }
-          .form-input {
-            margin-top: 0.25rem; /* mt-1 */
-            display: block;
-            width: 100%;
-            border-radius: 0.5rem; /* rounded-lg */
-            border: 1px solid #d1d5db; /* border-gray-300 */
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-            padding: 0.75rem; /* p-3 */
-            transition-property: all; /* transition-colors */
-            transition-duration: 200ms; /* duration-200 */
-          }
-          .form-input:focus {
-            outline: 2px solid transparent; /* focus:outline-none */
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* focus:ring-2 focus:ring-indigo-500 */
-            border-color: #6366f1; /* focus:border-indigo-500 */
-          }
-          .form-input-display {
-            background-color: #f3f4f6; /* bg-gray-100 */
-            border-color: #d1d5db; /* border-gray-300 */
-            font-weight: 700; /* font-bold */
-            color: #1f2937; /* text-gray-800 */
-          }
-          .details-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem; /* gap-8 */
-            margin-bottom: 2rem; /* mb-8 */
-          }
-          @media (min-width: 768px) {
-            .details-section {
-              grid-template-columns: repeat(2, 1fr); /* md:grid-cols-2 */
-            }
-          }
-          .details-card {
-            background-color: #f9fafb; /* bg-gray-50 */
-            padding: 1.5rem; /* p-6 */
-            border-radius: 0.75rem; /* rounded-xl */
-            border: 1px solid #e5e7eb; /* border border-gray-200 */
-          }
-          .details-card h3 {
-            font-size: 1.125rem; /* text-lg */
-            font-weight: 600; /* font-semibold */
-            margin-bottom: 1rem; /* mb-4 */
-            color: #4338ca; /* text-indigo-700 */
-          }
-          .details-card select, .details-card input, .details-card textarea {
-            border-radius: 0.5rem; /* rounded-lg */
-            border: 1px solid #d1d5db; /* border-gray-300 */
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-            padding: 0.5rem; /* p-2 */
-            width: 100%;
-          }
-          .details-card select:focus, .details-card textarea:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);
-            border-color: #6366f1;
-          }
-          .details-text {
-            margin-top: 1rem; /* mt-4 */
-            font-size: 0.875rem; /* text-sm */
-            color: #4b5563; /* text-gray-600 */
-          }
-          .items-section {
-            margin-bottom: 2rem; /* mb-8 */
-          }
-          .items-section h3 {
-            font-size: 1.125rem; /* text-lg */
-            font-weight: 600; /* font-semibold */
-            margin-bottom: 1rem; /* mb-4 */
-            color: #4338ca; /* text-indigo-700 */
-          }
-          .table-container {
-            overflow-x: auto;
-            border-radius: 0.5rem; /* rounded-lg */
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-            border: 1px solid #e5e7eb; /* border border-gray-200 */
-          }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.875rem; /* text-sm */
-          }
-          thead {
-            background-color: #f3f4f6; /* bg-gray-100 */
-          }
-          th, td {
-            padding: 0.75rem 1rem; /* px-4 py-3 */
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb; /* divide-gray-200 */
-          }
-          th {
-            font-weight: 600;
-            color: #4b5563; /* text-gray-600 */
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-          }
-          tbody tr:hover {
-            background-color: #f9fafb; /* hover:bg-gray-100 */
-          }
-          .table-input {
-            width: 100%;
-            padding: 0.25rem;
-            border-radius: 0.5rem;
-            border: 1px solid #e5e7eb;
-            font-size: 0.875rem;
-          }
-          .table-input:focus {
-            outline: 1px solid transparent;
-            outline-offset: 1px;
-            box-shadow: 0 0 0 1px #6366f1;
-            border-color: #6366f1;
-          }
-          .table-input-readonly {
-            background-color: #f3f4f6;
-          }
-          .remove-item-btn {
-            color: #ef4444; /* text-red-500 */
-          }
-          .remove-item-btn:hover {
-            color: #b91c1c; /* hover:text-red-700 */
-          }
-          .add-item-btn {
-            margin-top: 1rem; /* mt-4 */
-            padding: 0.75rem 1.5rem; /* px-6 py-3 */
-            background-color: #4f46e5; /* bg-indigo-600 */
-            color: #fff; /* text-white */
-            border-radius: 0.5rem; /* rounded-lg */
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
-            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
-            transition-duration: 200ms; /* duration-200 */
-          }
-          .add-item-btn:hover {
-            background-color: #4338ca; /* hover:bg-indigo-700 */
-          }
-          .add-item-btn:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 */
-            border-color: #6366f1;
-          }
-          .summary-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem; /* gap-8 */
-            margin-bottom: 2rem; /* mb-8 */
-          }
-          @media (min-width: 768px) {
-            .summary-section {
-              grid-template-columns: repeat(2, 1fr); /* md:grid-cols-2 */
-            }
-          }
-          .summary-card {
-            padding: 1.5rem; /* p-6 */
-            border-radius: 0.75rem; /* rounded-xl */
-            background-color: #f9fafb; /* bg-gray-50 */
-            border: 1px solid #e5e7eb; /* border border-gray-200 */
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-          }
-          .summary-field {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem; /* mb-4 */
-          }
-          .summary-field.total {
-            padding-top: 1rem; /* pt-4 */
-            border-top: 2px solid #d1d5db; /* border-t-2 border-gray-300 */
-          }
-          .summary-label {
-            color: #4b5563; /* text-gray-600 */
-            font-weight: 500; /* font-medium */
-          }
-          .summary-value {
-            text-align: right; /* text-right */
-            font-weight: 600; /* font-semibold */
-            color: #1f2937; /* text-gray-800 */
-          }
-          .summary-value.total-text {
-            font-size: 1.5rem; /* text-2xl */
-            font-weight: 700; /* font-bold */
-            color: #4f46e5; /* text-indigo-600 */
-          }
-          .signature-section {
-            margin-top: 3rem; /* mt-12 */
-            display: flex;
-            justify-content: flex-end;
-          }
-          .signature-box {
-            text-align: center;
-          }
-          .signature-box p {
-            margin-bottom: 1rem; /* mb-4 */
-            color: #4b5563; /* text-gray-600 */
-          }
-          .signature-line {
-            border-bottom: 1px solid #6b7280; /* border-gray-400 */
-            width: 16rem; /* w-64 */
-            margin: 0 auto 0.5rem; /* mx-auto mb-2 */
-          }
-          .action-buttons {
-            display: flex;
-            flex-direction: column; /* flex-col */
-            justify-content: center;
-            gap: 1rem; /* space-y-4 */
-            margin-top: 3rem; /* mt-12 */
-          }
-          @media (min-width: 640px) {
-            .action-buttons {
-              flex-direction: row; /* sm:flex-row */
-              gap: 0; /* sm:space-y-0 */
-              margin-left: -0.5rem; /* sm:-space-x-4 */
-              margin-right: -0.5rem;
-            }
-            .action-buttons > * {
-              margin-left: 0.5rem;
-              margin-right: 0.5rem;
-            }
-          }
-          .submit-btn {
-            padding: 0.75rem 2rem; /* px-8 py-3 */
-            background-color: #4f46e5; /* bg-indigo-600 */
-            color: #fff; /* text-white */
-            border-radius: 9999px; /* rounded-full */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
-            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
-            transition-duration: 200ms;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem; /* space-x-2 */
-          }
-          .submit-btn:hover {
-            background-color: #4338ca; /* hover:bg-indigo-700 */
-          }
-          .submit-btn:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 */
-            border-color: #6366f1;
-          }
-          .print-btn {
-            padding: 0.75rem 2rem;
-            background-color: #d1d5db; /* bg-gray-300 */
-            color: #1f2937; /* text-gray-800 */
-            border-radius: 9999px; /* rounded-full */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
-            transition-duration: 200ms;
-          }
-          .print-btn:hover {
-            background-color: #9ca3af; /* hover:bg-gray-400 */
-          }
-          .print-btn:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px #6b7280, 0 0 0 4px rgba(107, 114, 128, 0.5); /* focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 */
-            border-color: #6366f1;
-          }
-          .status-message {
-            margin-top: 1rem;
-            text-align: center;
-            font-size: 0.875rem;
-            font-weight: 500;
-          }
-          .status-message.error {
-            color: #dc2626; /* text-red-600 */
-          }
-          .status-message.success {
-            color: #16a34a; /* text-green-600 */
-          }
-          @keyframes spin {
-            from {
-              transform: rotate(0deg);
-            }
-            to {
-              transform: rotate(360deg);
-            }
-          }
-          .animate-spin {
-            animation: spin 1s linear infinite;
-          }
-          .hidden {
-            display: none;
-          }
-          @media print {
-            .no-print {
-              display: none;
-            }
-          }
-        `}
-      </style>
-      <div id="work-order-container" className="work-order-container">
-        <header className="header">
-          <div className="header-left">
-            <img src="https://via.placeholder.com/60x60.png?text=LOGO" alt="Company Logo" className="logo" />
-            <div className="header-text">
-              <h1>Velankani Information Systems</h1>
-              <h2>Velankani Projects</h2>
-            </div>
-          </div>
-          <div className="header-right">
-            <h1>WORK ORDER</h1>
-          </div>
-        </header>
-        
-        {/* Action Buttons & Status Messages */}
-        <div className="action-buttons no-print">
-          <button type="button" onClick={handleSubmit} disabled={isLoading} className="submit-btn">
-            <span>{isLoading ? 'Saving...' : 'Save Work Order'}</span>
-            {isLoading && (
-              <svg className="animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            )}
-          </button>
-          <button type="button" onClick={handleGeneratePDF} className="print-btn">Generate PDF</button>
+    <div style={{ padding: "24px" }}>
+      <Card bordered={false} title={<Row justify="space-between" align="middle"><Col><Title level={4}>Work Order Management</Title></Col><Col><Space><Input placeholder="Search..." prefix={<SearchOutlined />} style={{ width: 280 }} /><Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalVisible(true)}>Create Work Order</Button></Space></Col></Row>}>
+        <div className="ag-theme-alpine" style={{ height: "calc(100vh - 220px)", width: "100%" }}>
+          <AgGridReact ref={gridRef} rowData={filteredWorkOrders} columnDefs={columnDefs} pagination={true} paginationPageSize={20} loading={loading} />
         </div>
-        
-        {statusMessage.text && (
-          <div className={`status-message ${statusMessage.type}`}>
-            {statusMessage.text}
-          </div>
-        )}
-        
-        {/* Dynamic Form Fields */}
-        <section className="form-section">
-          <div className="form-field">
-            <label htmlFor="woNumber">W.O. Number</label>
-            <div id="woNumberDisplay" className="form-input form-input-display">{woNumber}</div>
-          </div>
-          <div className="form-field">
-            <label htmlFor="date">Date</label>
-            <input type="date" id="date" value={date} onChange={e => setDate(e.target.value)} className="form-input" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="validUntil">Valid until</label>
-            <input type="date" id="validUntil" value={validUntil} onChange={e => setValidUntil(e.target.value)} className="form-input" />
-          </div>
-        </section>
+      </Card>
 
-        {/* Vendor & Deliver To Sections */}
-        <section className="details-section">
-          <div className="details-card">
-            <h3>Vendor</h3>
-            <label htmlFor="vendorSelect" className="form-field-label">Select Vendor</label>
-            <select id="vendorSelect" value={selectedVendorId} onChange={e => setSelectedVendorId(e.target.value)} className="form-input">
-              <option value="" disabled>Select a vendor</option>
-              {suppliers.map(s => (
-                <option key={s.SupplierId} value={s.SupplierId}>{s.SupplierName}</option>
-              ))}
-            </select>
-            <div id="vendorDetails" className="details-text">
-              {vendorDetails && (
-                <>
-                  <p><strong>Location:</strong> {vendorDetails.SupplierLocation}</p>
-                  <p><strong>Phone:</strong> {vendorDetails.ContactNumber}</p>
-                  {vendorDetails.Email && <p><strong>Email:</strong> {vendorDetails.Email}</p>}
-                </>
-              )}
-            </div>
-          </div>
-          <div className="details-card">
-            <h3>Deliver to</h3>
-            <label htmlFor="deliverToSelect" className="form-field-label">Select Customer</label>
-            <select id="deliverToSelect" value={selectedCustomerId} onChange={e => setSelectedCustomerId(e.target.value)} className="form-input">
-              <option value="" disabled>Select a customer</option>
-              {customers.map(c => (
-                <option key={c.CustomerId} value={c.CustomerId}>{c.CustomerName}</option>
-              ))}
-            </select>
-            <div id="deliverToDetails" className="details-text">
-              {customerDetails && (
-                <>
-                  <p><strong>Location:</strong> {customerDetails.CustomerLocation}</p>
-                  <p><strong>Phone:</strong> {customerDetails.ContactNumber}</p>
-                  {customerDetails.Email && <p><strong>Email:</strong> {customerDetails.Email}</p>}
-                </>
-              )}
-            </div>
-          </div>
-        </section>
+      <Modal title={editingId ? "Edit Work Order" : "Create New Work Order"} open={isModalVisible} onOk={handleSubmit} onCancel={handleCancel} confirmLoading={loading} width={1000}>
+        <Form form={form} layout="vertical" onValuesChange={handleFormValuesChange}>
+          <Title level={5}>Work Order Details</Title>
+          <Row gutter={16}>
+            <Col span={8}><Form.Item name="ProductId" label="Product" rules={[{ required: true }]}><Select placeholder="Select a product" showSearch>{products.map(p => <Option key={p.ProductId} value={p.ProductId}>{p.Name}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="CustomerId" label="Customer" rules={[{ required: true }]}><Select placeholder="Select a customer" showSearch>{customers.map(c => <Option key={c.CustomerId} value={c.CustomerId}>{c.CustomerName}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="SupplierId" label="Supplier" rules={[{ required: true }]}><Select placeholder="Select a supplier" showSearch>{suppliers.map(s => <Option key={s.SupplierId} value={s.SupplierId}>{s.SupplierName}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="StartDate" label="Start Date" rules={[{ required: true }]}><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={8}><Form.Item name="EndDate" label="End Date" rules={[{ required: true }]}><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={8}><Form.Item name="TypeOfWorkOrder" label="Type Of WorkOrder" initialValue="Manufacturing">
+              <Input readOnly/>
+          </Form.Item></Col>
+            <Col span={8}><Form.Item name="Status" label="Status" initialValue="Active" rules={[{ required: true }]}><Select placeholder="Select status">{statusOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="Priority" label="Priority" initialValue={2} rules={[{ required: true }]}><Select placeholder="Select priority">{priorityOptions.map(opt => <Option key={opt.value} value={opt.value}>{opt.label}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="Currency" label="Currency" initialValue="INR" rules={[{ required: true }]}><Select placeholder="Select currency">{currencyOptions.map(opt => <Option key={opt} value={opt}>{opt}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="PurchaseOrderId" label="Purchase Order"><Select placeholder="Select a PO" allowClear>{purchaseOrders.map(po => <Option key={po.PurchaseOrderNo} value={po.PurchaseOrderNo}>{`PO-${po.PurchaseOrderNo}`}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="QuotationId" label="Quotation ID"><Select placeholder="Select a Quotation" onChange={handleQuotationChange} allowClear>{quotations.map(q => <Option key={q.QId} value={q.QId}>{q.QId}</Option>)}</Select></Form.Item></Col>
+            <Col span={8}><Form.Item name="Hsn_SacCode" label="HSN/SAC Code"><Input placeholder="Type HSN/SAC" /></Form.Item></Col>
+            <Col span={8}><Form.Item name="CostCenterCode" label="Cost Center Code"><Input placeholder="e.g. CC-01" /></Form.Item></Col>
+          </Row>
 
-        {/* Items Section */}
-        <section className="items-section">
-          <h3>Item & Description</h3>
-          <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>HSN/SAC</th>
-                  <th>Item Description</th>
-                  <th>QTY</th>
-                  <th>Rate</th>
-                  <th>Amount</th>
-                  <th className="no-print">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="itemsTableBody">
-                {items.map((item, index) => (
-                  <tr key={index}>
-                    <td><input type="text" value={item.hsn} onChange={e => handleItemChange(e, index, 'hsn')} className="table-input" /></td>
-                    <td><input type="text" value={item.description} onChange={e => handleItemChange(e, index, 'description')} className="table-input" /></td>
-                    <td><input type="number" value={item.qty} onChange={e => handleItemChange(e, index, 'qty')} className="table-input" min="0" /></td>
-                    <td><input type="number" value={item.rate} onChange={e => handleItemChange(e, index, 'rate')} className="table-input" min="0" /></td>
-                    <td><input type="text" value={item.amount.toFixed(2)} readOnly className="table-input table-input-readonly" /></td>
-                    <td className="no-print">
-                      <button type="button" onClick={() => handleRemoveItem(index)} className="remove-item-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clipRule="evenodd" />
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
+          <Divider />
+          <Title level={5}>Work Order Items</Title>
+          <Form.List name="items">
+            {(fields, { add, remove }) => (<>
+                {fields.map(({ key, name, ...restField }) => (
+                  <Space key={key} style={{ display: 'flex', marginBottom: 8, gap: '16px' }} align="baseline">
+                    <Form.Item {...restField} name={[name, 'Description']} rules={[{ required: true }]} style={{flex: 3}}><Input placeholder="Item Description" /></Form.Item>
+                    <Form.Item {...restField} name={[name, 'Quantity']} rules={[{ required: true }]} style={{flex: 1}}><InputNumber placeholder="Qty" style={{width: '100%'}} min={0.01}/></Form.Item>
+                    <Form.Item {...restField} name={[name, 'Rate']} rules={[{ required: true }]} style={{flex: 1}}><InputNumber placeholder="Rate" style={{width: '100%'}} min={0} /></Form.Item>
+                    <Form.Item {...restField} name={[name, 'Amount']} style={{flex: 1}}><InputNumber placeholder="Amount" style={{width: '100%'}} readOnly /></Form.Item>
+                    <Form.Item {...restField} name={[name, 'QuotationId']} style={{flex: 2}}><Input placeholder="Quotation ID" readOnly /></Form.Item>
+                    <MinusCircleOutlined onClick={() => remove(name)} />
+                  </Space>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          <button type="button" onClick={handleAddItem} className="add-item-btn no-print">Add Item</button>
-        </section>
+                <Form.Item>
+                    <Button type="dashed" onClick={() => {
+                        const currentQuotationId = form.getFieldValue('QuotationId');
+                        add({ QuotationId: currentQuotationId });
+                    }} block icon={<PlusOutlined />}>
+                        Add Item
+                    </Button>
+                </Form.Item>
+            </>)}
+          </Form.List>
+        </Form>
+      </Modal>
 
-        {/* Summary & Totals */}
-        <section className="summary-section">
-          <div className="notes-terms-container">
-            <div className="notes-section">
-              <h3>Notes</h3>
-              <textarea id="notes" rows="4" className="form-input" value={notes} onChange={e => setNotes(e.target.value)}></textarea>
-            </div>
-            <div className="terms-section">
-              <h3>Terms & Conditions</h3>
-              <textarea id="terms" rows="6" className="form-input" value={terms} onChange={e => setTerms(e.target.value)}></textarea>
-            </div>
-          </div>
-          <div className="summary-card">
-            <div className="summary-field">
-              <span className="summary-label">Subtotal:</span>
-              <span className="summary-value">${subtotal.toFixed(2)}</span>
-            </div>
-            <div className="summary-field">
-              <span className="summary-label">Tax (18% GST):</span>
-              <span className="summary-value">${tax.toFixed(2)}</span>
-            </div>
-            <div className="summary-field total">
-              <span className="summary-label total-label">Total:</span>
-              <span className="summary-value total-text">${total.toFixed(2)}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Signature Section */}
-        <section className="signature-section">
-          <div className="signature-box">
-            <p>For Velankani Information Systems Private Limited</p>
-            <div className="signature-line"></div>
-            <p>Authorized Signature</p>
-            <div className="signature-line"></div>
-            <p>Mayank</p>
-            <p>WhatsApp approved by Kiran<br />on 06-05-2025</p>
-          </div>
-        </section>
-
-        {/* Final Action Buttons at the bottom */}
-        <div className="action-buttons no-print">
-          <button type="button" onClick={handleSubmit} disabled={isLoading} className="submit-btn">
-            <span>{isLoading ? 'Saving...' : 'Save Work Order'}</span>
-            {isLoading && (
-              <svg className="animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            )}
-          </button>
-          <button type="button" onClick={handleGeneratePDF} className="print-btn">Generate PDF</button>
-        </div>
-        
-      </div>
-    </>
+      <Modal 
+        title="Work Order Preview" 
+        open={isPreviewModalVisible} 
+        onCancel={handlePreviewCancel}
+        footer={null}
+        width={1100}
+        destroyOnClose={true}
+      >
+        {previewData && <ProductWorkOrderPDF workOrderData={previewData} />}
+      </Modal>
+    </div>
   );
-}
+};
+
+export default ProductWorkOrder;
+

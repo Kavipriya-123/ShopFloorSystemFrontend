@@ -1,4 +1,5 @@
 
+
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -37,9 +38,11 @@ import NewPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/New";
 import EditPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/Edit";
 
 
+
 import ServiceWorkOrder from "./Components/ServiceWorkOrder";
 import ProductWorkOrder from "./Components/ProductWorkOrder";
 import AssemblyBOMManagement from "./Pages/Excel/AssemblyBOMManagment";
+
 
 import { ThemeProvider } from "./Contexts/ThemeContext";
 import "./Styles/Theme.css";
@@ -155,6 +158,7 @@ const AppRoutes = () => {
 
       <Route
         path="/employee"
+
         element={
           <ProtectedRoute>
             <Layout>
@@ -297,6 +301,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       {/* Protected inventory routes with Layout */}
 
       {/* Protected reports routes with Layout */}
