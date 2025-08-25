@@ -960,7 +960,7 @@ const NewQuotation = () => {
         >
           <textarea
             value={shippingAddress}
-            onChange={e => setShippingAddress(e.target.value)}
+            onChange={(e) => setShippingAddress(e.target.value)}
             style={{
               resize: "none",
               height: "100%",
@@ -1538,6 +1538,6 @@ const NewQuotation = () => {
       )}
     </div>
   );
-}
+};
 
 export default NewQuotation;

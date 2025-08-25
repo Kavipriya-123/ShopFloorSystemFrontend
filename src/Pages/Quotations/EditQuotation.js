@@ -168,6 +168,7 @@ const EditQuotation = () => {
   const [emailRecipients, setEmailRecipients] = useState("");
   const [attachments, setAttachments] = useState("");
   const [signature, setSignature] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
 
   // Function to calculate total before tax from table data
   const calculateTotalBeforeTax = () => {
@@ -274,6 +275,7 @@ const EditQuotation = () => {
         Attachments: attachments || null,
         EmailRecipient: emailRecipients || null,
         Signature: signature || null,
+        ShippingAddress: shippingAddress || null,
         TermsAndConditions: "Default terms and conditions", // You can make this dynamic
         GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
         TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
@@ -434,6 +436,7 @@ const EditQuotation = () => {
       setEmailRecipients(quotationData.EmailRecipient || "");
       setAttachments(quotationData.Attachments || "");
       setSignature(quotationData.Signature || "");
+      setShippingAddress(quotationData.ShippingAddress || "");
 
       // Set selected customer, supplier, and enquiry based on IDs
       if (quotationData.CustomerId) {
@@ -489,11 +492,21 @@ const EditQuotation = () => {
       const items = response.data.data || response.data || [];
       console.log("Extracted items array:", items);
 
+      // If items array is not valid, handle as before
       if (!Array.isArray(items)) {
         console.warn("Items is not an array:", items);
         setTableData([]);
         setItemsLoaded(true);
         return;
+      }
+
+      // If items are present and the first item has a Quotation object with ShippingAddress, set it
+      if (
+        items.length > 0 &&
+        items[0].Quotation &&
+        items[0].Quotation.ShippingAddress
+      ) {
+        setShippingAddress(items[0].Quotation.ShippingAddress);
       }
 
       // Transform items to match table data format with tracking properties
@@ -903,8 +916,8 @@ const EditQuotation = () => {
         </EditCard>
 
         <EditCard
-          height={410}
-          header="Delivery Location"
+          height={200}
+          header="Billing address"
           gridColumn="2 / 2"
           gridRow="1 / 1"
           onEditClick={() => setIsCustomerModalVisible(true)}
@@ -958,35 +971,7 @@ const EditQuotation = () => {
                   )}
                 </div>
 
-                <div style={{ marginBottom: "8px" }}>
-                  <label
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "500",
-                      color: "#495057",
-                      display: "block",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    Additional Delivery Instructions:
-                  </label>
-                  <textarea
-                    placeholder="Enter any specific delivery instructions or notes..."
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: "1px solid #ced4da",
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                      resize: "vertical",
-                      minHeight: "80px",
-                      outline: "none",
-                      fontFamily: "inherit",
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
-                    onBlur={(e) => (e.target.style.borderColor = "#ced4da")}
-                  />
-                </div>
+                <div style={{ marginBottom: "8px" }}></div>
               </div>
             ) : (
               <div style={{ textAlign: "center", padding: "40px 20px" }}>
@@ -1231,12 +1216,22 @@ const EditQuotation = () => {
             )}
           </div>
         </EditCard>
-        {/* <EditCard
+        <Card
           height={200}
-          header="Place Of Supply"
+          header="Shipping Address"
           gridColumn="2 / 2"
           gridRow="2 / 2"
-        ></EditCard> */}
+        >
+          <textarea
+            value={shippingAddress}
+            onChange={(e) => setShippingAddress(e.target.value)}
+            style={{
+              height: "100%",
+              width: "100%",
+              resize: "none",
+            }}
+          ></textarea>
+        </Card>
       </div>
       <div style={{}}>
         {isLoadingItems ? (
