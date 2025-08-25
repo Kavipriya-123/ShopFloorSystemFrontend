@@ -159,6 +159,7 @@ const NewQuotation = () => {
   const [emailRecipients, setEmailRecipients] = useState("");
   const [attachments, setAttachments] = useState("");
   const [signature, setSignature] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
 
   // Function to calculate total before tax from table data
   const calculateTotalBeforeTax = () => {
@@ -256,6 +257,7 @@ const NewQuotation = () => {
         Attachments: attachments || null,
         EmailRecipient: emailRecipients || null,
         Signature: signature || null,
+        ShippingAddress: shippingAddress || null,
         TermsAndConditions: "Default terms and conditions", // You can make this dynamic
         GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
         TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
@@ -620,8 +622,8 @@ const NewQuotation = () => {
         </EditCard>
 
         <EditCard
-          height={410}
-          header="Delivery Location"
+          height={200}
+          header="Billing Address"
           gridColumn="2 / 2"
           gridRow="1 / 1"
           onEditClick={() => setIsCustomerModalVisible(true)}
@@ -675,7 +677,7 @@ const NewQuotation = () => {
                   )}
                 </div>
 
-                <div style={{ marginBottom: "8px" }}>
+                {/* <div style={{ marginBottom: "8px" }}>
                   <label
                     style={{
                       fontSize: "14px",
@@ -703,7 +705,7 @@ const NewQuotation = () => {
                     onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                     onBlur={(e) => (e.target.style.borderColor = "#ced4da")}
                   />
-                </div>
+                </div> */}
               </div>
             ) : (
               <div style={{ textAlign: "center", padding: "40px 20px" }}>
@@ -949,13 +951,26 @@ const NewQuotation = () => {
             )}
           </div>
         </EditCard>
-        {/* <EditCard
+
+        <Card
           height={200}
-          header="Place Of Supply"
+          header="Shipping Address"
           gridColumn="2 / 2"
           gridRow="2 / 2"
-        ></EditCard> */}
+        >
+          <textarea
+            value={shippingAddress}
+            onChange={(e) => setShippingAddress(e.target.value)}
+            style={{
+              resize: "none",
+              height: "100%",
+              width: "100%",
+            }}
+            placeholder="Enter shipping address..."
+          />
+        </Card>
       </div>
+
       <div style={{}}>
         <Table onDataChange={setTableData}></Table>
       </div>
