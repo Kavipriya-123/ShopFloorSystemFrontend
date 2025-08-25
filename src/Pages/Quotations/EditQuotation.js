@@ -181,15 +181,18 @@ const EditQuotation = () => {
       .toFixed(2);
   };
 
-  // Function to calculate total tax from table data
+  // Function to calculate total tax from table data (CGST + SGST)
   const calculateTotalTax = () => {
     return tableData
       .reduce((totalTax, row) => {
         const qty = parseFloat(row.qty) || 0;
         const price = parseFloat(row.price) || 0;
-        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
+        const cgst =
+          parseFloat((row.cgst || row.CGST || "").replace("%", "")) || 0;
+        const sgst =
+          parseFloat((row.sgst || row.SGST || "").replace("%", "")) || 0;
         const rowTotal = qty * price;
-        const rowTax = (rowTotal * taxPercentage) / 100;
+        const rowTax = (rowTotal * (cgst + sgst)) / 100;
         return totalTax + rowTax;
       }, 0)
       .toFixed(2);
@@ -338,6 +341,18 @@ const EditQuotation = () => {
                 (parseFloat(modifiedItem.qty) || 0) *
                   (parseFloat(modifiedItem.price) || 0)
               ),
+              CGST:
+                modifiedItem.cgst !== undefined
+                  ? modifiedItem.cgst
+                  : modifiedItem.CGST !== undefined
+                  ? modifiedItem.CGST
+                  : "0",
+              SGST:
+                modifiedItem.sgst !== undefined
+                  ? modifiedItem.sgst
+                  : modifiedItem.SGST !== undefined
+                  ? modifiedItem.SGST
+                  : "0",
             };
 
             if (modifiedItem.dbId) {
@@ -368,6 +383,18 @@ const EditQuotation = () => {
           PriceBeforeTax: parseInt(
             (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
           ),
+          CGST:
+            row.cgst !== undefined
+              ? row.cgst
+              : row.CGST !== undefined
+              ? row.CGST
+              : "0",
+          SGST:
+            row.sgst !== undefined
+              ? row.sgst
+              : row.SGST !== undefined
+              ? row.SGST
+              : "0",
         }));
 
         const createPromises = newItemsToSave.map(async (item) => {
@@ -519,7 +546,19 @@ const EditQuotation = () => {
           qty: item.Quantity || 0,
           units: item.Units || "pcs",
           price: item.Price || 0,
-          tax: item.Tax || "0%",
+          // tax: item.Tax || "0%",
+          cgst:
+            item.CGST !== undefined
+              ? item.CGST
+              : item.cgst !== undefined
+              ? item.cgst
+              : "0",
+          sgst:
+            item.SGST !== undefined
+              ? item.SGST
+              : item.sgst !== undefined
+              ? item.sgst
+              : "0",
           isNew: false, // These are existing items from database
           originalIndex: index, // Track original position
           isModified: false,
