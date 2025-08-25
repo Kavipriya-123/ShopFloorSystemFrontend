@@ -107,7 +107,7 @@ const Sidebar = () => {
             starred: true,
           },
           { icon: FileText, label: "Review enquiry request", starred: true },
-          { icon: FileText, label: "Create  Quotation", starred: true },
+          { icon: FileText, label: "Create Quotation", starred: true },
         ],
       },
     },
@@ -340,7 +340,9 @@ const Sidebar = () => {
             navigate("/quotation/overview");
           } else if (page.label === "Product Overview") {
             navigate("/product");
-          } else if (page.label === "Customer Overview") {
+          } else if (page.label === "Product WorkOrder") {
+            navigate("/work-order");
+          }else if (page.label === "Customer Overview") {
             navigate("/customer");
           } else if (page.label === "Supplier Overview") {
             navigate("/supplier");
@@ -430,7 +432,7 @@ const Sidebar = () => {
         role="button"
         onClick={() => {
           if (action.label === "Create new BOM") {
-            navigate("/BOM/create");
+            navigate("/BOM/Overview");
           } else if (action.label === "Create new MBOM") {
             navigate("/MBOM/Overview");
           } else if (action.label === "Create new Department") {
@@ -589,7 +591,7 @@ const Sidebar = () => {
                 className="fw-bold text-lg text-white ms-3 animate-fade-in"
                 style={{ fontSize: "25px" }}
               >
-                SFCS
+                SFCS - Jigani
               </span>
             )}
           </div>
