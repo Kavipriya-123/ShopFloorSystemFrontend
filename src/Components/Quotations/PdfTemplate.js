@@ -14,6 +14,7 @@ const PDFTemplate = ({
   emailRecipients,
   attachments,
   signature,
+  shippingAddress,
 }) => {
   const formatDate = (dateString) => {
     if (!dateString) return "";
@@ -220,6 +221,7 @@ const PDFTemplate = ({
             }}
           >
             Supplier Details
+            {console.log(selectedSupplier)}
           </h3>
           {selectedSupplier ? (
             <div>
@@ -234,13 +236,21 @@ const PDFTemplate = ({
               )}
               <div style={{ marginBottom: "3px" }}>
                 <strong>Email:</strong>{" "}
-                {selectedSupplier.Email || "Not provided"}
+                {selectedSupplier.Email
+                  ? selectedSupplier.Email
+                  : "Not provided"}
               </div>
               <div style={{ marginBottom: "3px" }}>
-                <strong>Phone:</strong> {selectedSupplier.ContactNumber}
+                <strong>Phone:</strong>{" "}
+                {selectedSupplier.ContactNumber
+                  ? selectedSupplier.ContactNumber
+                  : "Not provided"}
               </div>
               <div style={{ marginBottom: "3px" }}>
-                <strong>Location:</strong> {selectedSupplier.SupplierLocation}
+                <strong>Location:</strong>{" "}
+                {selectedSupplier.SupplierLocation
+                  ? selectedSupplier.SupplierLocation
+                  : "Not provided"}
               </div>
             </div>
           ) : (
@@ -252,40 +262,85 @@ const PDFTemplate = ({
       </div>
 
       {/* Delivery Location Section */}
-      {selectedCustomer && (
-        <div
-          style={{
-            border: "1px solid #e0e0e0",
-            borderRadius: "6px",
-            padding: "15px",
-            marginBottom: "25px",
-            backgroundColor: "#f8f9fa",
-          }}
-        >
-          <h3
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "auto auto",
+          gridColumnGap: "20px",
+        }}
+      >
+        {selectedCustomer && (
+          <div
             style={{
-              fontSize: "14px",
-              fontWeight: "bold",
-              color: "#162c53ff",
-              margin: "0 0 10px 0",
-              borderBottom: "1px solid #ddd",
-              paddingBottom: "5px",
+              border: "1px solid #e0e0e0",
+              borderRadius: "6px",
+              padding: "15px",
+              marginBottom: "25px",
+              backgroundColor: "#f8f9fa",
             }}
           >
-            Delivery Location
-          </h3>
-          <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
-            {selectedCustomer.CustomerName}
+            <h3
+              style={{
+                fontSize: "14px",
+                fontWeight: "bold",
+                color: "#162c53ff",
+                margin: "0 0 10px 0",
+                borderBottom: "1px solid #ddd",
+                paddingBottom: "5px",
+              }}
+            >
+              Billing Address
+            </h3>
+            <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+              {selectedCustomer.CustomerName}
+            </div>
+            <div style={{ marginBottom: "3px" }}>
+              {selectedCustomer.CustomerLocation}
+            </div>
+            <div style={{ fontSize: "11px", color: "#666" }}>
+              📞 {selectedCustomer.ContactNumber}
+              {selectedCustomer.Email && ` • ✉️ ${selectedCustomer.Email}`}
+            </div>
           </div>
-          <div style={{ marginBottom: "3px" }}>
-            {selectedCustomer.CustomerLocation}
+        )}
+        {/* Shipping Address */}
+        {selectedCustomer && (
+          <div
+            style={{
+              border: "1px solid #e0e0e0",
+              borderRadius: "6px",
+              padding: "15px",
+              marginBottom: "25px",
+              backgroundColor: "#f8f9fa",
+            }}
+          >
+            <h3
+              style={{
+                fontSize: "14px",
+                fontWeight: "bold",
+                color: "#162c53ff",
+                margin: "0 0 10px 0",
+                borderBottom: "1px solid #ddd",
+                paddingBottom: "5px",
+              }}
+            >
+              Shipping Address
+            </h3>
+            <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+              {selectedCustomer.CustomerName}
+            </div>
+            <div style={{ marginBottom: "3px" }}>
+              {/* {selectedCustomer.CustomerLocation} */}
+              Shipping address
+            </div>
+
+            <div style={{ fontSize: "11px", color: "#666" }}>
+              📞 {selectedCustomer.ContactNumber}
+              {selectedCustomer.Email && ` • ✉️ ${selectedCustomer.Email}`}
+            </div>
           </div>
-          <div style={{ fontSize: "11px", color: "#666" }}>
-            📞 {selectedCustomer.ContactNumber}
-            {selectedCustomer.Email && ` • ✉️ ${selectedCustomer.Email}`}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Items Table */}
       <div style={{ marginBottom: "25px" }}>
