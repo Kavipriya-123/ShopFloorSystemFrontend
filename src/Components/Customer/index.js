@@ -19,6 +19,8 @@ import {
   AutoComplete,
   Spin,
   message,
+  Checkbox,
+  InputNumber,
 } from "antd";
 import {
   PlusOutlined,
@@ -27,6 +29,7 @@ import {
   SearchOutlined,
   CheckOutlined,
   CloseOutlined,
+  CopyOutlined,
 } from "@ant-design/icons";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -50,7 +53,8 @@ const CustomerManagement = () => {
   const [filteredCustomers, setFilteredCustomers] = useState([]);
   const [pincodeOptions, setPincodeOptions] = useState([]);
   const [stateOptions, setStateOptions] = useState([]);
-  const [pincodeData, setPincodeData] = useState({}); // Store pincode data for validation
+  const [pincodeData, setPincodeData] = useState({});
+  const [sameAsBilling, setSameAsBilling] = useState(false);
   const gridRef = useRef();
 
   // Toast configuration
@@ -82,7 +86,6 @@ const CustomerManagement = () => {
       }));
       setPincodeOptions(options);
       
-      // Create a mapping of pincodes to their data for validation
       const pincodeMap = {};
       response.data.data.forEach(pincode => {
         pincodeMap[pincode.Pincode] = {
@@ -92,7 +95,6 @@ const CustomerManagement = () => {
       });
       setPincodeData(pincodeMap);
       
-      // Extract unique states for the dropdown
       const uniqueStates = [...new Set(response.data.data.map(item => item.State))];
       setStateOptions(uniqueStates.map(state => ({
         value: state,
@@ -116,7 +118,6 @@ const CustomerManagement = () => {
 
   // Handle pincode selection
   const handlePincodeSelect = (value, option) => {
-    // Extract location and state from the selected pincode option
     if (option) {
       form.setFieldsValue({
         CustomerLocation: option.location,
@@ -132,7 +133,6 @@ const CustomerManagement = () => {
       return Promise.reject(new Error('Please select a pincode!'));
     }
     
-    // Check if the pincode exists in our pincode data
     if (!pincodeData[value]) {
       return Promise.reject(new Error('Please select a valid pincode from the list!'));
     }
@@ -140,7 +140,34 @@ const CustomerManagement = () => {
     return Promise.resolve();
   };
 
-  // Enhanced column definitions for AG-Grid
+  // Handle same as billing address checkbox
+  const handleSameAsBillingChange = (e) => {
+    const checked = e.target.checked;
+    setSameAsBilling(checked);
+    
+    if (checked) {
+      const billingAddress = form.getFieldValue('BillingAddress');
+      form.setFieldsValue({
+        ShippingAddress: billingAddress
+      });
+    } else {
+      form.setFieldsValue({
+        ShippingAddress: ''
+      });
+    }
+  };
+
+  // Watch billing address changes to update shipping address if needed
+  useEffect(() => {
+    if (sameAsBilling) {
+      const billingAddress = form.getFieldValue('BillingAddress');
+      form.setFieldsValue({
+        ShippingAddress: billingAddress
+      });
+    }
+  }, [form.getFieldValue('BillingAddress'), sameAsBilling, form]);
+
+  // Column definitions for AG-Grid
   const columnDefs = [
     {
       headerName: "CUSTOMER NAME",
@@ -226,10 +253,10 @@ const CustomerManagement = () => {
       },
     },
     {
-      headerName: "BILLING ADDRESS",
-      field: "BillingAddress",
+      headerName: "GST NUMBER",
+      field: "GSTNumber",
       flex: 1,
-      minWidth: 140,
+      minWidth: 160,
       cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
@@ -237,6 +264,88 @@ const CustomerManagement = () => {
         alignItems: 'center',
         fontFamily: 'monospace'
       },
+      cellRenderer: (params) =>
+        params.value || <Tag color="default">Not specified</Tag>,
+    },
+    {
+      headerName: "SGST %",
+      field: "SGST",
+      flex: 0.8,
+      minWidth: 100,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+      cellRenderer: (params) =>
+        params.value !== null && params.value !== undefined ? `${params.value}%` : <Tag color="default">N/A</Tag>,
+    },
+    {
+      headerName: "CGST %",
+      field: "CGST",
+      flex: 0.8,
+      minWidth: 100,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+      cellRenderer: (params) =>
+        params.value !== null && params.value !== undefined ? `${params.value}%` : <Tag color="default">N/A</Tag>,
+    },
+    {
+      headerName: "BILLING ADDRESS",
+      field: "BillingAddress",
+      flex: 1.5,
+      minWidth: 200,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+      cellRenderer: (params) => (
+        <Tooltip title={params.value}>
+          <div style={{ 
+            whiteSpace: 'nowrap', 
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis',
+            maxWidth: '100%'
+          }}>
+            {params.value}
+          </div>
+        </Tooltip>
+      ),
+    },
+    {
+      headerName: "SHIPPING ADDRESS",
+      field: "ShippingAddress",
+      flex: 1.5,
+      minWidth: 200,
+      cellClass: "vertical-middle text-monospace",
+      cellStyle: { 
+        padding: "0 12px",
+        display: 'flex',
+        alignItems: 'center',
+        fontFamily: 'monospace'
+      },
+      cellRenderer: (params) => (
+        <Tooltip title={params.value}>
+          <div style={{ 
+            whiteSpace: 'nowrap', 
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis',
+            maxWidth: '100%'
+          }}>
+            {params.value}
+          </div>
+        </Tooltip>
+      ),
     },
     {
       headerName: "EMAIL",
@@ -373,7 +482,10 @@ const CustomerManagement = () => {
           .includes(value.toLowerCase()) ||
         (customer.ContactNumber || "").includes(value) ||
         (customer.State || "").toLowerCase().includes(value.toLowerCase()) ||
-        (customer.Pincode || "").includes(value)
+        (customer.Pincode || "").includes(value) ||
+        (customer.GSTNumber || "").toLowerCase().includes(value.toLowerCase()) ||
+        (customer.BillingAddress || "").toLowerCase().includes(value.toLowerCase()) ||
+        (customer.ShippingAddress || "").toLowerCase().includes(value.toLowerCase())
     );
     setFilteredCustomers(filtered);
   };
@@ -383,26 +495,31 @@ const CustomerManagement = () => {
     try {
       const values = await form.validateFields();
 
-      // Additional validation to ensure pincode is from the list
       if (!pincodeData[values.Pincode]) {
         message.error('Please select a valid pincode from the list!');
         return;
       }
 
+      // Ensure all required fields are included
+      const submitData = {
+        ...values,
+        SGST: values.SGST || 0,
+        CGST: values.CGST || 0,
+      };
+
       setLoading(true);
       if (editingId) {
-        // Update existing customer
-        await axios.put(`${API_URL}/${editingId}`, values);
+        await axios.put(`${API_URL}/${editingId}`, submitData);
         showToast("Customer updated successfully");
       } else {
-        // Create new customer
-        await axios.post(`${API_URL}/add`, values);
+        await axios.post(`${API_URL}/add`, submitData);
         showToast("Customer created successfully");
       }
 
       setIsModalVisible(false);
       form.resetFields();
       setEditingId(null);
+      setSameAsBilling(false);
       fetchCustomers();
     } catch (error) {
       const errorMsg = error.response?.data?.message || "Operation failed";
@@ -416,6 +533,8 @@ const CustomerManagement = () => {
   // Handle edit button click
   const handleEdit = (customer) => {
     setEditingId(customer.CustomerId);
+    const isSameAddress = customer.BillingAddress === customer.ShippingAddress;
+    
     form.setFieldsValue({
       CustomerName: customer.CustomerName,
       CustomerLocation: customer.CustomerLocation,
@@ -424,9 +543,15 @@ const CustomerManagement = () => {
       Email: customer.Email,
       Remarks: customer.Remarks,
       BillingAddress: customer.BillingAddress,
+      ShippingAddress: customer.ShippingAddress,
       State: customer.State,
       Pincode: customer.Pincode,
+      GSTNumber: customer.GSTNumber,
+      SGST: customer.SGST,
+      CGST: customer.CGST,
     });
+    
+    setSameAsBilling(isSameAddress);
     setIsModalVisible(true);
   };
 
@@ -450,12 +575,14 @@ const CustomerManagement = () => {
     setIsModalVisible(false);
     form.resetFields();
     setEditingId(null);
+    setSameAsBilling(false);
   };
 
   // Handle modal open
   const handleModalOpen = () => {
     setIsModalVisible(true);
-    fetchPincodes(); // Fetch pincodes when modal opens
+    setSameAsBilling(false);
+    fetchPincodes();
   };
 
   // Initial data fetch
@@ -467,14 +594,11 @@ const CustomerManagement = () => {
     <div style={{ padding: "24px" }}>
       <ToastContainer />
 
-      {/* ======= Styles to fix filter popup overlap & alignment ======= */}
       <style>{`
-        /* Ensure popup sits above everything */
         .custom-ag-theme .ag-popup {
           z-index: 9999;
         }
 
-        /* Filter popup container styling */
         .custom-ag-theme .ag-filter {
           min-width: 260px;
           max-width: 380px;
@@ -485,32 +609,30 @@ const CustomerManagement = () => {
           box-sizing: border-box;
         }
 
-        /* Layout inside filter: stack the operator select and input nicely */
         .custom-ag-theme .ag-filter .ag-filter-body {
           display: flex;
           flex-direction: column;
           gap: 8px;
         }
 
-        /* The text input inside AG filter */
         .custom-ag-theme .ag-filter input.ag-input-field-input {
           height: 36px !important;
           line-height: 1;
-          padding: 6px 10px 6px 36px !important; /* left padding to allow space for icon */
+          padding: 6px 10px 6px 36px !important;
           font-size: 14px;
           border-radius: 6px;
           border: 1px solid #e6eaf0;
           box-sizing: border-box;
         }
 
-        /* Operator select (Equals / Contains) styling */
         .custom-ag-theme .ag-filter .ag-filter-type,
         .custom-ag-theme .ag-filter .ag-filter-params {
           display:flex;
           align-items:center;
           gap:8px;
         }
-                .custom-ag-theme .ag-filter select.ag-select {
+        
+        .custom-ag-theme .ag-filter select.ag-select {
           height: 36px !important;
           padding: 6px 10px !important;
           border-radius: 6px;
@@ -519,11 +641,11 @@ const CustomerManagement = () => {
           box-sizing: border-box;
         }
 
-        /* Place the small icon to the left inside popup header (if present) */
         .custom-ag-theme .ag-filter .ag-filter-header {
           position: relative;
           padding-left: 36px;
         }
+        
         .custom-ag-theme .ag-filter .ag-filter-header .ag-icon {
           position: absolute;
           left: 10px;
@@ -533,48 +655,40 @@ const CustomerManagement = () => {
           pointer-events: none;
         }
 
-        /* Header cell icons spacing (so header icons don't overlap text) */
         .custom-ag-theme .ag-header-cell .ag-header-cell-label .ag-icon {
           margin-left: 6px;
           opacity: 0.85;
         }
 
-        /* row appearance similar to your design */
         .custom-ag-theme .ag-header {
           background: #ffffff;
           border-bottom: 1px solid #f0f0f0;
         }
 
-        /* Ensure vertical alignment for all cells */
         .vertical-middle {
           display: flex !important;
           align-items: center !important;
         }
 
-        /* Actions column specific styling */
         .actions-cell {
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
         }
 
-        /* Actions header alignment */
         .custom-ag-theme .ag-header-cell:last-child .ag-header-cell-label {
           justify-content: center !important;
         }
 
-        /* Pinned column styling */
         .custom-ag-theme .ag-pinned-right-header,
         .custom-ag-theme .ag-pinned-right-cols-container {
           border-left: 1px solid #e6eaf0;
         }
 
-        /* small responsive tweak: ensure tooltip/popups not clipped */
         .custom-ag-theme .ag-root-wrapper {
           overflow: visible !important;
         }
 
-        /* Row height consistency */
         .custom-ag-theme .ag-row {
           border-bottom: 1px solid #f5f5f5;
         }
@@ -583,9 +697,12 @@ const CustomerManagement = () => {
           border-right: none;
         }
 
-        /* Monospace styling for contact numbers */
         .text-monospace {
           font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+        }
+
+        .shipping-address-checkbox {
+          margin-bottom: 16px;
         }
       `}</style>
 
@@ -629,7 +746,7 @@ const CustomerManagement = () => {
           </Row>
         }
         headStyle={{
-          borderBottom: "1px solid ",
+          borderBottom: "1px solid #f0f0f0",
           backgroundColor: "#ffffff",
           padding: "16px 24px",
         }}
@@ -811,6 +928,46 @@ const CustomerManagement = () => {
             </Col>
           </Row>
 
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item
+                name="GSTNumber"
+                label={<span style={{ fontWeight: 500 }}>GST Number</span>}
+                rules={[{ required: true, message: "Please input GST number!" }]}
+              >
+                <Input placeholder="e.g. 27ABCDE1234F1Z5" style={{ borderRadius: 4 }} />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item
+                name="SGST"
+                label={<span style={{ fontWeight: 500 }}>SGST %</span>}
+                rules={[{ required: true, message: "Please input SGST percentage!" }]}
+              >
+                <InputNumber 
+                  min={0} 
+                  max={100} 
+                  placeholder="e.g. 9" 
+                  style={{ width: "100%", borderRadius: 4 }} 
+                />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item
+                name="CGST"
+                label={<span style={{ fontWeight: 500 }}>CGST %</span>}
+                rules={[{ required: true, message: "Please input CGST percentage!" }]}
+              >
+                <InputNumber 
+                  min={0} 
+                  max={100} 
+                  placeholder="e.g. 9" 
+                  style={{ width: "100%", borderRadius: 4 }} 
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
           <Form.Item
             name="Email"
             label={<span style={{ fontWeight: 500 }}>Email (Optional)</span>}
@@ -825,6 +982,31 @@ const CustomerManagement = () => {
             rules={[{ required: true, message: "Please input billing address!" }]}
           >
             <TextArea rows={3} placeholder="Complete billing address" style={{ borderRadius: 4 }} />
+          </Form.Item>
+
+          <div className="shipping-address-checkbox">
+            <Checkbox 
+              checked={sameAsBilling} 
+              onChange={handleSameAsBillingChange}
+            >
+              <Space>
+                <CopyOutlined />
+                Shipping address same as billing address
+              </Space>
+            </Checkbox>
+          </div>
+
+          <Form.Item
+            name="ShippingAddress"
+            label={<span style={{ fontWeight: 500 }}>Shipping Address</span>}
+            rules={[{ required: true, message: "Please input shipping address!" }]}
+          >
+            <TextArea 
+              rows={3} 
+              placeholder="Complete shipping address" 
+              style={{ borderRadius: 4 }} 
+              disabled={sameAsBilling}
+            />
           </Form.Item>
 
           <Form.Item name="Remarks" label={<span style={{ fontWeight: 500 }}>Remarks (Optional)</span>}>
