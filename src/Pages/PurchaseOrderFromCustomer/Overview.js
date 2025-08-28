@@ -110,6 +110,27 @@ const PurchaseOrderOverview = () => {
     setLoadingQuotations(false);
   };
 
+  // Handle status update
+const handleStatusUpdate = async (poId, newStatus) => {
+  try {
+    // Update the purchase order status
+    await axios.put(`${API_URL}/${poId}`, {
+      OrderConfirmation: newStatus
+    });
+    
+    showToast(`Order status updated to ${newStatus}`, "success");
+    
+    // Refresh the data to reflect changes
+    fetchPurchaseOrders();
+  } catch (error) {
+    console.error("Error updating order status:", error);
+    showToast("Failed to update order status", "error");
+    
+    // Revert the change in the UI if the API call fails
+    fetchPurchaseOrders();
+  }
+};
+
   // Create new purchase order
   const createPurchaseOrder = async (purchaseOrderData) => {
     try {
@@ -241,21 +262,31 @@ const PurchaseOrderOverview = () => {
         </div>
       ),
     },
-    {
-      headerName: "ORDER STATUS",
-      field: "OrderConfirmation",
-      width: 130,
-      sortable: true,
-      filter: "agSetColumnFilter",
-      cellRenderer: (params) => {
-        const status = params.value;
-        let color = "processing";
-        if (status === "Confirmed") color = "success";
-        else if (status === "Pending") color = "warning";
+ {
+  headerName: "ORDER STATUS",
+  field: "OrderConfirmation",
+  width: 130,
+  sortable: true,
+  filter: "agSetColumnFilter",
+  cellRenderer: (params) => {
+    const status = params.value;
+    let color = "processing";
+    if (status === "Confirmed") color = "success";
+    else if (status === "Pending") color = "warning";
 
-        return <Tag color={color}>{status?.toUpperCase() || "PENDING"}</Tag>;
-      },
-    },
+    return (
+      <Select
+        defaultValue={status || "Pending"}
+        style={{ width: 120 }}
+        onChange={(value) => handleStatusUpdate(params.data.PoId, value)}
+        size="small"
+      >
+        <Option value="Pending">Pending</Option>
+        <Option value="Confirmed">Confirmed</Option>
+      </Select>
+    );
+  },
+},
     {
       headerName: "DEAL STATUS",
       field: "DealStatus",
