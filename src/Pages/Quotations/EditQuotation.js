@@ -1590,7 +1590,7 @@ const EditQuotation = () => {
         style={{
           alignItems: "center",
           display: "flex",
-          justifyContent: "end",
+          justifyContent: "center",
           padding: "10px",
         }}
       >
@@ -1603,7 +1603,7 @@ const EditQuotation = () => {
         >
           {isSaving ? "Updating..." : "Update Quotation"}
         </button>
-        <div style={{ width: "20px" }}></div>
+        {/* <div style={{ width: "20px" }}></div>
         <button
           type="button"
           className="btn btn-secondary"
@@ -1611,7 +1611,7 @@ const EditQuotation = () => {
           onClick={handlePDF}
         >
           Test
-        </button>
+        </button> */}
       </div>
 
       {/* Customer Selection Modal - Controlled by card's edit button */}
