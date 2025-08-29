@@ -13,7 +13,8 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       qty: "",
       units: "",
       price: "",
-      tax: "",
+      cgst: "",
+      sgst: "",
       preTaxPrice: "",
       isNew: true, // Track if this is a new item
       originalIndex: null, // Track original database ID/index
@@ -40,7 +41,8 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
         qty: item.qty || "",
         units: item.units || "",
         price: item.price || "",
-        tax: item.tax || "",
+        cgst: item.cgst || item.CGST || "",
+        sgst: item.sgst || item.SGST || "",
         preTaxPrice: "",
         isNew: false, // These are existing items from database
         originalIndex: index, // Track original position/ID
@@ -104,7 +106,8 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       qty: "",
       units: "",
       price: "",
-      tax: "",
+      cgst: "",
+      sgst: "",
       preTaxPrice: "",
       isNew: true, // Mark as new item
       originalIndex: null, // No original index for new items
@@ -282,7 +285,8 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
                 <th style={styleForHeader}>Quantity</th>
                 <th style={styleForHeader}>Units</th>
                 <th style={styleForHeader}>Price</th>
-                <th style={styleForHeader}>Tax</th>
+                <th style={styleForHeader}>CGST</th>
+                <th style={styleForHeader}>SGST</th>
                 <th style={styleForHeader}>Price Before Tax</th>
               </tr>
             </thead>
@@ -432,12 +436,32 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
                       placeholder="Price"
                     />
                   </td>
+                  {/* CGST */}
                   <td style={{ padding: "8px", minWidth: "100px" }}>
                     <select
                       style={selectStyle}
-                      value={row.tax}
+                      value={row.cgst}
                       onChange={(e) =>
-                        handleChange(index, "tax", e.target.value)
+                        handleChange(index, "cgst", e.target.value)
+                      }
+                      onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
+                      onBlur={(e) => (e.target.style.borderColor = "#ddd")}
+                    >
+                      {taxOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
+                  {/* SGST */}
+                  <td style={{ padding: "8px", minWidth: "100px" }}>
+                    <select
+                      style={selectStyle}
+                      value={row.sgst}
+                      onChange={(e) =>
+                        handleChange(index, "sgst", e.target.value)
                       }
                       onFocus={(e) => (e.target.style.borderColor = "#2196f3")}
                       onBlur={(e) => (e.target.style.borderColor = "#ddd")}

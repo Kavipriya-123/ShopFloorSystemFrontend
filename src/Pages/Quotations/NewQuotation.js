@@ -172,15 +172,16 @@ const NewQuotation = () => {
       .toFixed(2);
   };
 
-  // Function to calculate total tax from table data
+  // Function to calculate total tax from table data (CGST + SGST)
   const calculateTotalTax = () => {
     return tableData
       .reduce((totalTax, row) => {
         const qty = parseFloat(row.qty) || 0;
         const price = parseFloat(row.price) || 0;
-        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
+        const cgst = parseFloat((row.cgst || "").replace("%", "")) || 0;
+        const sgst = parseFloat((row.sgst || "").replace("%", "")) || 0;
         const rowTotal = qty * price;
-        const rowTax = (rowTotal * taxPercentage) / 100;
+        const rowTax = (rowTotal * (cgst + sgst)) / 100;
         return totalTax + rowTax;
       }, 0)
       .toFixed(2);
@@ -281,16 +282,18 @@ const NewQuotation = () => {
 
       console.log("Quotation created successfully:", quotationResponse.data);
 
-      // Step 2: Prepare items data with the created quotation ID
+      // Step 2: Prepare items data with the created quotation ID, CGST, SGST, and POId
       const itemsToSave = validItems.map((row) => ({
-        QuotationId: quotationId.trim(), // Use the quotation ID we just created
+        QuotationId: quotationId.trim(),
+        POId: null, // Include POId as null (or set as needed)
         ItemName: row.itemName || "",
         ItemDescription: row.itemDescription || "",
         Code: parseInt(row.code) || 0,
         Quantity: parseInt(row.qty) || 0,
         Units: row.units || "pcs",
         Price: parseInt(row.price) || 0,
-        Tax: row.tax || "0%",
+        CGST: row.cgst || "0%",
+        SGST: row.sgst || "0%",
         PriceBeforeTax: parseInt(
           (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
         ),
