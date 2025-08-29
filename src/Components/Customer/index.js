@@ -223,6 +223,7 @@ const CustomerManagement = () => {
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
     },
     {
@@ -230,11 +231,12 @@ const CustomerManagement = () => {
       field: "State",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
     },
     {
@@ -242,11 +244,12 @@ const CustomerManagement = () => {
       field: "Pincode",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
     },
     {
@@ -254,11 +257,12 @@ const CustomerManagement = () => {
       field: "GSTNumber",
       flex: 1,
       minWidth: 160,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
       cellRenderer: (params) =>
         params.value || <Tag color="default">Not specified</Tag>,
@@ -268,11 +272,12 @@ const CustomerManagement = () => {
       field: "SGST",
       flex: 0.8,
       minWidth: 100,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
       cellRenderer: (params) =>
         params.value !== null && params.value !== undefined ? `${params.value}%` : <Tag color="default">N/A</Tag>,
@@ -282,11 +287,12 @@ const CustomerManagement = () => {
       field: "CGST",
       flex: 0.8,
       minWidth: 100,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
       cellRenderer: (params) =>
         params.value !== null && params.value !== undefined ? `${params.value}%` : <Tag color="default">N/A</Tag>,
@@ -296,11 +302,12 @@ const CustomerManagement = () => {
       field: "BillingAddress",
       flex: 1.5,
       minWidth: 200,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
       cellRenderer: (params) => (
         <Tooltip title={params.value}>
@@ -320,11 +327,12 @@ const CustomerManagement = () => {
       field: "ShippingAddress",
       flex: 1.5,
       minWidth: 200,
-      cellClass: "vertical-middle",
+      cellClass: "vertical-middle text-monospace",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
+        fontFamily: 'monospace'
       },
       cellRenderer: (params) => (
         <Tooltip title={params.value}>
