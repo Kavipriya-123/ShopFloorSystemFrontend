@@ -273,7 +273,6 @@ const handleStatusUpdate = async (poId, newStatus) => {
     let color = "processing";
     if (status === "Confirmed") color = "success";
     else if (status === "Pending") color = "warning";
-    else if (status === "Rejected") color = "danger";
 
     return (
       <Select
@@ -284,7 +283,6 @@ const handleStatusUpdate = async (poId, newStatus) => {
       >
         <Option value="Pending">Pending</Option>
         <Option value="Confirmed">Confirmed</Option>
-        <Option value="Rejected">Rejected</Option>
       </Select>
     );
   },
