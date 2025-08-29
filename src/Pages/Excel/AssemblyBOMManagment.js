@@ -362,6 +362,7 @@ const AssemblyBOMManagement = () => {
     // API Configuration - Make these configurable
     const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8090';
     const ASSEMBLY_BOM_API_URL = `${API_URL}/assemblyboms`;
+    const PRODUCT_API_URL = `${API_URL}/products`;
     
     useEffect(() => {
         // Handle responsive layout
@@ -446,6 +447,7 @@ const AssemblyBOMManagement = () => {
             // Extract header information
             const header = {
                 DocumentNo: getCellValue('D1'), 
+                Name: getCellValue('D4'),
                 ProductCode: getCellValue('D5'), 
                 Model: getCellValue('H4'),
                 ProductRevNo: getCellValue('H5'),
@@ -458,6 +460,8 @@ const AssemblyBOMManagement = () => {
                 CheckedBy: getCellValue('D24'),
                 ApprovedBy: getCellValue('D25'),
             };
+
+            
             
             // Extract parts information
             const parts = [];
@@ -492,61 +496,84 @@ const AssemblyBOMManagement = () => {
         }
     }, [showToast]);
     
-    const handleSaveToDB = async () => {
-        if (!parsedData) {
-            showToast('No data to save. Please parse a file first.', 'error');
-            return;
+const handleSaveToDB = async () => {
+    if (!parsedData) {
+        showToast('No data to save. Please parse a file first.', 'error');
+        return;
+    }
+    
+    setIsProcessing(true);
+    setError(null);
+    setSuccess(null);
+    
+    try {
+        const bomDataToSave = Object.values(parsedData).map(sheetData => {
+            const { header, parts } = sheetData;
+            return {
+                docNo: header.DocNo,
+                revNo: header.RevNo,
+                revDate: header.RevDate,
+                preparedBy: header.PreparedBy,
+                checkedBy: header.CheckedBy,
+                approvedBy: header.ApprovedBy,
+                parts: parts,
+                customerId: 1, 
+                productId: 1, 
+            };
+        });
+        
+        // Create product if all required fields are present
+        const { header } = Object.values(parsedData)[0] || {};
+        
+        if (header && header.ProductCode && header.ProductRevNo && header.Model && header.Name) {
+            try {
+                const responseFromProduct = await axios.post(`${PRODUCT_API_URL}/create`, {
+                    Code: header.ProductCode,
+                    Model: header.Model,
+                    Name: header.Name,
+                    RevNo: header.ProductRevNo,
+                });
+                console.log("Product created:", responseFromProduct.data);
+                showToast("Product created successfully", "success");
+            } catch (productError) {
+                console.error("Error creating product:", productError);
+                // Don't stop the BOM creation if product creation fails
+                showToast("BOM saved but product creation failed", "warning");
+            }
+        } else {
+            console.log("Product details are missing, cannot create product entry.");
+            showToast("BOM saved (product details incomplete)", "info");
         }
         
-        setIsProcessing(true);
-        setError(null);
-        setSuccess(null);
+        // Save the BOM
+        const response = await axios.post(`${ASSEMBLY_BOM_API_URL}/create`, {
+            assemblyBomData: bomDataToSave[0],
+            parts: bomDataToSave[0].parts
+        });
+
+        const message = response.data.message || 'BOM saved successfully!';
+        setSuccess(message);
+        setParsedData(null);
+        setFileName('');
         
-        try {
-            const bomDataToSave = Object.values(parsedData).map(sheetData => {
-                const { header, parts } = sheetData;
-                return {
-                    docNo: header.DocNo,
-                    revNo: header.RevNo,
-                    revDate: header.RevDate,
-                    preparedBy: header.PreparedBy,
-                    checkedBy: header.CheckedBy,
-                    approvedBy: header.ApprovedBy,
-                    parts: parts,
-                    // TODO: Make these configurable instead of hardcoded
-                    customerId: 1, 
-                    productId: 1, 
-                };
-            });
-            
-            const response = await axios.post(`${ASSEMBLY_BOM_API_URL}/create`, {
-                assemblyBomData: bomDataToSave[0],
-                parts: bomDataToSave[0].parts
-            });
-            
-            const message = response.data.message || 'BOM saved successfully!';
-            setSuccess(message);
-            setParsedData(null);
-            setFileName('');
-            
-            // Clear file input
-            const fileInput = document.getElementById('file-upload');
-            if (fileInput) fileInput.value = '';
-            
-            await fetchAllBoms();
-            setActiveTab('view');
-            showToast(message, 'success');
-            
-        } catch (err) {
-            const errorMessage = err.response?.data?.message || 
-                               'Network Error: Could not save data. Please check your backend server and CORS configuration.';
-            setError(errorMessage);
-            showToast(errorMessage, 'error');
-            console.error('Save error:', err);
-        } finally {
-            setIsProcessing(false);
-        }
-    };
+        // Clear file input
+        const fileInput = document.getElementById('file-upload');
+        if (fileInput) fileInput.value = '';
+        
+        await fetchAllBoms();
+        setActiveTab('view');
+        showToast(message, 'success');
+        
+    } catch (err) {
+        const errorMessage = err.response?.data?.message || 
+                           'Network Error: Could not save data. Please check your backend server and CORS configuration.';
+        setError(errorMessage);
+        showToast(errorMessage, 'error');
+        console.error('Save error:', err);
+    } finally {
+        setIsProcessing(false);
+    }
+};
 
     // Handle PDF preview
     const handlePreviewBOM = (bomData) => {
