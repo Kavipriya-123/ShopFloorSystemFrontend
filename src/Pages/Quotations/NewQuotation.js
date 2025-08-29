@@ -1283,28 +1283,31 @@ const NewQuotation = () => {
         style={{
           alignItems: "center",
           display: "flex",
-          justifyContent: "end",
+          justifyContent: "center",
           padding: "10px",
         }}
       >
         <button
           type="button"
           className="btn btn-primary"
-          style={{ padding: "10px", width: "75px" }}
+          style={{
+            padding: "10px",
+            width: "100px",
+          }}
           onClick={saveQuotationToDatabase}
           disabled={isSaving}
         >
           {isSaving ? "Saving..." : "Save"}
         </button>
-        <div style={{ width: "20px" }}></div>
-        <button
+        {/* <div style={{ width: "20px" }}></div> */}
+        {/* <button
           type="button"
           className="btn btn-secondary"
           style={{ padding: "10px" }}
           onClick={handlePDF}
         >
           Test
-        </button>
+        </button> */}
       </div>
 
       {/* Customer Selection Modal - Controlled by card's edit button */}

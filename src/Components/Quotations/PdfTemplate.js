@@ -28,6 +28,7 @@ const PDFTemplate = ({
 
   const validItems =
     tableData?.filter((row) => row.itemName && row.qty && row.price) || [];
+  console.log(tableData);
 
   return (
     <div
@@ -451,7 +452,18 @@ const PDFTemplate = ({
                   fontWeight: "bold",
                 }}
               >
-                Tax
+                CGST
+              </th>
+              <th
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "10px 8px",
+                  textAlign: "center",
+                  fontSize: "11px",
+                  fontWeight: "bold",
+                }}
+              >
+                SGST
               </th>
               <th
                 style={{
@@ -469,6 +481,7 @@ const PDFTemplate = ({
           <tbody>
             {validItems.length > 0 ? (
               validItems.map((item, index) => {
+                console.log(validItems);
                 const qty = parseFloat(item.qty) || 0;
                 const price = parseFloat(item.price) || 0;
                 const total = (qty * price).toFixed(2);
@@ -560,7 +573,18 @@ const PDFTemplate = ({
                         fontSize: "11px",
                       }}
                     >
-                      {item.tax || "0%"}
+                      {item.cgst || "0%"}
+                      {console.log(item.code)}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: "8px",
+                        textAlign: "center",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {item.SGST || "0%"}
                     </td>
                     <td
                       style={{
