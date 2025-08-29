@@ -1,43 +1,43 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { AgGridReact } from 'ag-grid-react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { 
-  Button, 
-  Modal, 
-  Form, 
-  Input, 
-  Space, 
-  Typography, 
-  Card, 
-  Row, 
+import React, { useState, useEffect, useRef } from "react";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import {
+  Button,
+  Modal,
+  Form,
+  Input,
+  Space,
+  Typography,
+  Card,
+  Row,
   Col,
   Popconfirm,
   Tooltip,
   Tag,
   Select,
   Spin,
-  Alert
-} from 'antd';
-import { 
-  PlusOutlined, 
-  EditOutlined, 
-  DeleteOutlined, 
+  Alert,
+} from "antd";
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
   SearchOutlined,
   CheckOutlined,
-  CloseOutlined
-} from '@ant-design/icons';
-import axios from 'axios';
-import dayjs from 'dayjs';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+  CloseOutlined,
+} from "@ant-design/icons";
+import axios from "axios";
+import dayjs from "dayjs";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
-const API_URL = 'http://localhost:8090/employee';
-const DEPARTMENT_API_URL = 'http://localhost:8090/department';
-const ROLE_API_URL = 'http://localhost:8090/role';
+const API_URL = "http://localhost:8090/employee";
+const DEPARTMENT_API_URL = "http://localhost:8090/department";
+const ROLE_API_URL = "http://localhost:8090/role";
 
 const EmployeeManagement = () => {
   const [employees, setEmployees] = useState([]);
@@ -45,7 +45,7 @@ const EmployeeManagement = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [form] = Form.useForm();
   const [editingId, setEditingId] = useState(null);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState("");
   const [filteredEmployees, setFilteredEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -54,7 +54,7 @@ const EmployeeManagement = () => {
   const gridRef = useRef();
 
   // Toast configuration
-  const showToast = (message, type = 'success') => {
+  const showToast = (message, type = "success") => {
     toast[type](message, {
       position: "bottom-right",
       autoClose: 3000,
@@ -68,120 +68,136 @@ const EmployeeManagement = () => {
 
   // Column definitions for AG-Grid
   const columnDefs = [
-    { 
-      headerName: 'EMPLOYEE ID', 
-      field: 'EmployeesId', 
+    {
+      headerName: "EMPLOYEE ID",
+      field: "EmployeesId",
       width: 150,
       cellClass: ["vertical-middle"],
       headerClass: "header-center",
       sortable: true,
-      filter: 'agNumberColumnFilter',
+      filter: "agNumberColumnFilter",
       cellStyle: { padding: "0 12px" },
       filterParams: {
         suppressFilterButton: true,
         buttons: [],
-        closeOnApply: true
-      }
+        closeOnApply: true,
+      },
     },
-    { 
-      headerName: 'NAME', 
-      field: 'Name', 
+    {
+      headerName: "NAME",
+      field: "Name",
       width: 180,
       cellClass: ["vertical-middle"],
       sortable: true,
-      filter: 'agTextColumnFilter'
-    },
-    { 
-      headerName: 'EMAIL', 
-      field: 'Email', 
-      width: 220,
-      sortable: true,
-      filter: 'agTextColumnFilter'
-    },
-    { 
-      headerName: 'DEPARTMENT', 
-      field: 'Department.DepartmentsId', 
-      width: 150,
-      cellRenderer: (params) => {
-        if (!Array.isArray(departments) )return <Tag color="default">Not assigned</Tag>;
-        // const dept = departments.find(d => d.DepartmentsId === params.value);
-        const dept = departments.find(d => d.DepartmentsId === Number(params.value));
-        return dept ? <Tag color="blue">{dept.Name}</Tag> : <Tag color="default">Not assigned</Tag>;
-      },
-      filter: 'agSetColumnFilter',
-      filterParams: {
-        values: departments.map(dept => dept.Name),
-        suppressFilterButton: true,
-        buttons: [],
-        closeOnApply: true
-      }
-    },
-    { 
-      headerName: 'ROLE', 
-      field: 'Role.RolesId', 
-      width: 150,
-      cellRenderer: (params) => {
-        if (!Array.isArray(roles)) return <Tag color="default">Not assigned</Tag>;
-        // const role = roles.find(r => r.RolesId === params.value);
-        const role = roles.find(r => r.RolesId === Number(params.value));
-        console.log(`Role id =${params.value}`);
-        return role ? <Tag color="geekblue">{role.Name}</Tag> : <Tag color="default">Not assigned</Tag>;
-      },
-      filter: 'agSetColumnFilter',
-      filterParams: {
-        values: roles.map(role => role.Name),
-        suppressFilterButton: true,
-        buttons: [],
-        closeOnApply: true
-      }
-    },
-    { 
-      headerName: 'STATUS', 
-      field: 'Status', 
-      width: 120,
-      cellRenderer: (params) => (
-        <Tag color={params.value === 'active' ? 'green' : 'red'}>
-          {params.value ? params.value.charAt(0).toUpperCase() + params.value.slice(1) : 'Inactive'}
-        </Tag>
-      ),
-      filter: 'agSetColumnFilter',
-      filterParams: {
-        values: ['active', 'inactive'],
-        suppressFilterButton: true,
-        buttons: [],
-        closeOnApply: true
-      }
-    },
-    { 
-      headerName: 'CREATED AT', 
-      field: 'CreatedAt', 
-      width: 180,
-      valueFormatter: (params) => dayjs(params.value).format('DD/MM/YYYY, hh:mm A'),
-      sortable: true,
-      filter: 'agDateColumnFilter',
-      filterParams: {
-        suppressFilterButton: true,
-        buttons: [],
-        closeOnApply: true
-      }
-    },
-    { 
-      headerName: 'UPDATED AT', 
-      field: 'UpdatedAt', 
-      width: 180,
-      valueFormatter: (params) => dayjs(params.value).format('DD/MM/YYYY, hh:mm A'),
-      sortable: true,
-      filter: 'agDateColumnFilter',
-      filterParams: {
-        suppressFilterButton: true,
-        buttons: [],
-        closeOnApply: true
-      }
+      filter: "agTextColumnFilter",
     },
     {
-      headerName: 'ACTIONS',
+      headerName: "EMAIL",
+      field: "Email",
+      width: 220,
+      sortable: true,
+      filter: "agTextColumnFilter",
+    },
+    {
+      headerName: "DEPARTMENT",
+      field: "Department.DepartmentsId",
       width: 150,
-      pinned: 'right',
+      cellRenderer: (params) => {
+        if (!Array.isArray(departments))
+          return <Tag color="default">Not assigned</Tag>;
+        // const dept = departments.find(d => d.DepartmentsId === params.value);
+        const dept = departments.find(
+          (d) => d.DepartmentsId === Number(params.value)
+        );
+        return dept ? (
+          <Tag color="blue">{dept.Name}</Tag>
+        ) : (
+          <Tag color="default">Not assigned</Tag>
+        );
+      },
+      filter: "agSetColumnFilter",
+      filterParams: {
+        values: departments.map((dept) => dept.Name),
+        suppressFilterButton: true,
+        buttons: [],
+        closeOnApply: true,
+      },
+    },
+    {
+      headerName: "ROLE",
+      field: "Role.RolesId",
+      width: 150,
+      cellRenderer: (params) => {
+        if (!Array.isArray(roles))
+          return <Tag color="default">Not assigned</Tag>;
+        // const role = roles.find(r => r.RolesId === params.value);
+        const role = roles.find((r) => r.RolesId === Number(params.value));
+        console.log(`Role id =${params.value}`);
+        return role ? (
+          <Tag color="geekblue">{role.Name}</Tag>
+        ) : (
+          <Tag color="default">Not assigned</Tag>
+        );
+      },
+      filter: "agSetColumnFilter",
+      filterParams: {
+        values: roles.map((role) => role.Name),
+        suppressFilterButton: true,
+        buttons: [],
+        closeOnApply: true,
+      },
+    },
+    {
+      headerName: "STATUS",
+      field: "Status",
+      width: 120,
+      cellRenderer: (params) => (
+        <Tag color={params.value === "active" ? "green" : "red"}>
+          {params.value
+            ? params.value.charAt(0).toUpperCase() + params.value.slice(1)
+            : "Inactive"}
+        </Tag>
+      ),
+      filter: "agSetColumnFilter",
+      filterParams: {
+        values: ["active", "inactive"],
+        suppressFilterButton: true,
+        buttons: [],
+        closeOnApply: true,
+      },
+    },
+    {
+      headerName: "CREATED AT",
+      field: "CreatedAt",
+      width: 180,
+      valueFormatter: (params) =>
+        dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
+      sortable: true,
+      filter: "agDateColumnFilter",
+      filterParams: {
+        suppressFilterButton: true,
+        buttons: [],
+        closeOnApply: true,
+      },
+    },
+    {
+      headerName: "UPDATED AT",
+      field: "UpdatedAt",
+      width: 180,
+      valueFormatter: (params) =>
+        dayjs(params.value).format("DD/MM/YYYY, hh:mm A"),
+      sortable: true,
+      filter: "agDateColumnFilter",
+      filterParams: {
+        suppressFilterButton: true,
+        buttons: [],
+        closeOnApply: true,
+      },
+    },
+    {
+      headerName: "ACTIONS",
+      width: 150,
+      pinned: "right",
       cellRenderer: (params) => (
         <Space size="middle">
           <Tooltip title="Edit employee">
@@ -191,17 +207,25 @@ const EmployeeManagement = () => {
               icon={<EditOutlined />}
               size="small"
               onClick={() => handleEdit(params.data)}
-              style={{ backgroundColor: '#1890ff', borderColor: '#1890ff' }}
+              style={{ backgroundColor: "#1890ff", borderColor: "#1890ff" }}
             />
           </Tooltip>
           <Tooltip title="Delete employee">
             <Popconfirm
               title="Are you sure to delete this employee?"
               onConfirm={() => handleDelete(params.data.EmployeesId)}
-              okText={<><CheckOutlined /> Yes</>}
-              cancelText={<><CloseOutlined /> No</>}
+              okText={
+                <>
+                  <CheckOutlined /> Yes
+                </>
+              }
+              cancelText={
+                <>
+                  <CloseOutlined /> No
+                </>
+              }
               placement="left"
-              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
+              icon={<DeleteOutlined style={{ color: "#ff4d4f" }} />}
             >
               <Button
                 type="primary"
@@ -216,7 +240,7 @@ const EmployeeManagement = () => {
       ),
       suppressHeaderMenuButton: true,
       sortable: false,
-      filter: false
+      filter: false,
     },
   ];
 
@@ -228,11 +252,12 @@ const EmployeeManagement = () => {
       const data = response.data.data || response.data || [];
       setEmployees(data);
       setFilteredEmployees(data);
-      console.log('Employees data:', data); // Debug log
+      console.log("Employees data:", data); // Debug log
     } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Failed to fetch employees';
-      showToast(errorMsg, 'error');
-      console.error('Error fetching employees:', error);
+      const errorMsg =
+        error.response?.data?.message || "Failed to fetch employees";
+      showToast(errorMsg, "error");
+      console.error("Error fetching employees:", error);
     } finally {
       setLoading(false);
     }
@@ -245,21 +270,21 @@ const EmployeeManagement = () => {
     try {
       const [deptResponse, rolesResponse] = await Promise.all([
         axios.get(`${DEPARTMENT_API_URL}/all`),
-        axios.get(`${ROLE_API_URL}/all`)
+        axios.get(`${ROLE_API_URL}/all`),
       ]);
-      
+
       const deptData = deptResponse.data.data || [];
       const rolesData = rolesResponse.data.data || [];
-      
+
       setDepartments(deptData);
       setRoles(rolesData);
-      
-      console.log('Departments data:', deptData); // Debug log
-      console.log('Roles data:', rolesData); // Debug log
+
+      console.log("Departments data:", deptData); // Debug log
+      console.log("Roles data:", rolesData); // Debug log
     } catch (error) {
-      console.error('Error fetching options:', error);
+      console.error("Error fetching options:", error);
       setOptionsError(error.message);
-      showToast('Failed to load department/role options', 'error');
+      showToast("Failed to load department/role options", "error");
     } finally {
       setOptionsLoading(false);
     }
@@ -272,10 +297,14 @@ const EmployeeManagement = () => {
       setFilteredEmployees(employees);
       return;
     }
-    const filtered = employees.filter(employee => 
-      (employee.Name && employee.Name.toLowerCase().includes(value.toLowerCase())) ||
-      (employee.Email && employee.Email.toLowerCase().includes(value.toLowerCase())) ||
-      (employee.EmployeesId && employee.EmployeesId.toString().includes(value))
+    const filtered = employees.filter(
+      (employee) =>
+        (employee.Name &&
+          employee.Name.toLowerCase().includes(value.toLowerCase())) ||
+        (employee.Email &&
+          employee.Email.toLowerCase().includes(value.toLowerCase())) ||
+        (employee.EmployeesId &&
+          employee.EmployeesId.toString().includes(value))
     );
     setFilteredEmployees(filtered);
   };
@@ -284,32 +313,33 @@ const EmployeeManagement = () => {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      
+
       setLoading(true);
-      
+
       if (!editingId && !values.Password) {
-        values.Password = 'Abcd123456$';
+        values.Password =
+          "$2a$12$XqXZdLqMnKt9VtQrFZtrDumzz4E6SyRqUCoIhiJrRtSOwHchur7PS";
       }
-      
+
       if (editingId) {
         if (!values.Password) {
           delete values.Password;
         }
         await axios.put(`${API_URL}/${editingId}`, values);
-        showToast('Employee updated successfully');
+        showToast("Employee updated successfully");
       } else {
         await axios.post(`${API_URL}/add`, values);
-        showToast('Employee created successfully');
+        showToast("Employee created successfully");
       }
-      
+
       setIsModalVisible(false);
       form.resetFields();
       setEditingId(null);
       fetchEmployees();
     } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Operation failed';
-      showToast(errorMsg, 'error');
-      console.error('Error submitting form:', error);
+      const errorMsg = error.response?.data?.message || "Operation failed";
+      showToast(errorMsg, "error");
+      console.error("Error submitting form:", error);
     } finally {
       setLoading(false);
     }
@@ -324,7 +354,7 @@ const EmployeeManagement = () => {
       DepartmentsId: employee.DepartmentsId,
       RolesId: employee.RolesId,
       Status: employee.Status,
-      Password: '',
+      Password: "",
     });
     setIsModalVisible(true);
   };
@@ -340,12 +370,13 @@ const EmployeeManagement = () => {
     try {
       setLoading(true);
       await axios.delete(`${API_URL}/${id}`);
-      showToast('Employee deleted successfully');
+      showToast("Employee deleted successfully");
       fetchEmployees();
     } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Failed to delete employee';
-      showToast(errorMsg, 'error');
-      console.error('Error deleting employee:', error);
+      const errorMsg =
+        error.response?.data?.message || "Failed to delete employee";
+      showToast(errorMsg, "error");
+      console.error("Error deleting employee:", error);
     } finally {
       setLoading(false);
     }
@@ -365,9 +396,9 @@ const EmployeeManagement = () => {
   }, []);
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: "24px" }}>
       <ToastContainer />
-      
+
       <style>{`
         .ag-theme-alpine {
           --ag-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -464,13 +495,17 @@ const EmployeeManagement = () => {
         }
       `}</style>
 
-      <Card 
+      <Card
         bordered={false}
         title={
           <Row justify="space-between" align="middle">
             <Col>
-              <Title level={4} style={{ margin: 0, color: '#1d1d1d' }}>Employee Management</Title>
-              <Text type="secondary">Manage all employee records in the system</Text>
+              <Title level={4} style={{ margin: 0, color: "#1d1d1d" }}>
+                Employee Management
+              </Title>
+              <Text type="secondary">
+                Manage all employee records in the system
+              </Text>
             </Col>
             <Col>
               <Space>
@@ -487,10 +522,10 @@ const EmployeeManagement = () => {
                   icon={<PlusOutlined />}
                   onClick={handleAddNew}
                   size="large"
-                  style={{ 
-                    backgroundColor: '#13c2c2',
-                    borderColor: '#13c2c2',
-                    fontWeight: 500
+                  style={{
+                    backgroundColor: "#13c2c2",
+                    borderColor: "#13c2c2",
+                    fontWeight: 500,
                   }}
                 >
                   Add Employee
@@ -507,17 +542,17 @@ const EmployeeManagement = () => {
         bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff" }}
         styles={{
           borderRadius: 8,
-          header: { borderBottom: '1px solid #f0f0f0' },
-          body: { padding: '16px 0 0 0' }
+          header: { borderBottom: "1px solid #f0f0f0" },
+          body: { padding: "16px 0 0 0" },
         }}
       >
-        <div 
-          className="ag-theme-alpine" 
-          style={{ 
-            height: 'calc(100vh - 220px)', 
-            width: '100%',
+        <div
+          className="ag-theme-alpine"
+          style={{
+            height: "calc(100vh - 220px)",
+            width: "100%",
             borderRadius: 8,
-            boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)'
+            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
           }}
         >
           <AgGridReact
@@ -529,7 +564,9 @@ const EmployeeManagement = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
-            popupParent={typeof document !== "undefined" ? document.body : undefined}
+            popupParent={
+              typeof document !== "undefined" ? document.body : undefined
+            }
             defaultColDef={{
               resizable: true,
               sortable: true,
@@ -562,16 +599,24 @@ const EmployeeManagement = () => {
 
       <Modal
         title={
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: "flex", alignItems: "center" }}>
             {editingId ? (
               <>
-                <EditOutlined style={{ color: '#1890ff', fontSize: 20, marginRight: 8 }} />
-                <span style={{ fontSize: 18, fontWeight: 500 }}>Edit Employee</span>
+                <EditOutlined
+                  style={{ color: "#1890ff", fontSize: 20, marginRight: 8 }}
+                />
+                <span style={{ fontSize: 18, fontWeight: 500 }}>
+                  Edit Employee
+                </span>
               </>
             ) : (
               <>
-                <PlusOutlined style={{ color: '#13c2c2', fontSize: 20, marginRight: 8 }} />
-                <span style={{ fontSize: 18, fontWeight: 500 }}>Create New Employee</span>
+                <PlusOutlined
+                  style={{ color: "#13c2c2", fontSize: 20, marginRight: 8 }}
+                />
+                <span style={{ fontSize: 18, fontWeight: 500 }}>
+                  Create New Employee
+                </span>
               </>
             )}
           </div>
@@ -582,36 +627,32 @@ const EmployeeManagement = () => {
         confirmLoading={loading}
         width={700}
         footer={[
-          <Button 
-            key="back" 
+          <Button
+            key="back"
             onClick={handleCancel}
             size="large"
-            style={{ padding: '0 24px' }}
+            style={{ padding: "0 24px" }}
           >
             Cancel
           </Button>,
-          <Button 
-            key="submit" 
-            type="primary" 
-            loading={loading} 
+          <Button
+            key="submit"
+            type="primary"
+            loading={loading}
             onClick={handleSubmit}
             size="large"
-            style={{ 
-              padding: '0 24px',
-              backgroundColor: editingId ? '#1890ff' : '#13c2c2',
-              borderColor: editingId ? '#1890ff' : '#13c2c2'
+            style={{
+              padding: "0 24px",
+              backgroundColor: editingId ? "#1890ff" : "#13c2c2",
+              borderColor: editingId ? "#1890ff" : "#13c2c2",
             }}
           >
-            {editingId ? 'Update Employee' : 'Create Employee'}
+            {editingId ? "Update Employee" : "Create Employee"}
           </Button>,
         ]}
-        styles={{ body: { padding: '24px 0' } }}
+        styles={{ body: { padding: "24px 0" } }}
       >
-        <Form 
-          form={form} 
-          layout="vertical"
-          size="large"
-        >
+        <Form form={form} layout="vertical" size="large">
           {optionsError && (
             <Alert
               message="Error loading options"
@@ -627,10 +668,12 @@ const EmployeeManagement = () => {
               <Form.Item
                 name="Name"
                 label={<span style={{ fontWeight: 500 }}>Full Name</span>}
-                rules={[{ required: true, message: 'Please input employee name!' }]}
+                rules={[
+                  { required: true, message: "Please input employee name!" },
+                ]}
               >
-                <Input 
-                  placeholder="e.g. John Doe" 
+                <Input
+                  placeholder="e.g. John Doe"
                   style={{ borderRadius: 4 }}
                 />
               </Form.Item>
@@ -640,12 +683,12 @@ const EmployeeManagement = () => {
                 name="Email"
                 label={<span style={{ fontWeight: 500 }}>Email</span>}
                 rules={[
-                  { required: false, message: 'Please input email!' },
-                  { type: 'email', message: 'Please enter a valid email!' }
+                  { required: false, message: "Please input email!" },
+                  { type: "email", message: "Please enter a valid email!" },
                 ]}
               >
-                <Input 
-                  placeholder="e.g. john.doe@company.com" 
+                <Input
+                  placeholder="e.g. john.doe@company.com"
                   style={{ borderRadius: 4 }}
                 />
               </Form.Item>
@@ -657,15 +700,21 @@ const EmployeeManagement = () => {
               <Form.Item
                 name="DepartmentsId"
                 label={<span style={{ fontWeight: 500 }}>Department</span>}
-                rules={[{ required: true, message: 'Please select department!' }]}
+                rules={[
+                  { required: true, message: "Please select department!" },
+                ]}
               >
                 <Select
-                  placeholder={optionsLoading ? "Loading departments..." : "Select department"}
+                  placeholder={
+                    optionsLoading
+                      ? "Loading departments..."
+                      : "Select department"
+                  }
                   style={{ borderRadius: 4 }}
                   loading={optionsLoading}
                   disabled={optionsLoading || optionsError}
                 >
-                  {departments.map(dept => (
+                  {departments.map((dept) => (
                     <Option key={dept.DepartmentsId} value={dept.DepartmentsId}>
                       {dept.Name}
                     </Option>
@@ -677,15 +726,17 @@ const EmployeeManagement = () => {
               <Form.Item
                 name="RolesId"
                 label={<span style={{ fontWeight: 500 }}>Role</span>}
-                rules={[{ required: true, message: 'Please select role!' }]}
+                rules={[{ required: true, message: "Please select role!" }]}
               >
                 <Select
-                  placeholder={optionsLoading ? "Loading roles..." : "Select role"}
+                  placeholder={
+                    optionsLoading ? "Loading roles..." : "Select role"
+                  }
                   style={{ borderRadius: 4 }}
                   loading={optionsLoading}
                   disabled={optionsLoading || optionsError}
                 >
-                  {roles.map(role => (
+                  {roles.map((role) => (
                     <Option key={role.RolesId} value={role.RolesId}>
                       {role.Name}
                     </Option>
@@ -699,9 +750,7 @@ const EmployeeManagement = () => {
             name="Status"
             label={<span style={{ fontWeight: 500 }}>Status</span>}
           >
-            <Select placeholder="Select status"
-              style={{ borderRadius: 4 }}
-            >
+            <Select placeholder="Select status" style={{ borderRadius: 4 }}>
               <Option value="active">Active</Option>
               <Option value="inactive">Inactive</Option>
             </Select>
@@ -710,20 +759,21 @@ const EmployeeManagement = () => {
           {editingId && (
             <Form.Item
               name="Password"
-              label={<span style={{ fontWeight: 500 }}>New Password (Leave blank to keep current)</span>}
+              label={
+                <span style={{ fontWeight: 500 }}>
+                  New Password (Leave blank to keep current)
+                </span>
+              }
             >
-              <Input.Password 
-                placeholder="Enter new password" 
+              <Input.Password
+                placeholder="Enter new password"
                 style={{ borderRadius: 4 }}
               />
             </Form.Item>
           )}
 
           {!editingId && (
-            <Form.Item
-              name="Password"
-              style={{ display: 'none' }}
-            >
+            <Form.Item name="Password" style={{ display: "none" }}>
               <Input type="hidden" />
             </Form.Item>
           )}
