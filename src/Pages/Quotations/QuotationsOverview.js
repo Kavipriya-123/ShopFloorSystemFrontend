@@ -662,8 +662,8 @@ const QuotationOverview = () => {
                   onClick={handleAddNew}
                   size="large"
                   style={{
-                    backgroundColor: "#1890ff",
-                    borderColor: "#1890ff",
+                    backgroundColor: '#13c2c2',
+                    borderColor: '#13c2c2',
                     fontWeight: 500,
                   }}
                 >
@@ -673,8 +673,17 @@ const QuotationOverview = () => {
             </Col>
           </Row>
         }
-        headStyle={{ borderBottom: "1px solid #f0f0f0" }}
-        bodyStyle={{ padding: "16px 0 0 0" }}
+       headStyle={{
+          borderBottom: "1px solid #f0f0f0",
+          backgroundColor: "#ffffff",
+          padding: "16px 24px",
+        }}
+         bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff" }}
+        styles={{
+          borderRadius: 8,
+          header: { borderBottom: '1px solid #f0f0f0' },
+          body: { padding: '16px 0 0 0' }
+        }}
       >
         <div
           className="ag-theme-alpine"
@@ -694,19 +703,33 @@ const QuotationOverview = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
-            rowSelection="single"
+            popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
               filter: true,
-              minWidth: 100,
+              flex: 1,
+              minWidth: 150,
+              cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+              filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
             }}
-            onGridReady={(params) => {
-              params.api.sizeColumnsToFit();
-            }}
-            onFirstDataRendered={(params) => {
-              params.api.sizeColumnsToFit();
-            }}
+             overlayLoadingTemplate={
+              '<span class="ag-overlay-loading-center">Loading Quotations...</span>'
+            }
+            overlayNoRowsTemplate={
+              '<span style="ag-overlay-no-rows-center">No Quotations found</span>'
+            }
+            getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>
