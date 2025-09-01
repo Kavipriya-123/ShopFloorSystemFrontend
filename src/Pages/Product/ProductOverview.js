@@ -376,14 +376,33 @@ const ProductOverview = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
+            popupParent={typeof document !== "undefined" ? document.body : undefined}
             defaultColDef={{
               resizable: true,
               sortable: true,
               filter: true,
+              flex: 1,
+              minWidth: 150,
+              cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+              filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
             }}
-            overlayLoadingTemplate="Loading Products..."
-            overlayNoRowsTemplate="No Products found"
-            getRowHeight={() => 52}
+             overlayLoadingTemplate={
+              '<span class="ag-overlay-loading-center">Loading Products...</span>'
+            }
+            overlayNoRowsTemplate={
+              '<span style="ag-overlay-no-rows-center">No Products found</span>'
+            }
+            getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
           />
         </div>
       </Card>

@@ -39,8 +39,8 @@ import EditPurchaseOrder from "./Pages/PurchaseOrderFromCustomer/Edit";
 
 
 
-import ServiceWorkOrder from "./Components/ServiceWorkOrder";
-import ProductWorkOrder from "./Components/ProductWorkOrder";
+import ExternalWorkOrder from "./Components/ServiceWorkOrder";
+import InternalWorkOrder from "./Components/ProductWorkOrder";
 import AssemblyBOMManagement from "./Pages/Excel/AssemblyBOMManagment";
 
 
@@ -124,7 +124,7 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/external-purchase-request"
+        path="/purchase-request"
         element={
           <ProtectedRoute>
             <Layout>
@@ -200,11 +200,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
-
-  
-
-
-
       <Route
         path="/product"
         element={
@@ -250,22 +245,22 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/service-work-order"
+        path="/external-work-order"
         element={
           <ProtectedRoute>
             <Layout>
-              <ServiceWorkOrder />
+              <ExternalWorkOrder />
             </Layout>
           </ProtectedRoute>
         }
       />
 
       <Route
-        path="/product-work-order"
+        path="/internal-work-order"
         element={
           <ProtectedRoute>
             <Layout>
-              <ProductWorkOrder />
+              <InternalWorkOrder />
             </Layout>
           </ProtectedRoute>
         }
