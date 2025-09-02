@@ -281,44 +281,98 @@ const EmployeeManagement = () => {
   };
 
   // Handle create or update employee
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
+const handleSubmit = async () => {
+  try {
+    const values = await form.validateFields();
+    
+    setLoading(true);
+    
+    // Get the current employee data if editing
+    const currentEmployee = editingId ? employees.find(emp => emp.EmployeesId === editingId) : null;
+    
+    // Check if employee is being assigned HOD role (RoleId 2)
+    if (values.RolesId === 2) {
+      // Check 1: Verify if the selected department already has an active HOD
+      const departmentHasHOD = employees.find(emp => 
+        emp.DepartmentsId === values.DepartmentsId &&
+        emp.RolesId === 2 &&
+        emp.Status === 'active' &&
+        (!editingId || emp.EmployeesId !== editingId) // Exclude current employee if editing
+      );
       
-      setLoading(true);
-      
-      if (!editingId && !values.Password) {
-        values.Password = 'Abcd123456$';
+      if (departmentHasHOD) {
+        showToast('This department already has an active HOD!', 'error');
+        setLoading(false);
+        return;
       }
-      
-      if (editingId) {
-        if (!values.Password) {
-          delete values.Password;
-        }
-        await axios.put(`${API_URL}/${editingId}`, values);
-        showToast('Employee updated successfully');
-      } else {
-        await axios.post(`${API_URL}/add`, values);
-        showToast('Employee created successfully');
-      }
-      
-      setIsModalVisible(false);
-      form.resetFields();
-      setEditingId(null);
-      fetchEmployees();
-    } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Operation failed';
-      showToast(errorMsg, 'error');
-      console.error('Error submitting form:', error);
-    } finally {
-      setLoading(false);
     }
-  };
+    
+    if (!editingId && !values.Password) {
+      values.Password = '$2a$12$Y3807kKrOYxU7ZWv3Rwam./ozzPrIQ2jENUPLOuYlH7fGtvTHbwKC';
+    }
+    
+    let response;
+   if (editingId) {
+  if (!values.Password) {
+    delete values.Password;
+  }
+
+  // --- STEP 1: Cleanup if employee was HOD and is being moved/demoted ---
+  // --- STEP 1: Cleanup if employee was HOD and is being moved/demoted ---
+if (currentEmployee && currentEmployee.RolesId === 2) {
+  const roleChanged = values.RolesId !== 2;
+  const deptChanged = values.DepartmentsId !== currentEmployee.DepartmentsId;
+
+  if (roleChanged || deptChanged) {
+    try {
+      await axios.put(`${DEPARTMENT_API_URL}/${currentEmployee.DepartmentsId}`, {
+        HOD_EmployeesId: null   // explicitly null
+      });
+      showToast('Removed employee as HOD from previous department');
+    } catch (deptError) {
+      console.error('Error removing HOD from department:', deptError);
+    }
+  }
+}
+
+  
+
+  // --- STEP 2: Update employee ---
+  response = await axios.put(`${API_URL}/${editingId}`, values);
+  showToast('Employee updated successfully');
+
+  // --- STEP 3: If employee is HOD in new dept, assign them ---
+  if (values.RolesId === 2 && values.DepartmentsId) {
+    try {
+      await axios.put(`${DEPARTMENT_API_URL}/${values.DepartmentsId}`, {
+        HOD_EmployeesId: values.EmployeesId
+      });
+      showToast('Department updated with new HOD');
+    } catch (deptError) {
+      console.error('Error updating department HOD:', deptError);
+    }
+  }
+}
+
+    
+    setIsModalVisible(false);
+    form.resetFields();
+    setEditingId(null);
+    fetchEmployees();
+  } catch (error) {
+    const errorMsg = error.response?.data?.message || 'Operation failed';
+    showToast(errorMsg, 'error');
+    console.error('Error submitting form:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   // Handle edit button click
   const handleEdit = (employee) => {
     setEditingId(employee.EmployeesId);
     form.setFieldsValue({
+      EmployeesId: employee.EmployeesId,
       Name: employee.Name,
       Email: employee.Email,
       DepartmentsId: employee.DepartmentsId,
@@ -623,6 +677,17 @@ const EmployeeManagement = () => {
           )}
 
           <Row gutter={24}>
+               <Form.Item
+        name="EmployeesId"
+        label={<span style={{ fontWeight: 500 }}>Employee ID</span>}
+        rules={[{ required: true, message: 'Please input employee ID!' }]}
+      >
+        <Input 
+          placeholder="e.g. 1001" 
+          style={{ borderRadius: 4 }}
+          disabled={!!editingId}  // disable editing if updating
+        />
+      </Form.Item>
             <Col span={12}>
               <Form.Item
                 name="Name"
