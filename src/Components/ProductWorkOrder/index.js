@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
+import { toast, ToastContainer } from "react-toastify";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import {
   Button,
@@ -34,7 +35,7 @@ import axios from "axios";
 import ProductWorkOrderPDF from "./WorkOrderPDF"; 
 import logo from '../../Assets/logo.png';
 
-const { Title } = Typography;
+const { Title,Text } = Typography;
 const { Option } = Select;
 
 const API_BASE_URL = "http://localhost:8090";
@@ -270,9 +271,166 @@ const ProductWorkOrder = () => {
 
   return (
     <div style={{ padding: "24px" }}>
-      <Card bordered={false} title={<Row justify="space-between" align="middle"><Col><Title level={4}>Work Order Management</Title></Col><Col><Space><Input placeholder="Search..." prefix={<SearchOutlined />} style={{ width: 280 }} /><Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalVisible(true)}>Create Work Order</Button></Space></Col></Row>}>
-        <div className="ag-theme-alpine" style={{ height: "calc(100vh - 220px)", width: "100%" }}>
-          <AgGridReact ref={gridRef} rowData={filteredWorkOrders} columnDefs={columnDefs} pagination={true} paginationPageSize={20} loading={loading} />
+       <ToastContainer />
+      <style>{`
+        .ag-theme-alpine {
+          --ag-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          --ag-font-size: 14px;
+          --ag-grid-size: 8px;
+          --ag-border-radius: 6px;
+          --ag-cell-horizontal-padding: 12px;
+        }
+
+        .ag-theme-alpine .ag-header {
+          background: white;
+          border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ag-theme-alpine .ag-header-cell {
+          padding: 0 8px;
+        }
+
+        .ag-theme-alpine .ag-filter {
+          min-width: 260px;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          padding: 12px;
+          border: none;
+        }
+
+        .ag-theme-alpine .ag-filter-header {
+          padding: 0 0 8px 0;
+          margin-bottom: 8px;
+          border-bottom: 1px solid #f0f0f0;
+          font-weight: 500;
+          color: #333;
+        }
+
+        .ag-theme-alpine .ag-filter-body {
+          padding: 8px 0;
+        }
+
+        .ag-theme-alpine .ag-input-field-input {
+          height: 32px;
+          padding: 6px 12px;
+          border-radius: 4px;
+          border: 1px solid #d9d9d9;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .ag-theme-alpine .ag-filter-select {
+          height: 32px;
+          width: 100%;
+          margin-bottom: 8px;
+        }
+
+        .ag-theme-alpine .ag-floating-filter-input {
+          height: 28px;
+          padding-left: 6px !important;
+        }
+
+        .ag-theme-alpine .ag-header-cell-label {
+          padding: 0;
+        }
+
+        .ag-theme-alpine .ag-cell {
+          display: flex;
+          align-items: center;
+        }
+
+        .ag-theme-alpine .ag-row {
+          border-color: #f0f0f0;
+        }
+
+        .ag-theme-alpine .ag-row-odd {
+          background-color: #fafafa;
+        }
+
+        .ag-theme-alpine .ag-header-cell-menu-button {
+          display: none;
+        }
+
+        .ag-theme-alpine .ag-header-cell-filtered::after {
+          content: '↓';
+          margin-left: 4px;
+          color: #1890ff;
+        }
+
+        .vertical-middle {
+          display: flex;
+          align-items: center;
+        }
+
+        .header-center {
+          display: flex;
+          justify-content: center;
+        }
+      `}</style>
+      <Card bordered={false} title={<Row justify="space-between" align="middle"><Col><Title level={4}>Work Order Management</Title>
+      <Text type="secondary">
+                Manage all Internal Work orders from customers in the system
+            </Text>
+        </Col><Col><Space><Input placeholder="Search..." prefix={<SearchOutlined />} style={{ width: 280 }} />
+        <Button type="primary"
+         icon={<PlusOutlined />} 
+         onClick={() => setIsModalVisible(true)}
+         size="large"
+                  style={{
+                    backgroundColor: '#13c2c2',
+                    borderColor: '#13c2c2',
+                    fontWeight: 500,
+                  }}>Create Work Order</Button></Space></Col></Row>}
+                   headStyle={{borderBottom: "1px solid #f0f0f0",
+          backgroundColor: "#ffffff",
+          padding: "16px 24px", }}
+        bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff"  }}
+          styles={{
+          borderRadius: 8,
+          header: { borderBottom: '1px solid #f0f0f0' },
+          body: { padding: '16px 0 0 0' }
+        }}
+                  >
+        <div className="ag-theme-alpine" style={{ height: "calc(100vh - 220px)", width: "100%" ,  borderRadius: 8,
+            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",}}>
+          <AgGridReact ref={gridRef} 
+          rowData={filteredWorkOrders} 
+          columnDefs={columnDefs} 
+          pagination={true} 
+          paginationPageSize={20} 
+          loading={loading} 
+          animateRows={true}
+            popupParent={document.body}
+            suppressCellFocus={true}
+            rowSelection="single"
+            defaultColDef={{
+              resizable: true,
+              sortable: true,
+              filter: true,
+              flex: 1,
+              minWidth: 150,
+              cellStyle: {
+                lineHeight: "1.5",
+                padding: "8px 12px",
+              },
+              filterParams: {
+                suppressAndOrCondition: true,
+                buttons: [],
+                closeOnApply: true,
+                debounceMs: 200,
+              },
+            }}
+          overlayLoadingTemplate={
+              '<span class="ag-overlay-loading-center">Loading  work orders...</span>'
+            }
+            overlayNoRowsTemplate={
+              '<span style="ag-overlay-no-rows-center">No work orders found</span>'
+            }
+            getRowHeight={() => 48}
+            suppressRowHoverHighlight={false}
+            suppressCellSelection={true}
+          
+          />
         </div>
       </Card>
 

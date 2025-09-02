@@ -191,12 +191,11 @@ const CustomerManagement = () => {
       field: "ContactNumber",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle text-monospace",
+      cellClass: "vertical-middle",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
-        fontFamily: 'monospace'
       },
     },
     {
@@ -204,12 +203,11 @@ const CustomerManagement = () => {
       field: "State",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle text-monospace",
+      cellClass: "vertical-middle",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
-        fontFamily: 'monospace'
       },
     },
     {
@@ -217,12 +215,11 @@ const CustomerManagement = () => {
       field: "Pincode",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle text-monospace",
+      cellClass: "vertical-middle",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
-        fontFamily: 'monospace'
       },
     },
     {
@@ -230,12 +227,11 @@ const CustomerManagement = () => {
       field: "BillingAddress",
       flex: 1,
       minWidth: 140,
-      cellClass: "vertical-middle text-monospace",
+      cellClass: "vertical-middle",
       cellStyle: { 
         padding: "0 12px",
         display: 'flex',
         alignItems: 'center',
-        fontFamily: 'monospace'
       },
     },
     {

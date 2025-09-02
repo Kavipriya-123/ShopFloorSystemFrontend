@@ -377,6 +377,101 @@ const PurchaseRequestManagement = () => {
   return (
     <div style={{ padding: "24px", backgroundColor: "#f5f7fa" }}>
       <ToastContainer />
+       <style>{`
+        .ag-theme-alpine {
+          --ag-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          --ag-font-size: 14px;
+          --ag-grid-size: 8px;
+          --ag-border-radius: 6px;
+          --ag-cell-horizontal-padding: 12px;
+        }
+
+        .ag-theme-alpine .ag-header {
+          background: white;
+          border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ag-theme-alpine .ag-header-cell {
+          padding: 0 8px;
+        }
+
+        .ag-theme-alpine .ag-filter {
+          min-width: 260px;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          padding: 12px;
+          border: none;
+        }
+
+        .ag-theme-alpine .ag-filter-header {
+          padding: 0 0 8px 0;
+          margin-bottom: 8px;
+          border-bottom: 1px solid #f0f0f0;
+          font-weight: 500;
+          color: #333;
+        }
+
+        .ag-theme-alpine .ag-filter-body {
+          padding: 8px 0;
+        }
+
+        .ag-theme-alpine .ag-input-field-input {
+          height: 32px;
+          padding: 6px 12px;
+          border-radius: 4px;
+          border: 1px solid #d9d9d9;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .ag-theme-alpine .ag-filter-select {
+          height: 32px;
+          width: 100%;
+          margin-bottom: 8px;
+        }
+
+        .ag-theme-alpine .ag-floating-filter-input {
+          height: 28px;
+          padding-left: 6px !important;
+        }
+
+        .ag-theme-alpine .ag-header-cell-label {
+          padding: 0;
+        }
+
+        .ag-theme-alpine .ag-cell {
+          display: flex;
+          align-items: center;
+        }
+
+        .ag-theme-alpine .ag-row {
+          border-color: #f0f0f0;
+        }
+
+        .ag-theme-alpine .ag-row-odd {
+          background-color: #fafafa;
+        }
+
+        .ag-theme-alpine .ag-header-cell-menu-button {
+          display: none;
+        }
+
+        .ag-theme-alpine .ag-header-cell-filtered::after {
+          content: '↓';
+          margin-left: 4px;
+          color: #1890ff;
+        }
+
+        .vertical-middle {
+          display: flex;
+          align-items: center;
+        }
+
+        .header-center {
+          display: flex;
+          justify-content: center;
+        }
+      `}</style>
       <Card
         bordered={false}
         title={
@@ -410,11 +505,9 @@ const PurchaseRequestManagement = () => {
                   size="large"
                   style={{
                   
-                    color: "#ffffff",
-                    backgroundColor:"#13c2c2",
+                   backgroundColor: '#13c2c2',
+                    borderColor: '#13c2c2',
                     fontWeight: 500,
-                    borderRadius: 6,
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                   }}
                 >
                   New Request
@@ -688,7 +781,7 @@ const PurchaseRequestManagement = () => {
                 >
                   {employees.map(emp => (
                     <Option key={emp.EmployeesId} value={emp.EmployeesId}>
-                      {emp.Name} ({emp.EmployeeId})
+                      {emp.Name} ({emp.EmployeesId})
                     </Option>
                   ))}
                 </Select>
