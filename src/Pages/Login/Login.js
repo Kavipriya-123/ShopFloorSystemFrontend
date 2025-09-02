@@ -41,7 +41,7 @@ const Login = () => {
       const response = await axios.post(
         "http://localhost:8090/auth/login",
         {
-          employeeId: parseInt(formData.employeeId), // Convert to number
+          employeeId: formData.employeeId, // Convert to number
           password: formData.password,
         },
         {
