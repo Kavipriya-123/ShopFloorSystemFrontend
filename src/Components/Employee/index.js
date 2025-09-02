@@ -343,48 +343,62 @@ const handleSubmit = async () => {
     
     let response;
    if (editingId) {
-  if (!values.Password) {
-    delete values.Password;
-  }
+        if (!values.Password) {
+          delete values.Password;
+        }
 
-  // --- STEP 1: Cleanup if employee was HOD and is being moved/demoted ---
-  // --- STEP 1: Cleanup if employee was HOD and is being moved/demoted ---
-if (currentEmployee && currentEmployee.RolesId === 2) {
-  const roleChanged = values.RolesId !== 2;
-  const deptChanged = values.DepartmentsId !== currentEmployee.DepartmentsId;
+          // --- STEP 1: Cleanup if employee was HOD and is being moved/demoted ---
+        if (currentEmployee && currentEmployee.RolesId === 2) {
+          const roleChanged = values.RolesId !== 2;
+          const deptChanged = values.DepartmentsId !== currentEmployee.DepartmentsId;
 
-  if (roleChanged || deptChanged) {
-    try {
-      await axios.put(`${DEPARTMENT_API_URL}/${currentEmployee.DepartmentsId}`, {
-        HOD_EmployeesId: null   // explicitly null
-      });
-      showToast('Removed employee as HOD from previous department');
-    } catch (deptError) {
-      console.error('Error removing HOD from department:', deptError);
-    }
-  }
-}
+          if (roleChanged || deptChanged) {
+            try {
+              await axios.put(`${DEPARTMENT_API_URL}/${currentEmployee.DepartmentsId}`, {
+                HOD_EmployeesId: null   // explicitly null
+              });
+              showToast('Removed employee as HOD from previous department');
+            } catch (deptError) {
+              console.error('Error removing HOD from department:', deptError);
+            }
+          }
+        }
 
   
 
-  // --- STEP 2: Update employee ---
-  response = await axios.put(`${API_URL}/${editingId}`, values);
-  showToast('Employee updated successfully');
+          // --- STEP 2: Update employee ---
+          response = await axios.put(`${API_URL}/${editingId}`, values);
+          showToast('Employee updated successfully');
 
-  // --- STEP 3: If employee is HOD in new dept, assign them ---
+          // --- STEP 3: If employee is HOD in new dept, assign them ---
+          if (values.RolesId === 2 && values.DepartmentsId) {
+            try {
+              await axios.put(`${DEPARTMENT_API_URL}/${values.DepartmentsId}`, {
+                HOD_EmployeesId: values.EmployeesId
+              });
+              showToast('Department updated with new HOD');
+            } catch (deptError) {
+              console.error('Error updating department HOD:', deptError);
+            }
+          }
+  } 
+
+  else {
+  // --- CREATE employee ---
+  response = await axios.post(`${API_URL}/add`, values);
+  showToast("Employee created successfully");
+
   if (values.RolesId === 2 && values.DepartmentsId) {
     try {
       await axios.put(`${DEPARTMENT_API_URL}/${values.DepartmentsId}`, {
-        HOD_EmployeesId: values.EmployeesId
+        HOD_EmployeesId: response.data.data.EmployeesId, // use new ID from backend
       });
-      showToast('Department updated with new HOD');
+      showToast("Department updated with new HOD");
     } catch (deptError) {
-      console.error('Error updating department HOD:', deptError);
+      console.error("Error assigning HOD to department:", deptError);
     }
   }
 }
-
-    
     setIsModalVisible(false);
     form.resetFields();
     setEditingId(null);
