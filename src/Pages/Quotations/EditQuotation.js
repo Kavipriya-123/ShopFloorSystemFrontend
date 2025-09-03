@@ -328,31 +328,45 @@ const EditQuotation = () => {
         console.log("Updating modified items:", tableChanges.modified);
         for (const modifiedItem of tableChanges.modified) {
           try {
+            // First, create or update the tax record
+            const taxData = {
+              CGST: (modifiedItem.cgst || "0").replace("%", ""),
+              SGST: (modifiedItem.sgst || "0").replace("%", ""),
+            };
+
+            let taxId = modifiedItem.taxId;
+            if (taxId) {
+              // Update existing tax record
+              await axios.put(`${api}/tax/${taxId}`, taxData);
+              console.log(`Updated tax with ID: ${taxId}`);
+            } else {
+              // Create new tax record
+              const taxResponse = await axios.post(
+                `${api}/tax/create`,
+                taxData
+              );
+              taxId = taxResponse.data.data.Id;
+              console.log(`Created new tax with ID: ${taxId}`);
+            }
+
+            // Now update the item with new schema
             const updateData = {
-              QuotationId: quotationId.trim(),
-              ItemName: modifiedItem.itemName || "",
+              ItemId:
+                modifiedItem.itemName ||
+                `ITEM_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // Generate unique ItemId if itemName is empty
               ItemDescription: modifiedItem.itemDescription || "",
               Code: parseInt(modifiedItem.code) || 0,
-              Quantity: parseInt(modifiedItem.qty) || 0,
               Units: modifiedItem.units || "pcs",
-              Price: parseInt(modifiedItem.price) || 0,
-              Tax: modifiedItem.tax || "0%",
-              PriceBeforeTax: parseInt(
+              UnitRate: parseInt(modifiedItem.price) || 0,
+              QuotationQty: parseInt(modifiedItem.qty) || 0,
+              Amount: parseInt(
                 (parseFloat(modifiedItem.qty) || 0) *
                   (parseFloat(modifiedItem.price) || 0)
               ),
-              CGST:
-                modifiedItem.cgst !== undefined
-                  ? modifiedItem.cgst
-                  : modifiedItem.CGST !== undefined
-                  ? modifiedItem.CGST
-                  : "0",
-              SGST:
-                modifiedItem.sgst !== undefined
-                  ? modifiedItem.sgst
-                  : modifiedItem.SGST !== undefined
-                  ? modifiedItem.SGST
-                  : "0",
+              QuotationId: quotationId.trim(),
+              DepartmentId: 1, // Default department ID, you may want to make this dynamic
+              Type: "Service", // Default type, you may want to make this dynamic
+              TaxId: taxId,
             };
 
             if (modifiedItem.dbId) {
@@ -371,39 +385,47 @@ const EditQuotation = () => {
       // Create new items
       if (tableChanges.new && tableChanges.new.length > 0) {
         console.log("Creating new items:", tableChanges.new);
-        const newItemsToSave = tableChanges.new.map((row) => ({
-          QuotationId: quotationId.trim(),
-          ItemName: row.itemName || "",
-          ItemDescription: row.itemDescription || "",
-          Code: parseInt(row.code) || 0,
-          Quantity: parseInt(row.qty) || 0,
-          Units: row.units || "pcs",
-          Price: parseInt(row.price) || 0,
-          Tax: row.tax || "0%",
-          PriceBeforeTax: parseInt(
-            (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
-          ),
-          CGST:
-            row.cgst !== undefined
-              ? row.cgst
-              : row.CGST !== undefined
-              ? row.CGST
-              : "0",
-          SGST:
-            row.sgst !== undefined
-              ? row.sgst
-              : row.SGST !== undefined
-              ? row.SGST
-              : "0",
-        }));
 
-        const createPromises = newItemsToSave.map(async (item) => {
-          const response = await axios.post(`${api}/items/create`, item);
-          return response.data;
-        });
+        for (const row of tableChanges.new) {
+          try {
+            // First, create a tax record
+            const taxData = {
+              CGST: (row.cgst || "0").replace("%", ""),
+              SGST: (row.sgst || "0").replace("%", ""),
+            };
 
-        const newItemResults = await Promise.all(createPromises);
-        console.log("New items created successfully:", newItemResults);
+            const taxResponse = await axios.post(`${api}/tax/create`, taxData);
+            const taxId = taxResponse.data.data.Id;
+            console.log(`Created tax with ID: ${taxId}`);
+
+            // Now create the item with new schema
+            const itemData = {
+              ItemId:
+                row.itemName ||
+                `ITEM_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // Generate unique ItemId if itemName is empty
+              ItemDescription: row.itemDescription || "",
+              Code: parseInt(row.code) || 0,
+              Units: row.units || "pcs",
+              UnitRate: parseInt(row.price) || 0,
+              QuotationQty: parseInt(row.qty) || 0,
+              Amount: parseInt(
+                (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
+              ),
+              QuotationId: quotationId.trim(),
+              DepartmentId: 1, // Default department ID, you may want to make this dynamic
+              Type: "Service", // Default type, you may want to make this dynamic
+              TaxId: taxId,
+            };
+
+            const itemResponse = await axios.post(
+              `${api}/items/create`,
+              itemData
+            );
+            console.log("Created new item:", itemResponse.data);
+          } catch (createError) {
+            console.error("Failed to create new item:", createError);
+          }
+        }
       }
 
       // Success message with toast
@@ -540,29 +562,19 @@ const EditQuotation = () => {
       const transformedItems = items.map((item, index) => {
         console.log(`Transforming item ${index}:`, item);
         return {
-          itemName: item.ItemName || "",
+          itemName: item.ItemId || "", // In new schema, ItemId serves as the item name/identifier
           itemDescription: item.ItemDescription || "",
           code: item.Code || "",
-          qty: item.Quantity || 0,
+          qty: item.QuotationQty || 0, // Use QuotationQty from new schema
           units: item.Units || "pcs",
-          price: item.Price || 0,
-          // tax: item.Tax || "0%",
-          cgst:
-            item.CGST !== undefined
-              ? item.CGST
-              : item.cgst !== undefined
-              ? item.cgst
-              : "0",
-          sgst:
-            item.SGST !== undefined
-              ? item.SGST
-              : item.sgst !== undefined
-              ? item.sgst
-              : "0",
+          price: item.UnitRate || 0, // Use UnitRate from new schema
+          cgst: item.Tax ? item.Tax.CGST + "%" : "0%", // Get CGST from associated Tax table and add %
+          sgst: item.Tax ? item.Tax.SGST + "%" : "0%", // Get SGST from associated Tax table and add %
           isNew: false, // These are existing items from database
           originalIndex: index, // Track original position
           isModified: false,
-          dbId: item.ItemId || item.id, // Store database ID
+          dbId: item.ItemId, // Store database ID
+          taxId: item.TaxId, // Store the Tax ID for updates
         };
       });
 

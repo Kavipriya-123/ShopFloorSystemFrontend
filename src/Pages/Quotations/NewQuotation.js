@@ -230,6 +230,12 @@ const NewQuotation = () => {
         return;
       }
 
+      if (!selectedEnquiry) {
+        showToast("Please select an enquiry reference.", "error");
+        setIsSaving(false);
+        return;
+      }
+
       // Filter valid table data
       const validItems = tableData.filter(
         (row) => row.itemName && row.qty && row.price
@@ -248,20 +254,30 @@ const NewQuotation = () => {
       const grandTotal = parseFloat(calculateTotalAfterTax());
       const taxAmount = parseFloat(calculateTotalTax());
 
+      // Debug logs
+      console.log("Selected customer:", selectedCustomer);
+      console.log("Selected supplier:", selectedSupplier);
+      console.log("Selected enquiry:", selectedEnquiry);
+      console.log("User:", user);
+
       // Prepare quotation data according to database schema
       const quotationData = {
         QId: quotationId.trim(),
         CustomerId: selectedCustomer.CustomerId,
         SupplierId: selectedSupplier.SupplierId,
-        EnquiryId: selectedEnquiry ? selectedEnquiry.EnquiryNumber : 1, // Use selected enquiry number or default to 1
+        EnquiryId: selectedEnquiry
+          ? selectedEnquiry.EnquiryId ||
+            selectedEnquiry.EnquiryNumber ||
+            selectedEnquiry.id
+          : 1, // Try different ID fields
         Comments: comments || null,
         Attachments: attachments || null,
         EmailRecipient: emailRecipients || null,
         Signature: signature || null,
         ShippingAddress: shippingAddress || null,
         TermsAndConditions: "Default terms and conditions", // You can make this dynamic
-        GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
-        TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
+        GrandTotal: Math.round(grandTotal), // Convert to cents/paise
+        TaxAmount: Math.round(taxAmount), // Convert to cents/paise
         OrderConfirmation: "Pending",
         DealStatus: "Pending",
         DealOwner: user?.EmployeeId || 1, // Use logged-in user or default to 1
@@ -277,45 +293,149 @@ const NewQuotation = () => {
       );
 
       if (!quotationResponse.data || !quotationResponse.data.success) {
-        throw new Error("Failed to create quotation");
+        console.error("Quotation creation failed:", quotationResponse.data);
+        throw new Error(
+          quotationResponse.data?.message || "Failed to create quotation"
+        );
       }
 
       console.log("Quotation created successfully:", quotationResponse.data);
+      console.log(
+        "Full quotation response:",
+        JSON.stringify(quotationResponse.data, null, 2)
+      );
 
-      // Step 2: Prepare items data with the created quotation ID, CGST, SGST, and POId
-      const itemsToSave = validItems.map((row) => ({
-        QuotationId: quotationId.trim(),
-        POId: null, // Include POId as null (or set as needed)
-        ItemName: row.itemName || "",
-        ItemDescription: row.itemDescription || "",
-        Code: parseInt(row.code) || 0,
-        Quantity: parseInt(row.qty) || 0,
-        Units: row.units || "pcs",
-        Price: parseInt(row.price) || 0,
-        CGST: row.cgst || "0%",
-        SGST: row.sgst || "0%",
-        PriceBeforeTax: parseInt(
-          (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
-        ),
-      }));
+      // Get the actual quotation ID (primary key) from the response
+      // Try multiple possible locations for the ID
+      let createdQuotationId = null;
 
-      console.log("Saving items:", itemsToSave);
+      if (quotationResponse.data?.data?.id) {
+        createdQuotationId = quotationResponse.data.data.id;
+        console.log("Found quotation ID in data.id:", createdQuotationId);
+      } else if (quotationResponse.data?.data?.Id) {
+        createdQuotationId = quotationResponse.data.data.Id;
+        console.log("Found quotation ID in data.Id:", createdQuotationId);
+      } else if (quotationResponse.data?.id) {
+        createdQuotationId = quotationResponse.data.id;
+        console.log("Found quotation ID in id:", createdQuotationId);
+      } else if (quotationResponse.data?.Id) {
+        createdQuotationId = quotationResponse.data.Id;
+        console.log("Found quotation ID in Id:", createdQuotationId);
+      } else if (quotationResponse.data?.data?.QId) {
+        // If the response contains the QId, we might need to fetch the actual ID
+        console.log(
+          "Only found QId, will use QId for now:",
+          quotationResponse.data.data.QId
+        );
+        createdQuotationId = quotationResponse.data.data.QId;
+      } else if (quotationResponse.data?.QId) {
+        console.log(
+          "Only found QId at root level:",
+          quotationResponse.data.QId
+        );
+        createdQuotationId = quotationResponse.data.QId;
+      }
 
-      // Step 3: Save all items to database
-      const savePromises = itemsToSave.map(async (item) => {
-        const response = await axios.post(`${api}/items/create`, item);
-        return response.data;
-      });
+      if (!createdQuotationId) {
+        console.error(
+          "Could not find quotation ID in response. Response structure:",
+          quotationResponse.data
+        );
 
-      const itemResults = await Promise.all(savePromises);
+        // Fallback: try to fetch the quotation by QId to get the primary key
+        try {
+          console.log(
+            "Attempting to fetch quotation by QId:",
+            quotationId.trim()
+          );
+          const fetchResponse = await axios.get(`${api}/quotations/all`);
+          const quotations = fetchResponse.data?.data || [];
+          const createdQuotation = quotations.find(
+            (q) => q.QId === quotationId.trim()
+          );
+
+          if (
+            createdQuotation &&
+            (createdQuotation.id || createdQuotation.Id)
+          ) {
+            createdQuotationId = createdQuotation.id || createdQuotation.Id;
+            console.log(
+              "Found quotation ID via fallback fetch:",
+              createdQuotationId
+            );
+          } else {
+            console.error(
+              "Could not find quotation in database with QId:",
+              quotationId.trim()
+            );
+            throw new Error(
+              "Could not get quotation ID from response or database lookup"
+            );
+          }
+        } catch (fetchError) {
+          console.error("Fallback fetch failed:", fetchError);
+          throw new Error("Could not get quotation ID from response");
+        }
+      }
+
+      console.log("Using quotation ID for items:", createdQuotationId);
+
+      // Step 2: Save all items to database with new schema
+      console.log("Saving items with new schema...");
+
+      for (const row of validItems) {
+        try {
+          // First, create a tax record with unique identifier based on quotation ID
+          const uniqueTaxId = quotationId.replace("SQ", "");
+          console.log(uniqueTaxId); // Remove "SQ" prefix to make it unique
+          const taxData = {
+            TaxId: uniqueTaxId,
+            CGST: (row.cgst || "0").replace("%", ""),
+            SGST: (row.sgst || "0").replace("%", ""),
+          };
+
+          const taxResponse = await axios.post(`${api}/tax/create`, taxData);
+          const taxId = taxResponse.data.data.Id;
+          console.log(`Created tax with ID: ${taxId}`);
+
+          // Now create the item with new schema
+          const itemData = {
+            ItemId:
+              row.itemName ||
+              `ITEM_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // Generate unique ItemId if itemName is empty
+            ItemDescription: row.itemDescription || "",
+            Code: parseInt(row.code) || 0,
+            Units: row.units || "pcs",
+            UnitRate: parseInt(row.price) || 0,
+            QuotationQty: parseInt(row.qty) || 0,
+            Amount: parseInt(
+              (parseFloat(row.qty) || 0) * (parseFloat(row.price) || 0)
+            ),
+            QuotationId: createdQuotationId, // Use the actual quotation primary key ID
+            Type: "Service", // Default type, you may want to make this dynamic
+            TaxId: taxId,
+          };
+
+          console.log("Creating item with data:", itemData);
+
+          const itemResponse = await axios.post(
+            `${api}/items/create`,
+            itemData
+          );
+          console.log("Created new item:", itemResponse.data);
+        } catch (createError) {
+          console.error("Failed to create new item:", createError);
+          throw createError;
+        }
+      }
 
       // Success message with toast
       showToast(
-        `Quotation created successfully! ID: ${quotationId}, Items: ${itemsToSave.length}, Total: ₹${grandTotal}`,
+        `Quotation created successfully! ID: ${quotationId}, Items: ${validItems.length}, Total: ₹${grandTotal}`,
         "success"
       );
 
-      console.log("Items saved successfully:", itemResults);
+      console.log("Items saved successfully with new schema");
 
       // Generate next quotation ID for the next quotation
       const nextQuotationId = await generateNextQuotationId();
@@ -330,14 +450,26 @@ const NewQuotation = () => {
       // You can add navigation logic here if needed
     } catch (error) {
       console.error("Error saving quotation:", error);
+      console.error("Error response:", error.response?.data);
+      console.error("Error status:", error.response?.status);
 
       let errorMessage =
         "Error saving quotation to database. Please try again.";
 
       if (error.response?.data?.message) {
         errorMessage = `Error: ${error.response.data.message}`;
+      } else if (error.response?.data?.error) {
+        errorMessage = `Error: ${error.response.data.error}`;
       } else if (error.message) {
         errorMessage = `Error: ${error.message}`;
+      }
+
+      // If it's a validation error, try to provide more specific information
+      if (error.response?.status === 400 && error.response?.data?.errors) {
+        const validationErrors = Object.values(
+          error.response.data.errors
+        ).flat();
+        errorMessage = `Validation Error: ${validationErrors.join(", ")}`;
       }
 
       showToast(errorMessage, "error");
@@ -421,8 +553,9 @@ const NewQuotation = () => {
 
       const date = new Date();
       const currentYear = date.getFullYear().toString().slice(-2);
+      const nextYear = (date.getFullYear() + 1).toString().slice(-2);
       const currentMonth = (date.getMonth() + 1).toString().padStart(2, "0");
-      const currentYearMonth = `${currentYear}${currentMonth}`;
+      const currentYearMonth = `${currentYear}${nextYear}${currentMonth}`;
 
       // Filter quotations for current year and month that match the pattern SQ + year + month + number
       const currentPeriodQuotations = quotations.filter((quotation) => {
