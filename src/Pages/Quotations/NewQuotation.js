@@ -276,8 +276,8 @@ const NewQuotation = () => {
         Signature: signature || null,
         ShippingAddress: shippingAddress || null,
         TermsAndConditions: "Default terms and conditions", // You can make this dynamic
-        GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
-        TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
+        GrandTotal: Math.round(grandTotal), // Convert to cents/paise
+        TaxAmount: Math.round(taxAmount), // Convert to cents/paise
         OrderConfirmation: "Pending",
         DealStatus: "Pending",
         DealOwner: user?.EmployeeId || 1, // Use logged-in user or default to 1
