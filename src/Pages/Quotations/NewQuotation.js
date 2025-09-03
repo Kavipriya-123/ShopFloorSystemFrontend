@@ -385,8 +385,11 @@ const NewQuotation = () => {
 
       for (const row of validItems) {
         try {
-          // First, create a tax record
+          // First, create a tax record with unique identifier based on quotation ID
+          const uniqueTaxId = quotationId.replace("SQ", "");
+          console.log(uniqueTaxId); // Remove "SQ" prefix to make it unique
           const taxData = {
+            TaxId: uniqueTaxId,
             CGST: (row.cgst || "0").replace("%", ""),
             SGST: (row.sgst || "0").replace("%", ""),
           };
