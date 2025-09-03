@@ -20,6 +20,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       originalIndex: null, // Track original database ID/index
       isModified: false, // Track if existing item was modified
       ItemId: null, // No ItemId for new items initially
+      taxId: null, // No Tax ID for new items initially
     },
   ]);
 
@@ -49,6 +50,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
         isModified: false,
         dbId: item.ItemId || item.id || item.dbId, // Store database ID if available
         ItemId: item.ItemId || item.id || item.dbId, // Store ItemId for compatibility
+        taxId: item.taxId || null, // Store Tax ID for updates
       }));
       setRows(initializedRows);
       hasInitialized.current = true;
@@ -114,6 +116,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
       isModified: false,
       dbId: null, // No database ID yet
       ItemId: null, // No ItemId yet for new items
+      taxId: null, // No Tax ID yet for new items
     };
     setRows([...rows, newRow]);
   };
