@@ -94,7 +94,7 @@ const QuotationOverview = () => {
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
           <FileTextOutlined style={{ marginRight: 8, color: "#1890ff" }} />
-          <span style={{ fontWeight: 600 }}>QT-{params.value}</span>
+          <span style={{ fontWeight: 600 }}>{params.value}</span>
         </div>
       ),
     },
@@ -172,7 +172,7 @@ const QuotationOverview = () => {
           style={{
             display: "flex",
             alignItems: "center",
-            color: "#1890ff",
+            color: "#000000ff",
             fontWeight: 600,
           }}
         >
@@ -200,7 +200,7 @@ const QuotationOverview = () => {
       sortable: true,
       filter: "agSetColumnFilter",
       cellRenderer: (params) => (
-        <Tag color={params.value === "Confirmed" ? "success" : "processing"}>
+        <Tag color={params.value === "Confirmed" ? "success" : "warning"}>
           {params.value?.toUpperCase() || "PENDING"}
         </Tag>
       ),

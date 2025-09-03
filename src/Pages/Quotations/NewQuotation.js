@@ -553,8 +553,9 @@ const NewQuotation = () => {
 
       const date = new Date();
       const currentYear = date.getFullYear().toString().slice(-2);
+      const nextYear = (date.getFullYear() + 1).toString().slice(-2);
       const currentMonth = (date.getMonth() + 1).toString().padStart(2, "0");
-      const currentYearMonth = `${currentYear}${currentMonth}`;
+      const currentYearMonth = `${currentYear}${nextYear}${currentMonth}`;
 
       // Filter quotations for current year and month that match the pattern SQ + year + month + number
       const currentPeriodQuotations = quotations.filter((quotation) => {
