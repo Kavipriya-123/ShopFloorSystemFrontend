@@ -472,7 +472,7 @@ const EditPurchaseOrder = () => {
           termsAndConditions || "Default terms and conditions",
         GrandTotal: Math.round(grandTotal * 100), // Convert to cents/paise
         TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
-        DealOwner: user?.EmployeeId || purchaseOrderData.DealOwner,
+        DealOwner: user?.employeeId || purchaseOrderData.DealOwner,
       };
 
       console.log("Updating purchase order:", updateData);

@@ -4,6 +4,9 @@ import { useTheme } from '../../Contexts/ThemeContext';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 import '../../Styles/Ag-grid-theme.css';
+import * as XLSX from "xlsx";
+import { Upload } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
 import { 
   Button, 
   Modal, 
@@ -69,6 +72,57 @@ const DepartmentManagement = () => {
       debounceMs: 200,
     },
   };
+
+  const handleExcelImport = async (file) => {
+  try {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+
+      let departments = new Set();
+
+      workbook.SheetNames.forEach((sheetName) => {
+        const sheet = workbook.Sheets[sheetName];
+        const json = XLSX.utils.sheet_to_json(sheet);
+
+        json.forEach((row) => {
+          if (row["Department"]) {
+            departments.add(row["Department"].trim());
+          }
+        });
+      });
+
+      const deptArray = [...departments];
+
+      if (deptArray.length === 0) {
+        showToast("No departments found in Excel", "error");
+        return;
+      }
+
+      // Call backend API to insert
+      for(let deptName of deptArray) {
+        try{
+          await axios.post(`${API_URL}/add`, { Name: deptName })
+
+        }catch(err){
+          console.error(`Failed to add department ${deptName}:`, err);
+        }
+        
+      }
+      
+      showToast("Departments imported successfully!");
+      fetchData(); // refresh grid
+    };
+
+    reader.readAsArrayBuffer(file);
+  } catch (err) {
+    console.error("Import error:", err);
+    showToast("Failed to import departments", "error");
+  }
+
+  return false; // prevent default upload
+};
 
   // Toast configuration
   const showToast = (message, type = 'success') => {
@@ -831,6 +885,21 @@ const DepartmentManagement = () => {
                 >
                   Add Department
                 </Button>
+                <Upload beforeUpload={handleExcelImport} showUploadList={false} accept=".xlsx,.xls">
+                  <Button
+                    icon={<UploadOutlined />}
+                    size="large"
+                    style={{
+                      backgroundColor: "#722ed1",
+                      borderColor: "#722ed1",
+                      fontWeight: 500,
+                      color: "#fff"
+                    }}
+                  >
+                    Import Excel
+                  </Button>
+                </Upload>
+
               </Space>
             </Col>
           </Row>

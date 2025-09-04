@@ -380,8 +380,8 @@ const NewPurchaseOrder = () => {
         TaxAmount: Math.round(taxAmount * 100), // Convert to cents/paise
         OrderConfirmation: "Pending",
         DealStatus: "Pending",
-        DealOwner: user?.EmployeeId || 1,
-        CreatedBy: user?.EmployeeId || 1,
+        DealOwner: user?.employeeId || 1,
+        CreatedBy: user?.employeeId || 1,
       };
 
       console.log("Creating purchase order:", purchaseOrderData);

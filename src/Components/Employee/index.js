@@ -31,6 +31,10 @@ import axios from "axios";
 import dayjs from "dayjs";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import * as XLSX from "xlsx";
+import { Upload} from "antd";
+import { UploadOutlined } from "@ant-design/icons";
+import Password from "antd/es/input/Password";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -65,6 +69,61 @@ const EmployeeManagement = () => {
       progress: undefined,
     });
   };
+
+  const handleExcelImport = async (file) => {
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data, { type: "array" });
+
+    const sheetName = "Sheet2"; // only use Sheet2
+    const worksheet = workbook.Sheets[sheetName];
+    if (!worksheet) {
+      showToast("Sheet2 not found in Excel file", "error");
+      return false;
+    }
+
+    const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+    if (rows.length === 0) {
+      showToast("No employees found in Excel", "warning");
+      return false;
+    }
+
+    // Map Excel columns to API fields
+    const employees = rows.map((row) => ({
+      EmployeesId: row["Emp ID"] || null,
+      Name: row["Name"] || "",
+      Email: row["Email"] || null,
+      Departments: row["Department"] || null,
+      DepartmentsId: null, // to be mapped later
+      RolesId: row["RoleId"] || 3,
+      Status: row["Status"]?.toLowerCase() || "active",
+      Password: '$2a$12$9sn6t1pUJFqeXYHcKKzx6.CWszPl2tCC.zrz8k9enNDf97Ep2zJea', // default password
+    }));
+
+    //Get all departments to map names to IDs
+    const deptResponse = await axios.get(`${DEPARTMENT_API_URL}/all`);
+    const allDepts = deptResponse.data.data || [];
+    employees.forEach(emp => {
+      const dept = allDepts.find(d => d.Name.toLowerCase() === (emp.Departments || "").toLowerCase());
+      emp.DepartmentsId = dept ? dept.DepartmentsId : null;
+      delete emp.Departments; // remove name field
+      axios.post(`${API_URL}/add`, emp).catch(err => {  
+        console.error(`Failed to add employee ${emp.Name}:`, err);
+      });
+
+
+    })
+    
+
+    showToast("Employees imported successfully!");
+    fetchEmployees();
+  } catch (err) {
+    console.error("Excel Import Error:", err);
+    showToast("Failed to import employees", "error");
+  }
+  return false; // prevent default upload behavior
+};
 
   // Column definitions for AG-Grid
   const columnDefs = [
@@ -338,7 +397,7 @@ const handleSubmit = async () => {
     }
     
     if (!editingId && !values.Password) {
-      values.Password = '$2a$12$Y3807kKrOYxU7ZWv3Rwam./ozzPrIQ2jENUPLOuYlH7fGtvTHbwKC';
+      values.Password = '$2a$12$9sn6t1pUJFqeXYHcKKzx6.CWszPl2tCC.zrz8k9enNDf97Ep2zJea';
     }
     
     let response;
@@ -598,6 +657,25 @@ const handleSubmit = async () => {
                 >
                   Add Employee
                 </Button>
+                <Upload
+                  beforeUpload={handleExcelImport}
+                  showUploadList={false}
+                  accept=".xlsx, .xls"
+                >
+                  <Button
+                    icon={<UploadOutlined />}
+                    size="large"
+                    style={{
+                      backgroundColor: "#722ed1",
+                      borderColor: "#722ed1",
+                      fontWeight: 500,
+                      color: "#fff",
+                    }}
+                  >
+                    Import Excel
+                  </Button>
+                </Upload>
+
               </Space>
             </Col>
           </Row>
