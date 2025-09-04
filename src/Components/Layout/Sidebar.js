@@ -68,15 +68,31 @@ const Sidebar = () => {
           { icon: FileText, label: "Customer Overview", starred: true },
           { icon: FileText, label: "Supplier Overview", starred: true },
           { icon: FileText, label: "PRF Overview", starred: true },
-          { icon: FileText, label: "Internal Purchase Order Overview", starred: true },
-          { icon: FileText, label: "External Purchase Order Overview", starred: true },
+          {
+            icon: FileText,
+            label: "Internal Purchase Order Overview",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "External Purchase Order Overview",
+            starred: true,
+          },
         ],
         actions: [
           { icon: FileText, label: "Create new Customer", starred: true },
           { icon: FileText, label: "Create new Supplier", starred: true },
           { icon: FileText, label: "Create new PRF", starred: true },
-          { icon: FileText, label: "Create new Internal Purchase Order", starred: true },
-          { icon: FileText, label: "Create new External Purchase Order", starred: true },
+          {
+            icon: FileText,
+            label: "Create new Internal Purchase Order",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Create new External Purchase Order",
+            starred: true,
+          },
         ],
       },
     },
@@ -147,6 +163,41 @@ const Sidebar = () => {
           {
             icon: FileText,
             label: "Create new ExternalWorkOrder",
+            starred: true,
+          },
+        ],
+      },
+    },
+    {
+      id: "Store",
+      icon: ShoppingCart,
+      label: "Store",
+      hasSubmenu: true,
+      submenu: {
+        title: "Store",
+        description: "Store related activity and documentation",
+        exploreLink: "Explore Store",
+        pages: [
+          {
+            icon: FileText,
+            label: "Inventory Overview",
+            starred: true,
+          },
+        ],
+        actions: [
+          {
+            icon: FileText,
+            label: "Goods Recieved Note",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Material Request Form",
+            starred: true,
+          },
+          {
+            icon: FileText,
+            label: "Material Issue Voucher",
             starred: true,
           },
         ],
@@ -342,7 +393,7 @@ const Sidebar = () => {
             navigate("/product");
           } else if (page.label === "Product WorkOrder") {
             navigate("/work-order");
-          }else if (page.label === "Customer Overview") {
+          } else if (page.label === "Customer Overview") {
             navigate("/customer");
           } else if (page.label === "Supplier Overview") {
             navigate("/supplier");
@@ -398,12 +449,12 @@ const Sidebar = () => {
         >
           {page.label}
         </span>
-        {page.starred && (
+        {/* {page.starred && (
           <Star
             size={12}
             className="text-yellow-400 fill-current animate-pulse z-10 me-2"
           />
-        )}
+        )} */}
         <ChevronRight
           size={12}
           className="text-gray-500 page-chevron z-10"
@@ -453,9 +504,9 @@ const Sidebar = () => {
             navigate("/purchase-request");
           } else if (action.label === "Create new Internal Purchase Order") {
             navigate("/purchase-from-customer/overview");
-          }else if (action.label === "Create new External Purchase Order") {
+          } else if (action.label === "Create new External Purchase Order") {
             navigate("/external-purchase-order");
-          }  else if (action.label === "Create new Product") {
+          } else if (action.label === "Create new Product") {
             navigate("/product");
           } else if (action.label === "Create new InternalWorkOrder") {
             navigate("/internal-work-order");
@@ -508,12 +559,12 @@ const Sidebar = () => {
         >
           {action.label}
         </span>
-        {action.starred && (
+        {/* {action.starred && (
           <Star
             size={12}
             className="text-yellow-400 fill-current animate-pulse z-10"
           />
-        )}
+        )} */}
       </div>
     );
   };

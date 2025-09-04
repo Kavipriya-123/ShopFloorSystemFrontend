@@ -94,7 +94,7 @@ const QuotationOverview = () => {
       cellRenderer: (params) => (
         <div style={{ display: "flex", alignItems: "center" }}>
           <FileTextOutlined style={{ marginRight: 8, color: "#1890ff" }} />
-          <span style={{ fontWeight: 600 }}>QT-{params.value}</span>
+          <span style={{ fontWeight: 600 }}>{params.value}</span>
         </div>
       ),
     },
@@ -172,12 +172,12 @@ const QuotationOverview = () => {
           style={{
             display: "flex",
             alignItems: "center",
-            color: "#1890ff",
+            color: "#000000ff",
             fontWeight: 600,
           }}
         >
           <DollarOutlined style={{ marginRight: 4 }} />₹
-          {(params.value / 100)?.toLocaleString()}
+          {params.value?.toLocaleString()}
         </div>
       ),
     },
@@ -200,7 +200,7 @@ const QuotationOverview = () => {
       sortable: true,
       filter: "agSetColumnFilter",
       cellRenderer: (params) => (
-        <Tag color={params.value === "Confirmed" ? "success" : "processing"}>
+        <Tag color={params.value === "Confirmed" ? "success" : "warning"}>
           {params.value?.toUpperCase() || "PENDING"}
         </Tag>
       ),
@@ -662,8 +662,8 @@ const QuotationOverview = () => {
                   onClick={handleAddNew}
                   size="large"
                   style={{
-                    backgroundColor: '#13c2c2',
-                    borderColor: '#13c2c2',
+                    backgroundColor: "#13c2c2",
+                    borderColor: "#13c2c2",
                     fontWeight: 500,
                   }}
                 >
@@ -673,16 +673,16 @@ const QuotationOverview = () => {
             </Col>
           </Row>
         }
-       headStyle={{
+        headStyle={{
           borderBottom: "1px solid #f0f0f0",
           backgroundColor: "#ffffff",
           padding: "16px 24px",
         }}
-         bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff" }}
+        bodyStyle={{ padding: "16px 0 0 0", backgroundColor: "#ffffff" }}
         styles={{
           borderRadius: 8,
-          header: { borderBottom: '1px solid #f0f0f0' },
-          body: { padding: '16px 0 0 0' }
+          header: { borderBottom: "1px solid #f0f0f0" },
+          body: { padding: "16px 0 0 0" },
         }}
       >
         <div
@@ -703,7 +703,9 @@ const QuotationOverview = () => {
             loading={loading}
             animateRows={true}
             suppressCellFocus={true}
-            popupParent={typeof document !== "undefined" ? document.body : undefined}
+            popupParent={
+              typeof document !== "undefined" ? document.body : undefined
+            }
             defaultColDef={{
               resizable: true,
               sortable: true,
@@ -721,7 +723,7 @@ const QuotationOverview = () => {
                 debounceMs: 200,
               },
             }}
-             overlayLoadingTemplate={
+            overlayLoadingTemplate={
               '<span class="ag-overlay-loading-center">Loading Quotations...</span>'
             }
             overlayNoRowsTemplate={
