@@ -284,9 +284,8 @@ const NewQuotation = () => {
         CreatedBy: user?.employeeId || 1, // Use logged-in user or default to 1
       };
 
+      console.log("Creating quotation:", quotationData, user);
 
-      console.log("Creating quotation:", quotationData,user);
-      
       // Step 1: Create the quotation
       const quotationResponse = await axios.post(
         `${api}/quotations/create`,
@@ -564,7 +563,7 @@ const NewQuotation = () => {
         if (!qId || !qId.startsWith("SQ")) return false;
 
         // Extract year and month from quotation ID (format: SQyymmxxx)
-        const yearMonth = qId.substring(2, 6); // Extract yyMM part
+        const yearMonth = qId.substring(2, 8); // Extract yyyyMM part
         return yearMonth === currentYearMonth;
       });
 
@@ -574,7 +573,7 @@ const NewQuotation = () => {
         // Find the highest number in current period
         const numbers = currentPeriodQuotations.map((quotation) => {
           const qId = quotation.QId;
-          const numberPart = qId.substring(6); // Get last 3 digits
+          const numberPart = qId.substring(8); // Get last 3 digits
           return parseInt(numberPart, 10) || 0;
         });
 
