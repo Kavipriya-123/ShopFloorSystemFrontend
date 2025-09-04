@@ -280,12 +280,13 @@ const NewQuotation = () => {
         TaxAmount: Math.round(taxAmount), // Convert to cents/paise
         OrderConfirmation: "Pending",
         DealStatus: "Pending",
-        DealOwner: user?.EmployeeId || 1, // Use logged-in user or default to 1
-        CreatedBy: user?.EmployeeId || 1, // Use logged-in user or default to 1
+        DealOwner: user?.employeeId || 1, // Use logged-in user or default to 1
+        CreatedBy: user?.employeeId || 1, // Use logged-in user or default to 1
       };
 
-      console.log("Creating quotation:", quotationData);
 
+      console.log("Creating quotation:", quotationData,user);
+      
       // Step 1: Create the quotation
       const quotationResponse = await axios.post(
         `${api}/quotations/create`,
