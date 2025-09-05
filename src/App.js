@@ -43,6 +43,10 @@ import ExternalWorkOrder from "./Components/ServiceWorkOrder";
 import InternalWorkOrder from "./Components/ProductWorkOrder";
 import AssemblyBOMManagement from "./Pages/Excel/AssemblyBOMManagment";
 
+import WorkOrderFromCustomerOverview from "./Pages/WorkOrderFromCustomer/Overview";
+import WorkOrderFromCustomerAddEdit from "./Pages/WorkOrderFromCustomer/AddEdit";
+import WorkOrderFromCustomerPdf from "./Pages/WorkOrderFromCustomer/pdf";
+
 
 import { ThemeProvider } from "./Contexts/ThemeContext";
 import "./Styles/Theme.css";
@@ -296,6 +300,40 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/WorkOrder-from-customer/overview"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <WorkOrderFromCustomerOverview />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/WorkOrder-from-customer/add-edit"
+        element={   
+          <ProtectedRoute>
+            <Layout>
+              <WorkOrderFromCustomerAddEdit />  
+            </Layout>
+          </ProtectedRoute>
+        }
+      />  
+
+      <Route
+        path="/WorkOrder-from-customer/pdf"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <WorkOrderFromCustomerPdf />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+   
 
       {/* Protected inventory routes with Layout */}
 
