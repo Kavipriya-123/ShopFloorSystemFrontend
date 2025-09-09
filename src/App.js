@@ -139,7 +139,7 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/external-purchase-order"
+        path="/purchase-order-from-customer/overview"
         element={
           <ProtectedRoute>
             <Layout>
@@ -271,7 +271,7 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/purchase-from-customer/overview"
+        path="/purchase-order-to-supplier/overview"
         element={
           <ProtectedRoute>
             <Layout>
@@ -281,7 +281,7 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/purchase-from-customer/create"
+        path="/purchase-order-to-supplier/create"
         element={
           <ProtectedRoute>
             <Layout>
@@ -291,7 +291,7 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/purchase-from-customer/edit"
+        path="/purchase-order-to-supplier/edit"
         element={
           <ProtectedRoute>
             <Layout>

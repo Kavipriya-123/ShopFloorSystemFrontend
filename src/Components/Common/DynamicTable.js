@@ -42,8 +42,8 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
         qty: item.qty || "",
         units: item.units || "",
         price: item.price || "",
-        cgst: item.cgst || item.CGST || "",
-        sgst: item.sgst || item.SGST || "",
+        cgst: item.cgst ? `${item.cgst}%` : item.CGST ? `${item.CGST}%` : "",
+        sgst: item.sgst ? `${item.sgst}%` : item.SGST ? `${item.SGST}%` : "",
         preTaxPrice: "",
         isNew: false, // These are existing items from database
         originalIndex: index, // Track original position/ID
@@ -90,6 +90,9 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
     // Check that all existing rows have item names
     return rows.every((row) => row.itemName && row.itemName.trim() !== "");
   };
+
+  console.log("Initial Data:", initialData);
+  console.log("Current Rows:", rows);
 
   const addRow = () => {
     // Validate that all existing rows have item names before adding a new row
@@ -234,6 +237,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
     backgroundColor: "white",
     cursor: "pointer",
   };
+  console.log("Rows State:", rows);
   return (
     // <div style={{ padding: "20px", backgroundColor: "#f8f9fa" }}>
     <div>
@@ -295,6 +299,7 @@ const DynamicTable = ({ onDataChange, initialData = [] }) => {
             </thead>
             <tbody>
               {rows.map((row, index) => (
+                
                 <tr
                   key={row.id}
                   style={{

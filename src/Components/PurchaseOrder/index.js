@@ -39,7 +39,7 @@ const { TextArea } = Input;
 const API_URL = "http://localhost:8090/purchaseorders";
 const PURCHASE_REQUESTS_API = "http://localhost:8090/purchaserequests/";
 const SUPPLIERS_API = "http://localhost:8090/supplier/all";
-const WORK_ORDERS_API = "http://localhost:8090/workorders/all";
+const WORK_ORDERS_API = "http://localhost:8090/workordersfromcustomer/all";
 const ENQUIRIES_API = "http://localhost:8090/enquiries/all";
 
 const PurchaseOrderManagement = () => {

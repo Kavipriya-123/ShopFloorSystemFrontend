@@ -218,7 +218,7 @@ const EditPurchaseOrder = () => {
   useEffect(() => {
     if (!purchaseOrderData || !editMode) {
       showToast("Invalid access. Redirecting to overview.", "error");
-      navigate("/purchase-from-customer/overview");
+      navigate("/purchase-order-to-supplier/overview");
       return;
     }
 
@@ -332,25 +332,30 @@ const EditPurchaseOrder = () => {
       }
 
       // Transform items to table format
-      const transformedItems = items.map((item) => {
-        let taxValue = "18%";
-        if (item.TaxAmount !== undefined && item.TaxAmount !== null) {
-          taxValue = item.TaxAmount;
-        } else if (item.Tax !== undefined && item.Tax !== null) {
-          taxValue = item.Tax;
-        }
+      // This corrected logic should be used in both NewPurchaseOrder.js and EditPurchaseOrder.js
 
-        return {
-          itemName: item.ItemName || "",
-          itemDescription: item.ItemDescription || "",
-          code: item.Code?.toString() || "",
-          qty: item.Quantity?.toString() || "",
-          units: item.Units || "pcs",
-          price: item.Price?.toString() || "",
-          tax: taxValue,
-          ItemId: item.ItemId || null,
-        };
-      });
+const transformedItems = items.map((item) => {
+  const sgst = parseFloat(item.Tax?.SGST) || 0;
+  const cgst = parseFloat(item.Tax?.CGST) || 0;
+  
+  // FIX #1: Correctly calculate total tax percentage (do NOT multiply by 100)
+  const totalTaxPercentage = sgst + cgst; 
+  const taxValue = `${totalTaxPercentage}%`;
+
+  // FIX #2: Add individual sgst and cgst fields to the object for the table to display
+  return {
+    itemName: item.ItemId || "",
+    itemDescription: item.ItemDescription || "",
+    code: item.Code?.toString() || "",
+    qty: item.PurchaseOrderFromCustomerQty?.toString() || item.QuotationQty?.toString() || "0",
+    units: item.Units || "pcs",
+    price: item.UnitRate?.toString() || "0",
+    tax: taxValue,
+    sgst: sgst.toString(), // Added for the table column
+    cgst: cgst.toString(), // Added for the table column
+    ItemId: item.ItemId,
+  };
+});
 
       setQuotationItems(items);
       setTableData(transformedItems);
@@ -383,18 +388,24 @@ const EditPurchaseOrder = () => {
 
   // Function to calculate total tax (using single tax field)
   const calculateTotalTax = () => {
-    return tableData
-      .reduce((totalTax, row) => {
-        const qty = parseFloat(row.qty) || 0;
-        const price = parseFloat(row.price) || 0;
-        const taxPercentage = parseFloat(row.tax?.replace("%", "")) || 0;
-        const rowTotal = qty * price;
-        const rowTax = (rowTotal * taxPercentage) / 100;
-        return totalTax + rowTax;
-      }, 0)
-      .toFixed(2);
-  };
+  return tableData
+    .reduce((totalTax, row) => {
+      const qty = parseFloat(row.qty) || 0;
+      const price = parseFloat(row.price) || 0;
+      const rowTotal = qty * price;
 
+      // Parse SGST and CGST as percentages
+      const sgst = parseFloat(row.sgst) || 0;
+      const cgst = parseFloat(row.cgst) || 0;
+
+      // Each is already a percentage (e.g., 9 for 9%)
+      const sgstAmount = (rowTotal * sgst) / 100;
+      const cgstAmount = (rowTotal * cgst) / 100;
+
+      return totalTax + sgstAmount + cgstAmount;
+    }, 0)
+    .toFixed(2);
+};
   // Function to calculate total after tax
   const calculateTotalAfterTax = () => {
     const beforeTax = parseFloat(calculateTotalBeforeTax());
@@ -404,6 +415,24 @@ const EditPurchaseOrder = () => {
 
   // Function to update purchase order in database
   const updatePurchaseOrderInDatabase = async () => {
+    console.log("Data to be saved:", {  
+      selectedCustomer, 
+      selectedSupplier,
+      selectedQuotation,
+      comments,
+
+      attachments,
+
+      emailRecipients,
+      signature,
+
+      termsAndConditions,
+
+      tableData,
+      purchaseOrderId,
+      purchaseOrderDate
+    }
+    )
     try {
       setIsSaving(true);
 
@@ -533,7 +562,7 @@ const EditPurchaseOrder = () => {
             showToast("Purchase order updated successfully!", "success");
             // Delay redirect to allow user to see the success message
             setTimeout(() => {
-              navigate("/purchase-from-customer/overview");
+              navigate("/purchase-order-to-supplier/overview");
             }, 2000);
             return;
           }
@@ -587,6 +616,8 @@ const EditPurchaseOrder = () => {
               Quantity: quantity,
               Units: tableRow.units?.trim() || originalItem.Units || "pcs",
               Price: price,
+              CGST: tableRow.cgst || originalItem.CGST || "9%",
+              SGST: tableRow.sgst || originalItem.SGST || "9%",
               Tax: tableRow.tax || originalItem.Tax || "18%",
               PriceBeforeTax: price, // Price before tax matches the price
               QuotationId: originalItem.QuotationId,
@@ -658,7 +689,7 @@ const EditPurchaseOrder = () => {
             );
             // Delay redirect to allow user to see the warning message
             setTimeout(() => {
-              navigate("/purchase-from-customer/overview");
+              navigate("/purchase-order-to-supplier/overview");
             }, 3000);
           } else {
             console.log(
@@ -670,7 +701,7 @@ const EditPurchaseOrder = () => {
             );
             // Delay redirect to allow user to see the success message
             setTimeout(() => {
-              navigate("/purchase-from-customer/overview");
+              navigate("/purchase-order-to-supplier/overview");
             }, 2000);
           }
         } catch (itemUpdateError) {
@@ -681,14 +712,14 @@ const EditPurchaseOrder = () => {
           );
           // Delay redirect to allow user to see the warning message
           setTimeout(() => {
-            navigate("/purchase-from-customer/overview");
+            navigate("/purchase-order-to-supplier/overview");
           }, 3000);
         }
       } else {
         showToast("Purchase order updated successfully!", "success");
         // Delay redirect to allow user to see the success message
         setTimeout(() => {
-          navigate("/purchase-from-customer/overview");
+          navigate("/purchase-order-to-supplier/overview");
         }, 2000);
       }
 
@@ -1423,7 +1454,7 @@ const EditPurchaseOrder = () => {
           type="button"
           className="btn btn-secondary"
           style={{ padding: "10px" }}
-          onClick={() => navigate("/purchase-from-customer/overview")}
+          onClick={() => navigate("/purchase-order-to-supplier/overview")}
         >
           Cancel
         </button>

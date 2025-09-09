@@ -579,13 +579,13 @@ const PurchaseOrderOverview = () => {
   // Handle add new (navigate to full page)
   const handleAddNewFullPage = () => {
     // Navigate to new purchase order page
-    navigate("/purchase-from-customer/create");
+    navigate("/purchase-order-to-supplier/create");
   };
 
   // Handle add new with quotation (navigate to full page with quotation)
   const handleAddNewWithQuotation = (quotationId) => {
     // Navigate to new purchase order page with quotation data
-    navigate("/purchase-from-customer/create", {
+    navigate("/purchase-order-to-supplier/create", {
       state: {
         quotationId: quotationId,
       },
@@ -595,7 +595,7 @@ const PurchaseOrderOverview = () => {
   // Handle edit - Navigate to Edit page (similar to quotation overview)
   const handleEditModal = (purchaseOrder) => {
     console.log("Navigating to edit page with purchase order:", purchaseOrder);
-    navigate("/purchase-from-customer/edit", {
+    navigate("/purchase-order-to-supplier/edit", {
       state: {
         purchaseOrderData: purchaseOrder,
         editMode: true,
